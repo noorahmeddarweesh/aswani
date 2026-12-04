@@ -371,6 +371,121 @@
   "@galleryTitle": {
     "description": "Internal screen that previews the theme."
   },
+  "gemBadge": "HIDDEN GEM",
+  "gemCategoryFood": "Local food",
+  "gemCategoryNature": "Hidden nature",
+  "gemCategoryNile": "Quiet Nile",
+  "gemCategoryNubian": "Nubian corners",
+  "gemCluesCount": "{a} of {b} clues revealed",
+  "@gemCluesCount": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "gemCluesTitle": "Discovery Clues",
+  "gemDifficultyEasy": "EASY DISCOVERY",
+  "gemDifficultyHard": "HARD DISCOVERY",
+  "gemDifficultyModerate": "MODERATE DISCOVERY",
+  "gemDiscoveredBody": "Found on {date}. It counts in your discovery progress.",
+  "@gemDiscoveredBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gemDiscoveredTitle": "Gem discovered",
+  "gemEyebrow": "HIDDEN GEM • {tag}",
+  "@gemEyebrow": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "gemFollow": "Follow the clues",
+  "gemHlCheckAccess": "Check access",
+  "gemHlLocalTaste": "Local taste",
+  "gemHlLocalTip": "Local tip",
+  "gemHlNileView": "Nile view",
+  "gemHlPhotoSpot": "Photo spot",
+  "gemHlQuietPlace": "Quiet place",
+  "gemIntroTitle": "A destination waiting to be found",
+  "gemJustDiscovered": "Hidden gem discovered · +{xp} XP",
+  "@gemJustDiscovered": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "gemRequirements": "Reveal {n} clues, confirm access locally, then check in there. The area shown is approximate, not an exact point.",
+  "@gemRequirements": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gemRequirementsTitle": "Discovery requirements",
+  "gemRevealClueN": "Reveal clue {n}",
+  "@gemRevealClueN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gemRevealDestination": "Reveal destination",
+  "gemRevealFinal": "Reveal the final clue",
+  "gemRevealNext": "Reveal next clue",
+  "gemsAccessNote": "Confirm access locally",
+  "gemsAll": "All hidden gems",
+  "gemsClueCount": "{n} clues",
+  "@gemsClueCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gemSeeDestination": "See the destination",
+  "gemsEmpty": "No hidden gems here yet.",
+  "gemsFeatured": "FEATURED • {tag}",
+  "@gemsFeatured": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "gemsHeadline": "Discover the hidden side of Aswan",
+  "gemsNearby": "Nearby discoveries",
+  "gemsProgress": "Discovery Progress",
+  "gemsProgressCount": "{a} of {b} discoveries",
+  "@gemsProgressCount": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "gemsSeeAll": "See all",
+  "gemsStart": "Start hunting",
+  "gemsSubtitle": "Local stories, quiet places, and clues that lead the way.",
+  "gemStatusDiscovered": "Discovered",
+  "gemsTipTitle": "Community recommendation",
+  "gemsTitle": "Hidden Gems Hunter",
+  "gemStory": "The story",
+  "gemViewClues": "View clues",
   "getStarted": "Get Started",
   "guidesAlreadyApplied": "An application with this mobile number already exists.",
   "guidesApplicationReceivedBody": "We'll review the information and contact you. Submission does not indicate official verification or certification.",

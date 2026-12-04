@@ -12,10 +12,14 @@ class QuizRepositoryImpl implements QuizRepository {
 
   @override
   Future<Result<QuizHub>> getHub() => guard(() async {
-    final (summary, quizzes) = await (
+    // Future.wait rethrows the first error as it is (a record's `.wait`
+    // would wrap it, and guard would report UNKNOWN instead of the code).
+    final both = await Future.wait<Object>([
       _source.getSummary(),
       _source.getQuizzes(),
-    ).wait;
+    ]);
+    final summary = both[0] as Map<String, dynamic>;
+    final quizzes = both[1] as List<Map<String, dynamic>>;
     return QuizHub(
       summary: QuizDtos.summary(summary),
       quizzes: [for (final q in quizzes) QuizDtos.quiz(q)],

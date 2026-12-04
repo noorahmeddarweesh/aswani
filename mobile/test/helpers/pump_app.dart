@@ -10,6 +10,8 @@ import 'package:aswani/features/contributions/contributions_providers.dart';
 import 'package:aswani/features/contributions/data/datasources/contributions_datasource.dart';
 import 'package:aswani/features/contributions/data/datasources/contributions_mock_datasource.dart';
 import 'package:aswani/features/culture/culture_providers.dart';
+import 'package:aswani/features/hidden_gems/data/datasources/hidden_gems_mock_datasource.dart';
+import 'package:aswani/features/hidden_gems/hidden_gems_providers.dart';
 import 'package:aswani/features/local_guides/data/datasources/local_guides_mock_datasource.dart';
 import 'package:aswani/features/local_guides/local_guides_providers.dart';
 import 'package:aswani/features/notifications/data/datasources/notifications_datasource.dart';
@@ -86,6 +88,9 @@ List<Override> fastMocks({
   ),
   passportDataSourceProvider.overrideWithValue(
     PassportMockDataSource(delay: Duration.zero),
+  ),
+  hiddenGemsDataSourceProvider.overrideWithValue(
+    HiddenGemsMockDataSource(delay: Duration.zero),
   ),
 ];
 

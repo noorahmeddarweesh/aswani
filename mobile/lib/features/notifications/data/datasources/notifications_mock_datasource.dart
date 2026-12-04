@@ -128,6 +128,7 @@ class NotificationsMockDataSource implements NotificationsDataSource {
       'body_ar': 'اكشف أدلة مكان هادئ على ضفاف النيل.',
       'created_at': _ago(const Duration(days: 4)),
       'is_read': true,
+      'ref_id': 'quiet_island',
     },
     {
       'id': 'n_guide',

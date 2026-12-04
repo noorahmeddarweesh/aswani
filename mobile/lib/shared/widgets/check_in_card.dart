@@ -104,6 +104,13 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
     }
   }
 
+  /// Light grey with navy text, as in the designs.
+  static ButtonStyle _secondary(BuildContext context) => FilledButton.styleFrom(
+    minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+    backgroundColor: context.palette.surfaceMuted,
+    foregroundColor: context.colors.primary,
+  );
+
   void _snack(String text) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
@@ -142,10 +149,8 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
           ),
           const SizedBox(height: AppSpacing.md),
           if (_method == _Method.gps) ...[
-            FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-              ),
+            FilledButton(
+              style: _secondary(context),
               onPressed: _locating ? null : _locate,
               child: _locating
                   ? const SizedBox.square(
@@ -181,10 +186,8 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-              ),
+            FilledButton(
+              style: _secondary(context),
               onPressed: _checkCode,
               child: Text(l10n.checkInCheckCode),
             ),

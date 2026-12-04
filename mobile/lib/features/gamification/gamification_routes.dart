@@ -7,6 +7,7 @@ import '../../core/router/app_page.dart';
 import '../../shared/extensions/context_x.dart';
 import '../../shared/widgets/coming_soon_screen.dart';
 import '../challenges/challenges_routes.dart';
+import '../hidden_gems/hidden_gems_routes.dart';
 import '../passport/passport_routes.dart';
 import '../quiz/quiz_routes.dart';
 
@@ -48,6 +49,7 @@ enum DiscoveryItem {
     quiz => QuizRoutes.hub,
     quests => ChallengesRoutes.list,
     passport => PassportRoutes.home,
+    hiddenGems => HiddenGemsRoutes.hub,
     _ => GamificationRoutes.soon(this),
   };
 }
