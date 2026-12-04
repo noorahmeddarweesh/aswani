@@ -34,6 +34,8 @@ import 'package:aswani/features/personalization/data/datasources/preferences_moc
 import 'package:aswani/features/personalization/personalization_providers.dart';
 import 'package:aswani/features/places/data/datasources/places_mock_datasource.dart';
 import 'package:aswani/features/places/places_providers.dart';
+import 'package:aswani/features/travel_diary/data/datasources/travel_diary_mock_datasource.dart';
+import 'package:aswani/features/travel_diary/travel_diary_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -91,6 +93,9 @@ List<Override> fastMocks({
   ),
   hiddenGemsDataSourceProvider.overrideWithValue(
     HiddenGemsMockDataSource(delay: Duration.zero),
+  ),
+  travelDiaryDataSourceProvider.overrideWithValue(
+    TravelDiaryMockDataSource(delay: Duration.zero),
   ),
 ];
 

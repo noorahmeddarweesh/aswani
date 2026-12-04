@@ -10,6 +10,7 @@ import '../challenges/challenges_routes.dart';
 import '../hidden_gems/hidden_gems_routes.dart';
 import '../passport/passport_routes.dart';
 import '../quiz/quiz_routes.dart';
+import '../travel_diary/travel_diary_routes.dart';
 
 // Owner: Noor (Gamification). Only this file registers gamification routes.
 
@@ -50,6 +51,7 @@ enum DiscoveryItem {
     quests => ChallengesRoutes.list,
     passport => PassportRoutes.home,
     hiddenGems => HiddenGemsRoutes.hub,
+    travelDiary => TravelDiaryRoutes.diary,
     _ => GamificationRoutes.soon(this),
   };
 }

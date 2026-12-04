@@ -24,6 +24,7 @@ import '../../features/personalization/presentation/screens/personalization_scre
 import '../../features/places/places_routes.dart';
 import '../../features/quiz/quiz_routes.dart';
 import '../../features/profile/profile_routes.dart';
+import '../../features/travel_diary/travel_diary_routes.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/fade_indexed_stack.dart';
 import '../session/session_controller.dart';
@@ -136,6 +137,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ...challengesNavRoutes,
           ...passportNavRoutes,
           ...hiddenGemsNavRoutes,
+          ...travelDiaryNavRoutes,
         ],
       ),
       ...communityRootRoutes,

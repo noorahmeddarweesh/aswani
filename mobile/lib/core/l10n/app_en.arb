@@ -269,6 +269,38 @@
   "cultureThemeTraditions": "Traditions",
   "cultureUnsave": "Remove from saved",
   "delete": "Delete",
+  "diaryAlbum": "Photo album",
+  "diaryAlbumEmpty": "Photos from your memories will appear here.",
+  "diaryCreate": "Create New Memory",
+  "diaryEmptyBody": "Start with a photo you love and a few words about the day.",
+  "diaryEmptyTitle": "Your diary is waiting for its first page.",
+  "diaryEyebrow": "LITTLE MOMENTS. LASTING STORIES.",
+  "diaryFooter": "Your memories are private: only you can see them.",
+  "diaryFromJournal": "From your travel journal",
+  "diaryHeadline": "Your Aswan story, one memory at a time.",
+  "diaryJournalOf": "{name}'s personal journal",
+  "@diaryJournalOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryMemories": "Memories",
+  "diaryOnlyYou": "Only you can see your diary",
+  "diaryPhotoCount": "{n, plural, =1{1 photo} other{{n} photos}}",
+  "@diaryPhotoCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryPhotos": "Photos",
+  "diaryPlaces": "Places visited",
+  "diaryPrivate": "Private",
+  "diaryTimeline": "Travel timeline",
+  "diaryTitle": "My Aswan Memories",
   "discoveryClose": "Close discoveries",
   "discoveryHiddenGems": "Hidden Gems",
   "discoveryLeaderboard": "Leaderboard",
@@ -700,6 +732,73 @@
   "langArabicTitle": "العربية",
   "langEnglishSubtitle": "English interface",
   "langEnglishTitle": "English",
+  "memoryChoosePhotos": "Choose photos",
+  "memoryDateHint": "Choose the day",
+  "memoryDateLabel": "Visit date *",
+  "memoryDelete": "Delete",
+  "memoryDeleteBody": "Its photos and story will be gone for good.",
+  "memoryDeleted": "Memory deleted",
+  "memoryDeleteTitle": "Delete this memory?",
+  "memoryDiscard": "Discard",
+  "memoryDiscardBody": "What you wrote won't be saved.",
+  "memoryDiscardTitle": "Discard this memory?",
+  "memoryEdit": "Edit",
+  "memoryEditTitle": "Edit memory",
+  "memoryErrFuture": "The visit can't be in the future.",
+  "memoryErrInvalid": "This value isn't accepted.",
+  "memoryErrRequired": "This is required.",
+  "memoryErrTooEarly": "Choose a day from 2000 on.",
+  "memoryErrTooLong": "Keep it under {max} characters.",
+  "@memoryErrTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryErrTooManyPhotos": "Up to {max} photos.",
+  "@memoryErrTooManyPhotos": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryErrTooShort": "Use at least {min} characters.",
+  "@memoryErrTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryNew": "New memory",
+  "memoryOnlyYou": "This memory is only for you.",
+  "memoryPhotosHint": "Up to {max} photos · only you can see them",
+  "@memoryPhotosHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosTitle": "Start with a photo you love",
+  "memoryPlaceHint": "Choose a place or write its name",
+  "memoryPlaceLabel": "Visited place *",
+  "memorySameJourney": "From the same journey",
+  "memorySave": "Save memory",
+  "memorySaveChanges": "Save changes",
+  "memorySaved": "Memory saved",
+  "memoryShare": "Share",
+  "memoryStoryHint": "Tell the story of the little details…",
+  "memoryStoryLabel": "Your story",
+  "memoryTagCulture": "Culture",
+  "memoryTagHistory": "History",
+  "memoryTagNile": "Nile",
+  "memoryTagsLabel": "Memory tags",
+  "memoryTagSlow": "Slow moments",
+  "memoryTitleHint": "What will you remember about today?",
+  "memoryTitleLabel": "Memory title *",
   "mockCodeHint": "Demo code: 1234",
   "mockSignInHint": "Demo account: laila@example.com / Aswan2026",
   "navCommunity": "Community",
