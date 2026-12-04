@@ -29,6 +29,7 @@ extension ErrorMessages on AppLocalizations {
     ErrorCodes.invalidCurrentPassword => errorInvalidCurrentPassword,
     ErrorCodes.deletionAlreadyRequested => errorDeletionRequested,
     ErrorCodes.contributionNotFound => errorContributionNotFound,
+    ErrorCodes.notificationNotFound => errorNotificationNotFound,
     _ => errorUnknown,
   };
 }

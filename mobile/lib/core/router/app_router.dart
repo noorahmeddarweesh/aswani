@@ -14,6 +14,7 @@ import '../../features/gamification/gamification_routes.dart';
 import '../../features/gamification/presentation/widgets/discovery_menu.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/local_guides/guides_routes.dart';
+import '../../features/notifications/notifications_routes.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/welcome_screen.dart';
 import '../../features/personalization/presentation/screens/personalization_screen.dart';
@@ -126,6 +127,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ...cultureNavRoutes,
           ...guidesNavRoutes,
           ...gamificationNavRoutes,
+          ...notificationsNavRoutes,
         ],
       ),
       ...communityRootRoutes,

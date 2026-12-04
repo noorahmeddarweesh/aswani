@@ -7,6 +7,8 @@ import '../../../../core/responsive/window_size.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../contributions/contributions_routes.dart';
 import '../../../culture/culture_routes.dart';
+import '../../../notifications/notifications_routes.dart';
+import '../../../notifications/presentation/viewmodels/notifications_view_model.dart';
 import '../../../places/places_routes.dart';
 import '../../../profile/profile_routes.dart';
 import '../../../../core/session/session_controller.dart';
@@ -102,10 +104,13 @@ class HomeScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      CircleIconButton(
-                        icon: LucideIcons.bell,
-                        tooltip: l10n.notifications,
-                        onPressed: () => _comingSoon(context),
+                      _Bell(
+                        count:
+                            ref.watch(unreadNotificationsProvider).value ?? 0,
+                        onPressed: () async {
+                          await context.push(NotificationsRoutes.list);
+                          ref.invalidate(unreadNotificationsProvider);
+                        },
                       ),
                       const SizedBox(width: AppSpacing.xxs),
                       Tooltip(
@@ -314,6 +319,61 @@ class _Shortcut extends StatelessWidget {
           Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
         ],
       ),
+    );
+  }
+}
+
+/// The bell with the unread count on a gold dot (hidden at zero).
+class _Bell extends StatelessWidget {
+  const _Bell({required this.count, required this.onPressed});
+
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        CircleIconButton(
+          icon: LucideIcons.bell,
+          tooltip: context.l10n.notificationsBell(count),
+          onPressed: onPressed,
+        ),
+        if (count > 0)
+          PositionedDirectional(
+            top: 2,
+            end: 2,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 18),
+                  height: 18,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: context.palette.accentGold,
+                    borderRadius: AppRadii.pillAll,
+                    border: Border.all(
+                      color: context.colors.surface,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Text(
+                    count > 99 ? '99+' : '$count',
+                    style: context.text.labelSmall?.copyWith(
+                      color: context.colors.primary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0,
+                      height: 1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

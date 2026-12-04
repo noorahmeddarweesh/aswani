@@ -10,6 +10,8 @@ import 'package:aswani/features/contributions/data/datasources/contributions_moc
 import 'package:aswani/features/culture/culture_providers.dart';
 import 'package:aswani/features/local_guides/data/datasources/local_guides_mock_datasource.dart';
 import 'package:aswani/features/local_guides/local_guides_providers.dart';
+import 'package:aswani/features/notifications/data/datasources/notifications_mock_datasource.dart';
+import 'package:aswani/features/notifications/notifications_providers.dart';
 import 'package:aswani/features/places/data/datasources/place_details_datasource.dart';
 import 'package:aswani/features/places/data/datasources/place_details_mock_datasource.dart';
 import 'package:aswani/features/places/place_details_providers.dart';
@@ -63,6 +65,9 @@ List<Override> fastMocks({
   ),
   localGuidesDataSourceProvider.overrideWithValue(
     LocalGuidesMockDataSource(delay: Duration.zero),
+  ),
+  notificationsDataSourceProvider.overrideWithValue(
+    NotificationsMockDataSource(delay: Duration.zero),
   ),
 ];
 

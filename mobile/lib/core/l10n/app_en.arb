@@ -231,6 +231,7 @@
   "errorInvalidCredentials": "Email, phone or password is incorrect",
   "errorInvalidCurrentPassword": "Your current password is not correct.",
   "errorNoConnection": "No internet connection. Check your network and try again.",
+  "errorNotificationNotFound": "This notification is no longer available.",
   "errorPlaceNotFound": "This place is no longer available.",
   "errorPostNotFound": "This post was removed.",
   "errorServer": "Something went wrong on our side. Try again later.",
@@ -512,6 +513,57 @@
   "next": "Next",
   "noAccount": "New to SYENU?",
   "notifications": "Notifications",
+  "notificationsBell": "{count, plural, =0{Notifications} =1{Notifications, 1 unread} other{Notifications, {count} unread}}",
+  "@notificationsBell": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsClear": "Clear notifications",
+  "notificationsClearBody": "They will be removed from this list. This can't be undone.",
+  "notificationsClearConfirm": "Clear",
+  "notificationsClearTitle": "Clear all notifications?",
+  "notificationsDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@notificationsDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsEarlier": "Earlier",
+  "notificationsEmpty": "You're all caught up. New updates will show here.",
+  "notificationsHeadline": "A little closer to every update.",
+  "notificationsHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@notificationsHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAll": "Mark all as read",
+  "notificationsMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@notificationsMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsToday": "Today",
+  "notificationsUnread": "Unread",
+  "notificationsUnreadCount": "{count, plural, =0{No unread} =1{1 unread} other{{count} unread}}",
+  "@notificationsUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsYesterday": "Yesterday",
   "offlineBanner": "You're offline. Some content may be out of date.",
   "onboarding1Body": "Explore the Nile, discover remarkable destinations, and experience the charm of Southern Egypt.",
   "onboarding1Label": "The Nile, Aswan",
