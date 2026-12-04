@@ -19,6 +19,7 @@ import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/welcome_screen.dart';
 import '../../features/personalization/presentation/screens/personalization_screen.dart';
 import '../../features/places/places_routes.dart';
+import '../../features/quiz/quiz_routes.dart';
 import '../../features/profile/profile_routes.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/fade_indexed_stack.dart';
@@ -128,6 +129,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ...guidesNavRoutes,
           ...gamificationNavRoutes,
           ...notificationsNavRoutes,
+          ...quizNavRoutes,
         ],
       ),
       ...communityRootRoutes,

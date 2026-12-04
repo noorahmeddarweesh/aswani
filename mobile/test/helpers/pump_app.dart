@@ -10,8 +10,11 @@ import 'package:aswani/features/contributions/data/datasources/contributions_moc
 import 'package:aswani/features/culture/culture_providers.dart';
 import 'package:aswani/features/local_guides/data/datasources/local_guides_mock_datasource.dart';
 import 'package:aswani/features/local_guides/local_guides_providers.dart';
+import 'package:aswani/features/notifications/data/datasources/notifications_datasource.dart';
 import 'package:aswani/features/notifications/data/datasources/notifications_mock_datasource.dart';
 import 'package:aswani/features/notifications/notifications_providers.dart';
+import 'package:aswani/features/quiz/data/datasources/quiz_mock_datasource.dart';
+import 'package:aswani/features/quiz/quiz_providers.dart';
 import 'package:aswani/features/places/data/datasources/place_details_datasource.dart';
 import 'package:aswani/features/places/data/datasources/place_details_mock_datasource.dart';
 import 'package:aswani/features/places/place_details_providers.dart';
@@ -31,12 +34,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Mock data sources without network delay, so tests run fast.
 /// [network] drives the online/offline state; default: always online.
-/// [placeDetails] and [contributions] swap in another source (e.g. one
-/// that fails), since a provider can only be overridden once.
+/// [placeDetails], [contributions] and [notifications] swap in another
+/// source (e.g. one that fails), since a provider can only be overridden
+/// once.
 List<Override> fastMocks({
   Stream<bool>? network,
   PlaceDetailsDataSource? placeDetails,
   ContributionsDataSource? contributions,
+  NotificationsDataSource? notifications,
 }) => [
   isOnlineProvider.overrideWith((ref) => network ?? Stream.value(true)),
   authDataSourceProvider.overrideWithValue(
@@ -67,7 +72,10 @@ List<Override> fastMocks({
     LocalGuidesMockDataSource(delay: Duration.zero),
   ),
   notificationsDataSourceProvider.overrideWithValue(
-    NotificationsMockDataSource(delay: Duration.zero),
+    notifications ?? NotificationsMockDataSource(delay: Duration.zero),
+  ),
+  quizDataSourceProvider.overrideWithValue(
+    QuizMockDataSource(delay: Duration.zero),
   ),
 ];
 

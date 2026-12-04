@@ -30,6 +30,7 @@ extension ErrorMessages on AppLocalizations {
     ErrorCodes.deletionAlreadyRequested => errorDeletionRequested,
     ErrorCodes.contributionNotFound => errorContributionNotFound,
     ErrorCodes.notificationNotFound => errorNotificationNotFound,
+    ErrorCodes.quizNotFound => errorQuizNotFound,
     _ => errorUnknown,
   };
 }

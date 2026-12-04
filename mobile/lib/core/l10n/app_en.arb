@@ -234,6 +234,7 @@
   "errorNotificationNotFound": "This notification is no longer available.",
   "errorPlaceNotFound": "This place is no longer available.",
   "errorPostNotFound": "This post was removed.",
+  "errorQuizNotFound": "This quiz is no longer available.",
   "errorServer": "Something went wrong on our side. Try again later.",
   "errorStoryNotFound": "This story is no longer available.",
   "errorTimeout": "The server took too long to answer. Try again.",
@@ -720,6 +721,142 @@
   "purposeTourismTitle": "Tourism & discovery",
   "purposeWorkSubtitle": "Business trip or a new role",
   "purposeWorkTitle": "Work",
+  "quizAchievements": "Knowledge achievements",
+  "quizAllCategories": "All categories",
+  "quizBackToQuizzes": "Back to quizzes",
+  "quizBackToResults": "Back to results",
+  "quizBest": "Best score",
+  "quizBestRule": "Only your best score counts toward total XP. Retakes do not duplicate rewards.",
+  "quizBestSoFar": "Your best so far: {a}/{b}",
+  "@quizBestSoFar": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCheck": "Check answer",
+  "quizChooseFirst": "Choose an answer first.",
+  "quizCompleted": "Completed",
+  "quizCorrect": "Correct",
+  "quizCorrectTitle": "That's right. Nicely done!",
+  "quizCuriosity": "Follow your curiosity",
+  "quizEasy": "Easy",
+  "quizEyebrow": "TAKE A LITTLE KNOWLEDGE WITH YOU",
+  "quizFeaturedEyebrow": "FEATURED QUIZ · {count, plural, =1{1 QUESTION} other{{count} QUESTIONS}}",
+  "@quizFeaturedEyebrow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizFraction": "{a}/{b}",
+  "@quizFraction": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "quizHard": "Hard",
+  "quizHeadline": "How well do you know Aswan?",
+  "quizIncorrect": "Incorrect",
+  "quizIntroEyebrow": "KNOWLEDGE QUIZ",
+  "quizIntroNote": "No timer, no rush. Each answer comes with a short explanation. A retake only adds XP when it beats your best score.",
+  "quizLeaveBody": "Your answers in this round won't be saved.",
+  "quizLeaveConfirm": "Leave",
+  "quizLeaveTitle": "Leave this quiz?",
+  "quizLetters": "A,B,C,D,E,F",
+  "quizMedium": "Medium",
+  "quizMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@quizMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizNext": "Next question",
+  "quizPoints": "Points earned",
+  "quizQuestionN": "Question {n}",
+  "@quizQuestionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizQuestions": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@quizQuestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizRecent": "Recent results",
+  "quizRecentEmpty": "Your learning journey starts with one quiz.",
+  "quizResultDone": "You completed {title}",
+  "@quizResultDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "quizResultEyebrow": "CURIOSITY WORTH CELEBRATING",
+  "quizResultHeadline": "Every question opens a story.",
+  "quizRetake": "Try again",
+  "quizReview": "Review answers",
+  "quizReviewEyebrow": "TAKE THE LEARNING WITH YOU",
+  "quizReviewHeadline": "Answers, and the stories behind them",
+  "quizRightAnswer": "Correct: {answer}",
+  "@quizRightAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "quizRightLabel": "Correct answer",
+  "quizScoreXp": "Score XP",
+  "quizSeeResults": "See results",
+  "quizSeeWhatYouKnow": "See what you know",
+  "quizStart": "Start quiz",
+  "quizTakeYourTime": "TAKE YOUR TIME",
+  "quizUpToXp": "Up to {xp} XP",
+  "@quizUpToXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "quizWrongTitle": "A chance to learn something new",
+  "quizXpAwarded": "+{xp} XP added to your total",
+  "@quizXpAwarded": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "quizYourAnswer": "Your answer: {answer}",
+  "@quizYourAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "quizYourLabel": "Your answer",
   "resetSubtitle": "We sent a verification code. Use it to create a new password and never share it.",
   "resetTitle": "Check your messages",
   "retry": "Try again",

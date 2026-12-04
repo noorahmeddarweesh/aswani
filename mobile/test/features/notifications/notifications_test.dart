@@ -11,12 +11,10 @@ import 'package:aswani/features/notifications/data/datasources/notifications_moc
 import 'package:aswani/features/notifications/data/datasources/notifications_remote_datasource.dart';
 import 'package:aswani/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:aswani/features/notifications/domain/entities/app_notification.dart';
-import 'package:aswani/features/notifications/notifications_providers.dart';
 import 'package:aswani/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:aswani/features/notifications/presentation/viewmodels/notifications_view_model.dart';
 import 'package:aswani/features/notifications/presentation/widgets/notification_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,11 +30,7 @@ Future<(ProviderContainer, GoRouter)> _home(
 }) async {
   final container = await pumpApp(
     tester,
-    overrides: [
-      if (source != null)
-        notificationsDataSourceProvider.overrideWithValue(source),
-    ],
-    mocks: source == null ? null : _mocksWithout(),
+    mocks: fastMocks(notifications: source),
   );
   container
       .read(sessionProvider.notifier)
@@ -52,10 +46,6 @@ Future<(ProviderContainer, GoRouter)> _home(
   await tester.pumpAndSettle();
   return (container, router);
 }
-
-/// The fast mocks without the notifications one (a test brings its own).
-List<Override> _mocksWithout() =>
-    fastMocks().sublist(0, fastMocks().length - 1);
 
 /// Fails every call: for the error state.
 class _Failing implements NotificationsDataSource {

@@ -6,6 +6,7 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/router/app_page.dart';
 import '../../shared/extensions/context_x.dart';
 import '../../shared/widgets/coming_soon_screen.dart';
+import '../quiz/quiz_routes.dart';
 
 // Owner: Noor (Gamification). Only this file registers gamification routes.
 
@@ -41,7 +42,10 @@ enum DiscoveryItem {
 
   /// Where the entry leads. Entries without a built screen yet show
   /// "Coming soon".
-  String get route => GamificationRoutes.soon(this);
+  String get route => switch (this) {
+    quiz => QuizRoutes.hub,
+    _ => GamificationRoutes.soon(this),
+  };
 }
 
 abstract final class GamificationRoutes {
