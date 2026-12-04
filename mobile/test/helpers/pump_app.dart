@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:aswani/app.dart';
+import 'package:aswani/core/location/location_service.dart';
 import 'package:aswani/core/config/retry_policy.dart';
 import 'package:aswani/features/challenges/challenges_providers.dart';
 import 'package:aswani/features/challenges/data/datasources/challenges_mock_datasource.dart';
@@ -50,6 +51,7 @@ List<Override> fastMocks({
   PlaceDetailsDataSource? placeDetails,
   ContributionsDataSource? contributions,
   NotificationsDataSource? notifications,
+  LocationService location = const UnsupportedLocationService(),
 }) => [
   isOnlineProvider.overrideWith((ref) => network ?? Stream.value(true)),
   authDataSourceProvider.overrideWithValue(
@@ -97,6 +99,8 @@ List<Override> fastMocks({
   travelDiaryDataSourceProvider.overrideWithValue(
     TravelDiaryMockDataSource(delay: Duration.zero),
   ),
+  // No location plugin in tests; check-in tests pass their own fake.
+  locationServiceProvider.overrideWithValue(location),
 ];
 
 /// Pumps the whole app on a phone-sized screen and returns its container.

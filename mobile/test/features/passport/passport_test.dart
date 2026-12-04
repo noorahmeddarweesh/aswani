@@ -16,7 +16,6 @@ import 'package:aswani/features/passport/presentation/screens/passport_collectio
 import 'package:aswani/features/passport/presentation/screens/passport_screen.dart';
 import 'package:aswani/features/passport/presentation/screens/stamp_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,9 +38,12 @@ class _FakeLocation implements LocationService {
 
 Future<(ProviderContainer, GoRouter)> _signedIn(
   WidgetTester tester, {
-  List<Override> overrides = const [],
+  LocationService? location,
 }) async {
-  final container = await pumpApp(tester, overrides: overrides);
+  final container = await pumpApp(
+    tester,
+    mocks: location == null ? null : fastMocks(location: location),
+  );
   container
       .read(sessionProvider.notifier)
       .signedIn(
@@ -325,10 +327,7 @@ void main() {
     tester,
   ) async {
     final location = _FakeLocationSwitch();
-    final (_, router) = await _signedIn(
-      tester,
-      overrides: [locationServiceProvider.overrideWithValue(location)],
-    );
+    final (_, router) = await _signedIn(tester, location: location);
     unawaited(router.push('/passport/stamps/philae'));
     await tester.pumpAndSettle();
     final confirm = find.widgetWithText(FilledButton, 'Confirm check-in');
@@ -359,11 +358,9 @@ void main() {
   ) async {
     final (_, router) = await _signedIn(
       tester,
-      overrides: [
-        locationServiceProvider.overrideWithValue(
-          _FakeLocation(const LocationUnavailable(LocationProblem.denied)),
-        ),
-      ],
+      location: _FakeLocation(
+        const LocationUnavailable(LocationProblem.denied),
+      ),
     );
     unawaited(router.push('/passport/stamps/philae'));
     await tester.pumpAndSettle();

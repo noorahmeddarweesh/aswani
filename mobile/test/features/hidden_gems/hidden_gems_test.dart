@@ -19,7 +19,6 @@ import 'package:aswani/features/hidden_gems/presentation/screens/hidden_gems_scr
 import 'package:aswani/features/quiz/data/datasources/quiz_mock_datasource.dart';
 import 'package:aswani/features/quiz/data/repositories/quiz_repository_impl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,9 +52,12 @@ class _FakeLocation implements LocationService {
 
 Future<(ProviderContainer, GoRouter)> _signedIn(
   WidgetTester tester, {
-  List<Override> overrides = const [],
+  LocationService? location,
 }) async {
-  final container = await pumpApp(tester, overrides: overrides);
+  final container = await pumpApp(
+    tester,
+    mocks: location == null ? null : fastMocks(location: location),
+  );
   container
       .read(sessionProvider.notifier)
       .signedIn(
@@ -261,10 +263,7 @@ void main() {
   testWidgets('"+" > Hidden Gems: clues, reveal, check in, discovered', (
     tester,
   ) async {
-    final (_, router) = await _signedIn(
-      tester,
-      overrides: [locationServiceProvider.overrideWithValue(_FakeLocation())],
-    );
+    final (_, router) = await _signedIn(tester, location: _FakeLocation());
     await tester.tap(find.bySemanticsLabel('Open discoveries'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hidden Gems'));

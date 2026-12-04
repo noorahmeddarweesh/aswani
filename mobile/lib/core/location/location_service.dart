@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'geo.dart';
+import 'geolocator_location_service.dart';
 
 /// Why the phone's position could not be read.
 enum LocationProblem {
@@ -39,7 +40,7 @@ abstract interface class LocationService {
   Future<LocationResult> current();
 }
 
-/// Used when no location plugin is set up: every check-in uses the code.
+/// Never reads a position: every check-in uses the code (tests, demos).
 class UnsupportedLocationService implements LocationService {
   const UnsupportedLocationService();
 
@@ -48,6 +49,8 @@ class UnsupportedLocationService implements LocationService {
       const LocationUnavailable(LocationProblem.unsupported);
 }
 
+/// The only place that picks how the position is read. Tests override it
+/// with a fake (see `test/helpers/pump_app.dart`).
 final locationServiceProvider = Provider<LocationService>(
-  (ref) => const UnsupportedLocationService(),
+  (ref) => const GeolocatorLocationService(),
 );
