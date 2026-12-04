@@ -14,6 +14,7 @@ import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/confirm_sheet.dart';
 import '../../../../shared/widgets/motion.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../challenges/challenges_routes.dart';
 import '../../../community/community_routes.dart';
 import '../../../contributions/contributions_routes.dart';
 import '../../../gamification/gamification_routes.dart';
@@ -30,7 +31,10 @@ String? notificationTarget(AppNotification n) => switch (n.type) {
   NotificationType.community =>
     n.refId == null ? null : CommunityRoutes.post(n.refId!),
   NotificationType.guideRequest => GuidesRoutes.requests,
-  NotificationType.challenge => DiscoveryItem.quests.route,
+  NotificationType.challenge =>
+    n.refId == null
+        ? ChallengesRoutes.list
+        : ChallengesRoutes.challenge(n.refId!),
   NotificationType.quiz => DiscoveryItem.quiz.route,
   NotificationType.reward => DiscoveryItem.rewards.route,
   NotificationType.ranking => DiscoveryItem.leaderboard.route,

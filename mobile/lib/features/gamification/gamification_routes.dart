@@ -6,6 +6,7 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/router/app_page.dart';
 import '../../shared/extensions/context_x.dart';
 import '../../shared/widgets/coming_soon_screen.dart';
+import '../challenges/challenges_routes.dart';
 import '../quiz/quiz_routes.dart';
 
 // Owner: Noor (Gamification). Only this file registers gamification routes.
@@ -44,6 +45,7 @@ enum DiscoveryItem {
   /// "Coming soon".
   String get route => switch (this) {
     quiz => QuizRoutes.hub,
+    quests => ChallengesRoutes.list,
     _ => GamificationRoutes.soon(this),
   };
 }

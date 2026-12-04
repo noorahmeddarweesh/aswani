@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:aswani/app.dart';
 import 'package:aswani/core/config/retry_policy.dart';
+import 'package:aswani/features/challenges/challenges_providers.dart';
+import 'package:aswani/features/challenges/data/datasources/challenges_mock_datasource.dart';
 import 'package:aswani/features/community/community_providers.dart';
 import 'package:aswani/features/community/data/datasources/community_mock_datasource.dart';
 import 'package:aswani/features/contributions/contributions_providers.dart';
@@ -76,6 +78,9 @@ List<Override> fastMocks({
   ),
   quizDataSourceProvider.overrideWithValue(
     QuizMockDataSource(delay: Duration.zero),
+  ),
+  challengesDataSourceProvider.overrideWithValue(
+    ChallengesMockDataSource(delay: Duration.zero),
   ),
 ];
 

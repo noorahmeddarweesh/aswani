@@ -219,6 +219,12 @@
   "discoveryTravelDiary": "Travel Diary",
   "done": "Done",
   "errorAlreadyApplied": "You have already applied to be a guide.",
+  "errorAlreadyClaimed": "You already claimed this reward.",
+  "errorChallengeAlreadyDone": "This challenge is already complete.",
+  "errorChallengeExpired": "This challenge has ended.",
+  "errorChallengeNotCompleted": "Finish the challenge before claiming the reward.",
+  "errorChallengeNotFound": "This challenge is no longer available.",
+  "errorChallengeNotStarted": "Start the challenge first.",
   "errorCommentNotFound": "This comment was removed.",
   "errorContributionNotFound": "This contribution is no longer available.",
   "errorDateInPast": "Choose today or a later date.",
@@ -721,6 +727,99 @@
   "purposeTourismTitle": "Tourism & discovery",
   "purposeWorkSubtitle": "Business trip or a new role",
   "purposeWorkTitle": "Work",
+  "questsActiveTitle": "Active challenge",
+  "questsAll": "All challenges",
+  "questsChoosePhoto": "Choose a photo",
+  "questsChoosePlace": "Which place did you visit?",
+  "questsClaim": "Claim reward",
+  "questsClaimedBody": "+{xp} XP added to your total.",
+  "@questsClaimedBody": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "questsClaimedCount": "Rewards claimed",
+  "questsClaimedStatus": "Completed · claimed",
+  "questsClaimedTitle": "Reward claimed",
+  "questsCompleted": "Completed",
+  "questsContinue": "Continue",
+  "questsDaily": "Daily",
+  "questsDailyMission": "DAILY MISSION",
+  "questsDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@questsDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questsDetailsTitle": "Challenge details",
+  "questsDoneBody": "You did it. Claim your XP; each reward can be claimed once.",
+  "questsDoneEyebrow": "CHALLENGE COMPLETED",
+  "questsEmpty": "No challenges right now. Check back tomorrow.",
+  "questsEnded": "Ended",
+  "questsEndedBody": "This challenge has ended. New challenges start every day.",
+  "questsExploreMore": "Explore more",
+  "questsEyebrow": "DISCOVERY QUESTS",
+  "questsFieldRequired": "This is required.",
+  "questsHeadline": "One clear step. A rewarding discovery.",
+  "questsHint": "Pick a challenge, do what it asks, then claim your XP once.",
+  "questsHoursLeft": "{count, plural, =1{1 hour left} other{{count} hours left}}",
+  "@questsHoursLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questsInProgress": "In progress",
+  "questsLessThanHour": "Less than an hour left",
+  "questsLog": "Log progress",
+  "questsNotStarted": "Not started",
+  "questsPhotoHint": "One photo from your trip, up to 5 MB.",
+  "questsProgressLabel": "{a}/{b} · {status}",
+  "@questsProgressLabel": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "questsReviewHint": "What would help the next explorer?",
+  "questsReviewTooLong": "Keep it under 500 characters.",
+  "questsReviewTooShort": "Write at least 20 characters.",
+  "questsRewardBody": "{xp} XP toward your Explorer rank",
+  "@questsRewardBody": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "questsStart": "Start challenge",
+  "questsTitle": "Daily & Weekly Challenges",
+  "questsView": "View",
+  "questsWeekly": "Weekly",
+  "questsWeeklyMission": "WEEKLY MISSION",
+  "questsWhatToDo": "What to do",
+  "questsWriteReview": "Write your review",
+  "questsXp": "{xp} XP",
+  "@questsXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "questsYourReward": "Your reward",
   "quizAchievements": "Knowledge achievements",
   "quizAllCategories": "All categories",
   "quizBackToQuizzes": "Back to quizzes",

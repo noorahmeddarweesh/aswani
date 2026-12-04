@@ -147,6 +147,22 @@ void main() {
         NotificationType.hiddenGem,
       );
     });
+
+    test('a challenge opens that challenge, or the list', () {
+      AppNotification n(String? ref) => AppNotification(
+        id: 'n',
+        type: NotificationType.challenge,
+        titleEn: '',
+        titleAr: '',
+        bodyEn: '',
+        bodyAr: '',
+        createdAt: DateTime.utc(2026),
+        isRead: false,
+        refId: ref,
+      );
+      expect(notificationTarget(n('d_photo')), '/quests/d_photo');
+      expect(notificationTarget(n(null)), '/quests');
+    });
   });
 
   test('remote follows the contract: paths, methods and shapes', () async {

@@ -48,10 +48,11 @@ class NotificationsMockDataSource implements NotificationsDataSource {
       'type': 'challenge',
       'title_en': 'A new daily mission',
       'title_ar': 'مهمة يومية جديدة',
-      'body_en': 'Discover a Nubian story today.',
-      'body_ar': 'اكتشف حكاية نوبية اليوم.',
+      'body_en': 'Add one photo you took in Aswan today.',
+      'body_ar': 'أضف صورة واحدة التقطتها في أسوان اليوم.',
       'created_at': _ago(const Duration(hours: 2)),
       'is_read': false,
+      'ref_id': 'd_photo',
     },
     {
       'id': 'n_reward',

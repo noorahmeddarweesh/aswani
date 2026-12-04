@@ -31,6 +31,12 @@ extension ErrorMessages on AppLocalizations {
     ErrorCodes.contributionNotFound => errorContributionNotFound,
     ErrorCodes.notificationNotFound => errorNotificationNotFound,
     ErrorCodes.quizNotFound => errorQuizNotFound,
+    ErrorCodes.challengeNotFound => errorChallengeNotFound,
+    ErrorCodes.challengeExpired => errorChallengeExpired,
+    ErrorCodes.challengeNotStarted => errorChallengeNotStarted,
+    ErrorCodes.challengeNotCompleted => errorChallengeNotCompleted,
+    ErrorCodes.challengeAlreadyDone => errorChallengeAlreadyDone,
+    ErrorCodes.alreadyClaimed => errorAlreadyClaimed,
     _ => errorUnknown,
   };
 }

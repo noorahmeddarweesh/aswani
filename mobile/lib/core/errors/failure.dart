@@ -29,6 +29,12 @@ abstract final class ErrorCodes {
   // Sprint 3 (contract v0.4 proposal)
   static const String notificationNotFound = 'NOTIFICATION_NOT_FOUND';
   static const String quizNotFound = 'QUIZ_NOT_FOUND';
+  static const String challengeNotFound = 'CHALLENGE_NOT_FOUND';
+  static const String challengeExpired = 'CHALLENGE_EXPIRED';
+  static const String challengeNotStarted = 'CHALLENGE_NOT_STARTED';
+  static const String challengeNotCompleted = 'CHALLENGE_NOT_COMPLETED';
+  static const String challengeAlreadyDone = 'CHALLENGE_ALREADY_DONE';
+  static const String alreadyClaimed = 'ALREADY_CLAIMED';
   static const String noConnection = 'NO_CONNECTION';
   static const String timeout = 'TIMEOUT';
   static const String serverError = 'SERVER_ERROR';
