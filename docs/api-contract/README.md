@@ -8,7 +8,7 @@ version and adds a changelog line.
 | File | What it is |
 | --- | --- |
 | [`openapi.yaml`](openapi.yaml) | Sprint 1 contract (v0.1.2), OpenAPI 3.1: all 14 endpoints with request and response bodies, errors and examples |
-| [`gamification-v0.4.yaml`](gamification-v0.4.yaml) | **Proposed** v0.4 additions for Sprint 2: Notifications, Quiz, Daily & Weekly Challenges (15 endpoints, rules and error codes). Comments to the mobile team before building |
+| [`gamification-v0.4.yaml`](gamification-v0.4.yaml) | **Proposed** v0.4 additions: Notifications, Quiz, Daily & Weekly Challenges, Passport, Hidden Gems, Travel Diary (32 endpoints, rules and error codes). Comments to the mobile team before building |
 
 The written version with the reasons and the open questions is the shared
 "Sprint 1 API Contract" doc. When the two differ, tell the mobile team.

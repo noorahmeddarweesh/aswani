@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
-  title: SYENU API, v0.4 additions (Notifications, Quiz, Challenges)
+  title: SYENU API, v0.4 additions (gamification, notifications, diary)
   version: 0.4.0-proposed
   description: |
-    Proposed by the mobile team for Sprint 2. It adds three features and
-    changes nothing in v0.1 to v0.3. Until the backend team agrees, it is a
+    Proposed by the mobile team. It adds six features (Notifications,
+    Quiz, Challenges, Passport, Hidden Gems, Travel Diary) and changes
+    nothing in v0.1 to v0.3. Until the backend team agrees, it is a
     proposal: send comments to the mobile team, and every agreed change
     raises the version and adds a changelog line.
 
@@ -22,9 +23,19 @@ info:
     - `mobile/lib/features/notifications/data/datasources/notifications_mock_datasource.dart`
     - `mobile/lib/features/quiz/data/datasources/quiz_mock_datasource.dart`
     - `mobile/lib/features/challenges/data/datasources/challenges_mock_datasource.dart`
+    - `mobile/lib/features/passport/data/datasources/passport_mock_datasource.dart`
+    - `mobile/lib/features/hidden_gems/data/datasources/hidden_gems_mock_datasource.dart`
+    - `mobile/lib/features/travel_diary/data/datasources/travel_diary_mock_datasource.dart`
+
+    Check-in (Passport and Hidden Gems): the app reads the position and
+    checks the distance first, so the user knows before sending; the
+    server must check it again. Codes are printed at the place; never
+    send them to the app. The mocks accept `SYENU-DEMO` for demos: the
+    real server must not.
 
     Changelog:
-    - 0.4.0-proposed (4 Dec 2026): Notifications, Quiz, Challenges.
+    - 0.4.0-proposed (4 Dec 2026): Notifications, Quiz, Challenges,
+      Passport, Hidden Gems, Travel Diary.
 servers:
   - url: http://localhost:3000/api
     description: Local development
@@ -39,6 +50,9 @@ tags:
   - name: Notifications
   - name: Quiz
   - name: Challenges
+  - name: Passport
+  - name: Hidden Gems
+  - name: Travel Diary
 
 paths:
   # ───────────────────────── Notifications ─────────────────────────
@@ -473,6 +487,410 @@ paths:
               example:
                 error: { code: ALREADY_CLAIMED, message: This reward was already claimed }
 
+  # ─────────────────────────── Passport ───────────────────────────
+  /passport:
+    get:
+      tags: [Passport]
+      summary: The user's passport (rank, counts, latest stamps)
+      responses:
+        '200':
+          description: Passport summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PassportSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /passport/stamps:
+    get:
+      tags: [Passport]
+      summary: The stamps of one collection, collected or not
+      description: Not paged (a handful per collection).
+      parameters:
+        - name: category
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/StampCategory' }
+      responses:
+        '200':
+          description: Stamps
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Stamp' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /passport/stamps/{id}:
+    get:
+      tags: [Passport]
+      summary: One stamp
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Stamp
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Stamp' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/StampNotFound' }
+
+  /passport/stamps/{id}/check-in:
+    post:
+      tags: [Passport]
+      summary: Collect a stamp by checking in at the place
+      description: |
+        The proof is the phone's position (`gps`), which must be within the
+        stamp's `radius_m` of its point, or the code shown at the place
+        (`code`, on a sign or QR code, e.g. `SYENU-PHILAE`). The code is
+        compared after trimming and upper-casing, and is never sent to the
+        app. One stamp per place: its `xp` is added once, and achievements
+        unlocked by it come back in `unlocked`.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckInProof' }
+      responses:
+        '200':
+          description: Collected
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [stamp, xp_awarded, unlocked]
+                    properties:
+                      stamp: { $ref: '#/components/schemas/Stamp' }
+                      xp_awarded: { type: integer, example: 80 }
+                      unlocked:
+                        type: array
+                        items: { $ref: '#/components/schemas/Achievement' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/StampNotFound' }
+        '409':
+          description: Already collected
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: ALREADY_COLLECTED, message: You already collected this stamp }
+        '422': { $ref: '#/components/responses/CheckInRefused' }
+
+  /passport/achievements:
+    get:
+      tags: [Passport]
+      summary: Explorer achievements, with progress
+      responses:
+        '200':
+          description: Achievements
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Achievement' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ────────────────────────── Hidden Gems ─────────────────────────
+  /gems:
+    get:
+      tags: [Hidden Gems]
+      summary: All hidden gems, with the user's progress on each
+      description: |
+        List rows carry `revealed_count`, never the clues or the
+        destination. Not paged.
+      responses:
+        '200':
+          description: Gems
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/GemBase'
+                        - type: object
+                          required: [revealed_count]
+                          properties:
+                            revealed_count: { type: integer, example: 1 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /gems/summary:
+    get:
+      tags: [Hidden Gems]
+      summary: Discovery progress, the featured gem and a community tip
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [discovered, total, featured_id]
+                    properties:
+                      discovered: { type: integer, example: 0 }
+                      total: { type: integer, example: 4 }
+                      featured_id: { type: [string, 'null'], example: quiet_island }
+                      tip:
+                        type: [object, 'null']
+                        properties:
+                          author_name: { type: string, example: Youssef El Nouby }
+                          author_avatar: { type: [string, 'null'], format: uri }
+                          text_en: { type: string }
+                          text_ar: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /gems/{id}:
+    get:
+      tags: [Hidden Gems]
+      summary: One gem, with the clues revealed so far
+      description: |
+        `clues` holds only the revealed clues. `destination` is null until
+        `POST /gems/{id}/reveal`.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/Gem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+
+  /gems/{id}/clues:
+    post:
+      tags: [Hidden Gems]
+      summary: Reveal the next clue
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/Gem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+        '409':
+          description: Every clue is already out
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: NO_MORE_CLUES, message: All the clues are already revealed }
+
+  /gems/{id}/reveal:
+    post:
+      tags: [Hidden Gems]
+      summary: Reveal the destination (every clue must be out)
+      description: Calling it again returns the gem unchanged.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/Gem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+        '409':
+          description: Some clues are still hidden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: CLUES_NOT_REVEALED, message: Reveal all the clues first }
+
+  /gems/{id}/check-in:
+    post:
+      tags: [Hidden Gems]
+      summary: Discover the gem by checking in there
+      description: |
+        Same proof as a passport stamp: `gps` within the destination's
+        `radius_m`, or the place `code`. The gem's `xp` is added once.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckInProof' }
+      responses:
+        '200':
+          description: Discovered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [gem, xp_awarded]
+                    properties:
+                      gem: { $ref: '#/components/schemas/Gem' }
+                      xp_awarded: { type: integer, example: 90 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+        '409':
+          description: '`GEM_NOT_REVEALED` (reveal it first) or `ALREADY_DISCOVERED`.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: GEM_NOT_REVEALED, message: Reveal the destination first }
+        '422': { $ref: '#/components/responses/CheckInRefused' }
+
+  # ───────────────────────── Travel Diary ─────────────────────────
+  /diary/summary:
+    get:
+      tags: [Travel Diary]
+      summary: Counts at the top of the diary
+      responses:
+        '200':
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [memories, places, photos]
+                    properties:
+                      memories: { type: integer, example: 3 }
+                      places:
+                        type: integer
+                        description: Distinct place names (case ignored)
+                        example: 3
+                      photos: { type: integer, example: 5 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /diary/memories:
+    get:
+      tags: [Travel Diary]
+      summary: The user's memories, newest visit first
+      description: Only the signed-in user's own memories; they are private.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: A page of memories
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Memory' }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Travel Diary]
+      summary: Add a memory
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/MemoryForm' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Memory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/MemoryInvalid' }
+
+  /diary/memories/{id}:
+    get:
+      tags: [Travel Diary]
+      summary: One memory
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Memory
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Memory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/MemoryNotFound' }
+    patch:
+      tags: [Travel Diary]
+      summary: Edit a memory
+      description: |
+        Same fields as creating, plus `keep_photos`: the photo URLs to keep
+        (repeated). Photos not listed are removed; new files in `photos`
+        are added after them. Kept + new is at most 8.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/MemoryForm'
+                - type: object
+                  properties:
+                    keep_photos:
+                      type: array
+                      items: { type: string, format: uri }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Memory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/MemoryNotFound' }
+        '422': { $ref: '#/components/responses/MemoryInvalid' }
+    delete:
+      tags: [Travel Diary]
+      summary: Delete a memory and its photos
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/MemoryNotFound' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -516,6 +934,65 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example:
             error: { code: CHALLENGE_NOT_FOUND, message: Challenge not found }
+
+    StampNotFound:
+      description: No such stamp
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: STAMP_NOT_FOUND, message: Stamp not found }
+    GemNotFound:
+      description: No such gem
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: GEM_NOT_FOUND, message: Gem not found }
+    MemoryNotFound:
+      description: No such memory, or it belongs to someone else
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: MEMORY_NOT_FOUND, message: Memory not found }
+    Gem:
+      description: The gem
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/Gem' }
+    CheckInRefused:
+      description: |
+        The proof was refused. `details` names the field and the reason:
+        `location`: `REQUIRED` or `TOO_FAR`; `code`: `REQUIRED` or
+        `INVALID` (not this place's code); `method`: `INVALID`.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Too far from the place
+              details: { location: TOO_FAR }
+    MemoryInvalid:
+      description: |
+        `details` names each bad field: `title` (`REQUIRED`, `TOO_SHORT`,
+        `TOO_LONG`), `story` (`TOO_LONG`), `place_name` (`REQUIRED`,
+        `TOO_SHORT`, `TOO_LONG`), `visited_on` (`REQUIRED`, `IN_FUTURE`,
+        `TOO_EARLY`), `tags` (`INVALID`), `photos` (`TOO_MANY_PHOTOS`,
+        `UNSUPPORTED_FILE_TYPE`, `FILE_TOO_LARGE`), `keep_photos` (`INVALID`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Invalid memory
+              details: { title: TOO_SHORT, visited_on: IN_FUTURE }
 
   schemas:
     Error:
@@ -707,3 +1184,196 @@ components:
               id: { type: string, example: philae }
               name_en: { type: string, example: Philae Temple }
               name_ar: { type: string, example: معبد فيلة }
+
+    CheckInProof:
+      oneOf:
+        - type: object
+          required: [method, latitude, longitude]
+          properties:
+            method: { const: gps }
+            latitude: { type: number, example: 24.0255 }
+            longitude: { type: number, example: 32.8844 }
+            accuracy_m: { type: integer, description: Reported accuracy, example: 12 }
+        - type: object
+          required: [method, code]
+          properties:
+            method: { const: code }
+            code: { type: string, example: SYENU-PHILAE }
+      discriminator: { propertyName: method }
+
+    StampCategory:
+      type: string
+      enum: [temples, museums, islands, local_experiences]
+
+    Stamp:
+      type: object
+      required: [id, category, name_en, name_ar, location_en, location_ar, about_en, about_ar, label, image, xp, latitude, longitude, radius_m, collected_at]
+      description: The place's code is never part of it.
+      properties:
+        id: { type: string, example: philae }
+        category: { $ref: '#/components/schemas/StampCategory' }
+        name_en: { type: string, example: Philae Temple }
+        name_ar: { type: string, example: معبد فيلة }
+        location_en: { type: string, example: 'Agilkia Island, Aswan' }
+        location_ar: { type: string, example: 'جزيرة أجيليكا، أسوان' }
+        about_en: { type: string, description: '"Why it is special"' }
+        about_ar: { type: string }
+        label: { type: string, description: Word printed on the stamp, example: PHILAE }
+        image: { type: string, format: uri }
+        xp: { type: integer, example: 80 }
+        latitude: { type: number, example: 24.0255 }
+        longitude: { type: number, example: 32.8844 }
+        radius_m: { type: number, description: Check-in radius, example: 300 }
+        collected_at: { type: [string, 'null'], format: date-time }
+
+    PassportSummary:
+      type: object
+      required: [xp, rank, rank_title_en, rank_title_ar, stamps, total_stamps, visited, achievements, recent_stamps]
+      properties:
+        xp: { type: integer, description: The user's total XP, example: 1240 }
+        rank: { type: integer, example: 4 }
+        rank_title_en: { type: string, example: Nile Explorer }
+        rank_title_ar: { type: string, example: مستكشف النيل }
+        stamps: { type: integer, description: Collected, example: 0 }
+        total_stamps: { type: integer, example: 8 }
+        visited: { type: integer, description: Distinct places checked in, example: 0 }
+        achievements: { type: integer, description: Unlocked, example: 0 }
+        recent_stamps:
+          type: array
+          description: Latest collected, newest first (up to 3)
+          items: { $ref: '#/components/schemas/Stamp' }
+
+    Achievement:
+      type: object
+      required: [id, kind, title_en, title_ar, description_en, description_ar, progress, target, unlocked_at]
+      properties:
+        id: { type: string, example: first_stamp }
+        kind:
+          type: string
+          enum: [stamp, temple, museum, island, local, collector]
+          description: Decides the icon; unknown values show the stamp icon.
+        title_en: { type: string, example: First stamp }
+        title_ar: { type: string, example: أول ختم }
+        description_en: { type: string }
+        description_ar: { type: string }
+        progress: { type: integer, example: 0 }
+        target: { type: integer, example: 1 }
+        unlocked_at: { type: [string, 'null'], format: date-time }
+
+    GemBase:
+      type: object
+      required: [id, category, teaser_title_en, teaser_title_ar, teaser_body_en, teaser_body_ar, hunt_title_en, hunt_title_ar, tag_en, tag_ar, image, xp, clue_count, status, discovered_at]
+      properties:
+        id: { type: string, example: quiet_island }
+        category:
+          type: string
+          enum: [hidden_nature, nubian_corners, local_food, quiet_nile]
+        teaser_title_en: { type: string, example: Where islands whisper to the Nile }
+        teaser_title_ar: { type: string, example: حيث تهمس الجزر للنيل }
+        teaser_body_en: { type: string }
+        teaser_body_ar: { type: string }
+        hunt_title_en: { type: string, example: Follow the quiet of the water }
+        hunt_title_ar: { type: string, example: اتبع هدوء الماء }
+        tag_en: { type: string, example: Nile edge }
+        tag_ar: { type: string, example: حافة النيل }
+        image: { type: string, format: uri }
+        xp: { type: integer, example: 90 }
+        clue_count: { type: integer, example: 3 }
+        status:
+          type: string
+          enum: [hunting, clues_revealed, revealed, discovered]
+        discovered_at: { type: [string, 'null'], format: date-time }
+
+    Gem:
+      allOf:
+        - $ref: '#/components/schemas/GemBase'
+        - type: object
+          required: [clues, destination]
+          properties:
+            clues:
+              type: array
+              description: Only the revealed clues, in order.
+              items:
+                type: object
+                required: [number, text_en, text_ar]
+                properties:
+                  number: { type: integer, example: 1 }
+                  text_en: { type: string }
+                  text_ar: { type: string }
+            destination:
+              description: Null until revealed.
+              oneOf:
+                - type: 'null'
+                - $ref: '#/components/schemas/GemDestination'
+
+    GemDestination:
+      type: object
+      required: [name_en, name_ar, kind_en, kind_ar, difficulty, area_en, area_ar, story_en, story_ar, map_label_en, map_label_ar, highlights, latitude, longitude, radius_m]
+      properties:
+        name_en: { type: string, example: A Quiet Island View }
+        name_ar: { type: string, example: إطلالة هادئة على الجزيرة }
+        kind_en: { type: string, example: Quiet Nile spot }
+        kind_ar: { type: string, example: ركن هادئ على النيل }
+        difficulty: { type: string, enum: [easy, moderate, hard] }
+        area_en: { type: string, example: 'Nile bank facing Elephantine, Aswan' }
+        area_ar: { type: string }
+        story_en: { type: string }
+        story_ar: { type: string }
+        map_label_en:
+          type: string
+          description: Shown on the area preview; an area, never an exact point.
+          example: Elephantine area · approximate
+        map_label_ar: { type: string }
+        highlights:
+          type: array
+          description: Unknown values are skipped by the app.
+          items:
+            type: string
+            enum: [nile_view, local_tip, check_access, photo_spot, local_taste, quiet_place]
+        latitude: { type: number, description: Check-in point }
+        longitude: { type: number }
+        radius_m: { type: number, example: 400 }
+
+    MemoryTag:
+      type: string
+      enum: [nile, culture, history, slow_moments]
+
+    Memory:
+      type: object
+      required: [id, title, story, place_name, visited_on, tags, photos, is_private, created_at]
+      properties:
+        id: { type: string, example: m_nile }
+        title: { type: string, example: When the Nile slowed time }
+        story: { type: string }
+        place_name: { type: string, example: 'The Nile, Aswan' }
+        visited_on: { type: string, format: date, example: '2026-05-18' }
+        tags:
+          type: array
+          items: { $ref: '#/components/schemas/MemoryTag' }
+        photos:
+          type: array
+          description: Photo URLs, the cover first.
+          items: { type: string, format: uri }
+        is_private: { type: boolean, const: true }
+        created_at: { type: string, format: date-time }
+
+    MemoryForm:
+      type: object
+      required: [title, place_name, visited_on]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 80 }
+        story: { type: string, maxLength: 2000 }
+        place_name: { type: string, minLength: 2, maxLength: 80 }
+        visited_on:
+          type: string
+          format: date
+          description: Not in the future (Aswan time), not before 2000-01-01.
+        tags:
+          type: array
+          description: Repeated field (tags=nile, tags=history).
+          items: { $ref: '#/components/schemas/MemoryTag' }
+        photos:
+          type: array
+          maxItems: 8
+          description: jpg, jpeg, png or webp; up to 5 MB each.
+          items: { type: string, format: binary }
