@@ -8,7 +8,7 @@ import '../../../../core/responsive/window_size.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
-import '../../../../shared/widgets/aswani_logo.dart';
+import '../../../../shared/widgets/brand_logo.dart';
 import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/eyebrow.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -146,7 +146,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPressed: () =>
                           page == 0 ? context.pop() : _goTo(page - 1),
                     ),
-                    const Expanded(child: Center(child: AswaniLogo())),
+                    const Expanded(child: Center(child: BrandLogo())),
                     TextButton(onPressed: _finish, child: Text(l10n.skip)),
                   ],
                 ),

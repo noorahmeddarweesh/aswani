@@ -27,13 +27,17 @@ abstract final class GuidesRoutes {
   static String requestDone(String id) => '/guides/$id/request/done';
 }
 
-/// Routes inside the Local guides tab.
-final List<RouteBase> guidesTabRoutes = [
+/// The guides list, opened from Home. It keeps the bottom bar (see
+/// `MainNavPage`).
+final List<RouteBase> guidesNavRoutes = [
   GoRoute(
     path: AppRoutes.guides,
-    builder: (context, _) => GuidesScreen(
-      onGuideSelected: (guide) => context.push(GuidesRoutes.guide(guide.id)),
-      onApplyPressed: () => context.push(GuidesRoutes.apply),
+    pageBuilder: (context, state) => appPage(
+      state,
+      GuidesScreen(
+        onGuideSelected: (guide) => context.push(GuidesRoutes.guide(guide.id)),
+        onApplyPressed: () => context.push(GuidesRoutes.apply),
+      ),
     ),
   ),
 ];

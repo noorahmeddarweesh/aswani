@@ -11,7 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_image.dart';
-import '../../../../shared/widgets/aswani_logo.dart';
+import '../../../../shared/widgets/brand_logo.dart';
 import '../../../../shared/widgets/auto_carousel.dart';
 import '../../../../shared/widgets/motion.dart';
 import '../../../../shared/widgets/eyebrow.dart';
@@ -57,7 +57,7 @@ class WelcomeScreen extends ConsumerWidget {
                           const SizedBox(height: AppSpacing.md),
                           Row(
                             children: [
-                              const Flexible(child: AswaniLogo(onDark: true)),
+                              const Flexible(child: BrandLogo(onDark: true)),
                               const SizedBox(width: AppSpacing.sm),
                               const Spacer(),
                               _LanguageChip(

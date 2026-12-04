@@ -2,7 +2,7 @@
     <!-- The app talks to the Aswani API (release builds need this too). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="aswani"
+        android:label="SYENU"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

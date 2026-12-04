@@ -39,6 +39,7 @@ flutter:
     - assets/images/onboarding/
     - assets/images/home/
     - assets/images/places/
+    - assets/images/branding/
 
   # Open Font License fonts (licences in assets/fonts/OFL-*.txt).
   # Family names must match AppTypography.

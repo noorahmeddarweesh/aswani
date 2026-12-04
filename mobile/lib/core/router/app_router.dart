@@ -10,6 +10,8 @@ import '../../features/community/community_routes.dart';
 import '../../features/contributions/contributions_routes.dart';
 import '../../features/culture/culture_routes.dart';
 import '../../features/dev_gallery/presentation/screens/design_system_gallery_screen.dart';
+import '../../features/gamification/gamification_routes.dart';
+import '../../features/gamification/presentation/widgets/discovery_menu.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/local_guides/guides_routes.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -25,8 +27,8 @@ import 'app_routes.dart';
 
 // Each feature registers its own routes in `<feature>_routes.dart`; this file
 // only puts them together, so two people never edit the same route list.
-// `*TabRoutes` open inside a tab (the tab bar stays); `*RootRoutes` open full
-// screen above the tabs.
+// `*TabRoutes` open inside a tab; `*NavRoutes` open above the tabs but keep
+// the bottom bar, with no tab marked; `*RootRoutes` open full screen.
 
 /// Where a user may be, given their session (pure function, unit-tested).
 ///
@@ -97,7 +99,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             appPage(state, const PersonalizationScreen()),
       ),
       StatefulShellRoute(
-        builder: (_, _, shell) => AppShell(navigationShell: shell),
+        builder: (_, _, shell) =>
+            AppShell(navigationShell: shell, menu: const DiscoveryMenu()),
         navigatorContainerBuilder: (_, shell, children) =>
             FadeIndexedStack(index: shell.currentIndex, children: children),
         branches: [
@@ -110,15 +113,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(routes: exploreTabRoutes),
-          StatefulShellBranch(routes: cultureTabRoutes),
           StatefulShellBranch(routes: communityTabRoutes),
-          StatefulShellBranch(routes: guidesTabRoutes),
+          StatefulShellBranch(routes: profileTabRoutes),
+        ],
+      ),
+      ShellRoute(
+        pageBuilder: (_, state, child) => appPage(
+          state,
+          MainNavPage(menu: const DiscoveryMenu(), child: child),
+        ),
+        routes: [
+          ...cultureNavRoutes,
+          ...guidesNavRoutes,
+          ...gamificationNavRoutes,
         ],
       ),
       ...communityRootRoutes,
       ...placesRootRoutes,
       ...contributeRootRoutes,
-      ...profileRootRoutes,
       ...guidesRootRoutes,
       GoRoute(
         path: AppRoutes.gallery,

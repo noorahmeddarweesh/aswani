@@ -47,6 +47,8 @@ void main() {
     final (_, r) = await _open(tester, '/profile');
     expect(find.text('Laila Hassan'), findsOneWidget);
     expect(find.text('Newcomer • Aswan, Egypt'), findsOneWidget);
+    // Profile is a tab now: the bottom bar takes some of the height.
+    await tester.scrollUntilVisible(find.text('160 points earned'), 200);
     expect(find.text('160 points earned'), findsOneWidget);
     expect(find.text('1 report under review'), findsOneWidget);
 
@@ -136,6 +138,8 @@ void main() {
   ) async {
     final (container, r) = await _open(tester, '/profile/settings');
     await tester.scrollUntilVisible(find.text('Delete account'), 300);
+    await tester.ensureVisible(find.text('Delete account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
     expect(find.text('Delete account?'), findsOneWidget);

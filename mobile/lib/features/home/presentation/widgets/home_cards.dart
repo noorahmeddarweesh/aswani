@@ -470,3 +470,124 @@ class ContributeCard extends StatelessWidget {
     );
   }
 }
+
+/// "Explore & play": the way into stamps, challenges and hidden gems
+/// (opens the discovery menu).
+class ExplorePlayCard extends StatelessWidget {
+  const ExplorePlayCard({super.key, required this.onStart});
+
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+
+    Widget badge(IconData icon, Color fill, Color iconColor) => Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: AppRadii.mdAll,
+        border: Border.all(color: context.colors.surface, width: 2),
+      ),
+      child: Icon(icon, size: 20, color: iconColor),
+    );
+
+    return PressableScale(
+      child: Material(
+        color: palette.selectedTint,
+        borderRadius: AppRadii.xlAll,
+        child: InkWell(
+          borderRadius: AppRadii.xlAll,
+          onTap: onStart,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              borderRadius: AppRadii.xlAll,
+              border: Border.all(color: palette.border),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Eyebrow(l10n.homePlayEyebrow),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.homePlayTitle,
+                        style: context.text.headlineSmall,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(l10n.homePlayBody, style: context.text.bodySmall),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              l10n.homePlayAction,
+                              style: context.text.labelLarge?.copyWith(
+                                color: palette.link,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xxs),
+                          Icon(
+                            LucideIcons.arrowRightDir,
+                            size: 16,
+                            color: palette.link,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                // The three icons of the design: a stamp, a challenge, a gem.
+                ExcludeSemantics(
+                  child: SizedBox(
+                    width: 84,
+                    height: 92,
+                    child: Stack(
+                      children: [
+                        PositionedDirectional(
+                          top: 0,
+                          end: 6,
+                          child: badge(
+                            LucideIcons.award,
+                            context.colors.primary,
+                            palette.accentGold,
+                          ),
+                        ),
+                        PositionedDirectional(
+                          bottom: 0,
+                          start: 0,
+                          child: badge(
+                            LucideIcons.target,
+                            palette.accentGold,
+                            context.colors.primary,
+                          ),
+                        ),
+                        PositionedDirectional(
+                          bottom: 6,
+                          end: 0,
+                          child: badge(
+                            LucideIcons.sparkles,
+                            palette.highlight,
+                            context.colors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

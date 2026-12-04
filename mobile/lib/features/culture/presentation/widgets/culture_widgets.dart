@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/errors/error_messages.dart';
@@ -9,6 +10,7 @@ import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/eyebrow.dart';
 import '../../../../shared/widgets/app_image.dart';
 import '../../../../shared/widgets/bookmark_icon.dart';
+import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/motion.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/story.dart';
@@ -319,6 +321,17 @@ class CultureHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Culture opens from Home now (not a tab): offer the way back.
+            if (GoRouter.maybeOf(context)?.canPop() ?? false) ...[
+              Transform.translate(
+                offset: const Offset(-AppSpacing.xs, 0),
+                child: CircleIconButton.back(
+                  tooltip: l10n.back,
+                  onPressed: () => context.pop(),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+            ],
             Eyebrow(l10n.cultureEyebrow, color: context.palette.link),
             const SizedBox(height: AppSpacing.xxs),
             Text(l10n.cultureHeadline, style: context.text.headlineLarge),

@@ -230,7 +230,7 @@ void main() {
         // Header
         expect(find.text('UNDER REVIEW'), findsOneWidget);
         expect(
-          find.text('Thank you for helping keep ASWANI accurate'),
+          find.text('Thank you for helping keep SYENU accurate'),
           findsOneWidget,
         );
         expect(
@@ -297,7 +297,7 @@ void main() {
 
         expect(find.text('قيد المراجعة'), findsNWidgets(2)); // eyebrow + badge
         expect(
-          find.text('شكرًا لمساعدتك في الحفاظ على دقة أسواني'),
+          find.text('شكرًا لمساعدتك في الحفاظ على دقة SYENU'),
           findsOneWidget,
         );
         expect(find.text('نقطة معلقة'), findsOneWidget);
