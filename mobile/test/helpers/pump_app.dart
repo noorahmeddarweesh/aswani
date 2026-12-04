@@ -26,6 +26,8 @@ import 'package:aswani/features/culture/data/datasources/culture_mock_datasource
 import 'package:aswani/core/network/connectivity.dart';
 import 'package:aswani/features/auth/auth_providers.dart';
 import 'package:aswani/features/auth/data/datasources/auth_mock_datasource.dart';
+import 'package:aswani/features/passport/data/datasources/passport_mock_datasource.dart';
+import 'package:aswani/features/passport/passport_providers.dart';
 import 'package:aswani/features/personalization/data/datasources/preferences_mock_datasource.dart';
 import 'package:aswani/features/personalization/personalization_providers.dart';
 import 'package:aswani/features/places/data/datasources/places_mock_datasource.dart';
@@ -81,6 +83,9 @@ List<Override> fastMocks({
   ),
   challengesDataSourceProvider.overrideWithValue(
     ChallengesMockDataSource(delay: Duration.zero),
+  ),
+  passportDataSourceProvider.overrideWithValue(
+    PassportMockDataSource(delay: Duration.zero),
   ),
 ];
 

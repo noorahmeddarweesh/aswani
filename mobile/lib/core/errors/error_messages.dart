@@ -37,6 +37,14 @@ extension ErrorMessages on AppLocalizations {
     ErrorCodes.challengeNotCompleted => errorChallengeNotCompleted,
     ErrorCodes.challengeAlreadyDone => errorChallengeAlreadyDone,
     ErrorCodes.alreadyClaimed => errorAlreadyClaimed,
+    ErrorCodes.stampNotFound => errorStampNotFound,
+    ErrorCodes.alreadyCollected => errorAlreadyCollected,
+    ErrorCodes.gemNotFound => errorGemNotFound,
+    ErrorCodes.noMoreClues => errorNoMoreClues,
+    ErrorCodes.cluesNotRevealed => errorCluesNotRevealed,
+    ErrorCodes.gemNotRevealed => errorGemNotRevealed,
+    ErrorCodes.alreadyDiscovered => errorAlreadyDiscovered,
+    ErrorCodes.memoryNotFound => errorMemoryNotFound,
     _ => errorUnknown,
   };
 }

@@ -19,6 +19,7 @@ import '../../../community/community_routes.dart';
 import '../../../contributions/contributions_routes.dart';
 import '../../../gamification/gamification_routes.dart';
 import '../../../local_guides/guides_routes.dart';
+import '../../../passport/passport_routes.dart';
 import '../../../places/places_routes.dart';
 import '../../domain/entities/app_notification.dart';
 import '../viewmodels/notifications_view_model.dart';
@@ -38,7 +39,7 @@ String? notificationTarget(AppNotification n) => switch (n.type) {
   NotificationType.quiz => DiscoveryItem.quiz.route,
   NotificationType.reward => DiscoveryItem.rewards.route,
   NotificationType.ranking => DiscoveryItem.leaderboard.route,
-  NotificationType.achievement => DiscoveryItem.passport.route,
+  NotificationType.achievement => PassportRoutes.collection(achievements: true),
   NotificationType.team => DiscoveryItem.team.route,
   NotificationType.hiddenGem => DiscoveryItem.hiddenGems.route,
   NotificationType.other => null,

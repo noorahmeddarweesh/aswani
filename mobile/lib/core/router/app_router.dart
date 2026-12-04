@@ -18,6 +18,7 @@ import '../../features/local_guides/guides_routes.dart';
 import '../../features/notifications/notifications_routes.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/welcome_screen.dart';
+import '../../features/passport/passport_routes.dart';
 import '../../features/personalization/presentation/screens/personalization_screen.dart';
 import '../../features/places/places_routes.dart';
 import '../../features/quiz/quiz_routes.dart';
@@ -132,6 +133,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ...notificationsNavRoutes,
           ...quizNavRoutes,
           ...challengesNavRoutes,
+          ...passportNavRoutes,
         ],
       ),
       ...communityRootRoutes,
