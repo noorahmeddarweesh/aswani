@@ -13,6 +13,10 @@ import 'package:aswani/features/contributions/data/datasources/contributions_moc
 import 'package:aswani/features/culture/culture_providers.dart';
 import 'package:aswani/features/hidden_gems/data/datasources/hidden_gems_mock_datasource.dart';
 import 'package:aswani/features/hidden_gems/hidden_gems_providers.dart';
+import 'package:aswani/features/leaderboard/data/datasources/leaderboard_mock_datasource.dart';
+import 'package:aswani/features/leaderboard/leaderboard_providers.dart';
+import 'package:aswani/features/local_hero/data/datasources/local_hero_mock_datasource.dart';
+import 'package:aswani/features/local_hero/local_hero_providers.dart';
 import 'package:aswani/features/local_guides/data/datasources/local_guides_mock_datasource.dart';
 import 'package:aswani/features/local_guides/local_guides_providers.dart';
 import 'package:aswani/features/notifications/data/datasources/notifications_datasource.dart';
@@ -98,6 +102,12 @@ List<Override> fastMocks({
   ),
   travelDiaryDataSourceProvider.overrideWithValue(
     TravelDiaryMockDataSource(delay: Duration.zero),
+  ),
+  leaderboardDataSourceProvider.overrideWithValue(
+    LeaderboardMockDataSource(delay: Duration.zero, meName: 'Laila Hassan'),
+  ),
+  localHeroDataSourceProvider.overrideWithValue(
+    LocalHeroMockDataSource(delay: Duration.zero),
   ),
   // No location plugin in tests; check-in tests pass their own fake.
   locationServiceProvider.overrideWithValue(location),

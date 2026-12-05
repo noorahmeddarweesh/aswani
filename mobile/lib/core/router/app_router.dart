@@ -14,6 +14,8 @@ import '../../features/dev_gallery/presentation/screens/design_system_gallery_sc
 import '../../features/gamification/gamification_routes.dart';
 import '../../features/gamification/presentation/widgets/discovery_menu.dart';
 import '../../features/hidden_gems/hidden_gems_routes.dart';
+import '../../features/leaderboard/leaderboard_routes.dart';
+import '../../features/local_hero/local_hero_routes.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/local_guides/guides_routes.dart';
 import '../../features/notifications/notifications_routes.dart';
@@ -138,6 +140,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ...passportNavRoutes,
           ...hiddenGemsNavRoutes,
           ...travelDiaryNavRoutes,
+          ...leaderboardNavRoutes,
+          ...localHeroNavRoutes,
         ],
       ),
       ...communityRootRoutes,

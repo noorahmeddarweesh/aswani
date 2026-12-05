@@ -45,6 +45,7 @@ extension ErrorMessages on AppLocalizations {
     ErrorCodes.gemNotRevealed => errorGemNotRevealed,
     ErrorCodes.alreadyDiscovered => errorAlreadyDiscovered,
     ErrorCodes.memoryNotFound => errorMemoryNotFound,
+    ErrorCodes.leaderNotFound => errorLeaderNotFound,
     _ => errorUnknown,
   };
 }

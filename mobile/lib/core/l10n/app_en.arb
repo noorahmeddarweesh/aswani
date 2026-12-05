@@ -362,6 +362,7 @@
   "errorInvalidCode": "This code is wrong or expired",
   "errorInvalidCredentials": "Email, phone or password is incorrect",
   "errorInvalidCurrentPassword": "Your current password is not correct.",
+  "errorLeaderNotFound": "This entry is no longer on the board.",
   "errorMemoryNotFound": "This memory is no longer available.",
   "errorNoConnection": "No internet connection. Check your network and try again.",
   "errorNoMoreClues": "All the clues are already revealed.",
@@ -680,6 +681,62 @@
   "guidesTitle": "Explore Aswan with a local guide",
   "guidesUnsupportedFileType": "Only JPG, PNG, and WEBP formats are supported.",
   "haveAccount": "Already have an account?",
+  "heroAccepted": "Accepted contributions",
+  "heroContributor": "Local contributor",
+  "heroCriteriaAuthentic": "Authentic experiences and well-sourced information",
+  "heroCriteriaCorrections": "Correcting inaccurate information",
+  "heroCriteriaInfo": "Helpful local information",
+  "heroCriteriaPhotos": "Photos that help visitors",
+  "heroCriteriaRule": "Quality and acceptance, not the number of posts",
+  "heroExpert": "Local Expert achievement",
+  "heroExpertProgress": "{a} of {b} points",
+  "@heroExpertProgress": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "heroExpertRule": "Reach {n} Reputation Points from accepted contributions.",
+  "@heroExpertRule": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heroEyebrow": "LOCAL HERO",
+  "heroHeadline": "Become a local hero.",
+  "heroIntro": "Share what you know, help the community, and make exploring Aswan better for everyone.",
+  "heroJourney": "My community journey",
+  "heroMilestones": "Reputation milestones",
+  "heroMilestonesBody": "Each level comes from accepted contributions. Points never come from the number of posts alone.",
+  "heroMyContributions": "My contributions",
+  "heroNote": "Reputation Points are given after review and acceptance. The badge is not an official verification.",
+  "heroPhotoSets": "Helpful photo sets",
+  "heroPoints": "{n} points",
+  "@heroPoints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heroTitle": "Local Hero",
+  "heroToNext": "{points} reputation points to {level}",
+  "@heroToNext": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "hidePassword": "Hide password",
   "homeAddActivity": "Add your activity",
   "homeContributeBody": "Add a local place or help keep information accurate.",
@@ -743,6 +800,37 @@
   "langArabicTitle": "العربية",
   "langEnglishSubtitle": "English interface",
   "langEnglishTitle": "English",
+  "leaderAllTime": "All time",
+  "leaderCommunityRep": "Community reputation",
+  "leaderContributors": "Contributors",
+  "leaderEmpty": "No one is on this board yet.",
+  "leaderExplorerRank": "Explorer Rank {n}",
+  "@leaderExplorerRank": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderExplorers": "Explorers",
+  "leaderEyebrow": "FRIENDLY COMPETITION",
+  "leaderFooter": "XP and Reputation Points are counted apart and never mixed.",
+  "leaderHeadline": "We explore, and rise together.",
+  "leaderLatest": "Latest achievements",
+  "leaderMonthly": "Monthly",
+  "leaderNextLevel": "Toward the next rank",
+  "leaderRepCaption": "Reputation built on accepted contributions",
+  "leaderRepNote": "Reputation Points come from accepted contributions only.",
+  "leaderReputation": "Reputation Points",
+  "leaderTeamCaption": "Co-op exploration",
+  "leaderTeamProgress": "Team progress",
+  "leaderTeams": "Teams",
+  "leaderTeamXp": "team XP",
+  "leaderTitle": "Leaderboard",
+  "leaderWeekly": "Weekly",
+  "leaderXp": "XP",
+  "leaderXpNote": "Explorer Rank grows with XP. XP can't be spent in the store.",
+  "leaderYou": "you",
   "memoryChoosePhotos": "Choose photos",
   "memoryDateHint": "Choose the day",
   "memoryDateLabel": "Visit date *",

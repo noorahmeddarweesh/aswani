@@ -43,6 +43,7 @@ abstract final class ErrorCodes {
   static const String gemNotRevealed = 'GEM_NOT_REVEALED';
   static const String alreadyDiscovered = 'ALREADY_DISCOVERED';
   static const String memoryNotFound = 'MEMORY_NOT_FOUND';
+  static const String leaderNotFound = 'LEADER_NOT_FOUND';
   static const String noConnection = 'NO_CONNECTION';
   static const String timeout = 'TIMEOUT';
   static const String serverError = 'SERVER_ERROR';

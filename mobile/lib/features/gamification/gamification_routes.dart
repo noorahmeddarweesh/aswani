@@ -8,6 +8,8 @@ import '../../shared/extensions/context_x.dart';
 import '../../shared/widgets/coming_soon_screen.dart';
 import '../challenges/challenges_routes.dart';
 import '../hidden_gems/hidden_gems_routes.dart';
+import '../leaderboard/leaderboard_routes.dart';
+import '../local_hero/local_hero_routes.dart';
 import '../passport/passport_routes.dart';
 import '../quiz/quiz_routes.dart';
 import '../travel_diary/travel_diary_routes.dart';
@@ -52,6 +54,8 @@ enum DiscoveryItem {
     passport => PassportRoutes.home,
     hiddenGems => HiddenGemsRoutes.hub,
     travelDiary => TravelDiaryRoutes.diary,
+    leaderboard => LeaderboardRoutes.board,
+    localHero => LocalHeroRoutes.hub,
     _ => GamificationRoutes.soon(this),
   };
 }

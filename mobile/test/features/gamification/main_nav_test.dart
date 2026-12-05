@@ -88,11 +88,11 @@ void main() {
     final (_, router) = await _home(tester);
     await tester.tap(find.bySemanticsLabel('Open discoveries'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Leaderboard'));
+    await tester.tap(find.text('Rewards Store'));
     await tester.pumpAndSettle();
 
-    expect(router.state.matchedLocation, '/discover/soon/leaderboard');
-    expect(find.text('Leaderboard'), findsOneWidget);
+    expect(router.state.matchedLocation, '/discover/soon/rewards');
+    expect(find.text('Rewards Store'), findsOneWidget);
     expect(find.text('Coming soon'), findsOneWidget);
     expect(find.bySemanticsLabel('Open discoveries'), findsOneWidget);
 
