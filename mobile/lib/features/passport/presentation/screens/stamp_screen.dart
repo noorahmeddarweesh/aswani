@@ -14,6 +14,7 @@ import '../../../../shared/widgets/app_image.dart';
 import '../../../../shared/widgets/check_in_card.dart';
 import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/eyebrow.dart';
+import '../../../../shared/widgets/photo_sheet_page.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/passport.dart';
 import '../viewmodels/passport_view_models.dart';
@@ -118,145 +119,120 @@ class _Body extends ConsumerWidget {
       return error;
     }
 
-    return CustomScrollView(
-      slivers: [
-        SliverAppBar(
-          expandedHeight: 280,
-          pinned: true,
-          automaticallyImplyLeading: false,
-          backgroundColor: context.colors.surface,
-          leading: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xs),
-            child: CircleIconButton(
-              icon: context.isRtl
-                  ? LucideIcons.chevronRight
-                  : LucideIcons.chevronLeft,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => context.pop(),
-            ),
+    return PhotoSheetPage(
+      photo: AppImage(stamp.image, semanticLabel: stamp.name(lang)),
+      child: MaxWidthBox(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            AppSpacing.lg,
+            AppSpacing.screen,
+            AppSpacing.xxl,
           ),
-          flexibleSpace: FlexibleSpaceBar(
-            background: AppImage(stamp.image, semanticLabel: stamp.name(lang)),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: MaxWidthBox(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen,
-                AppSpacing.lg,
-                AppSpacing.screen,
-                AppSpacing.xxl,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Eyebrow(
+                l10n.stampEyebrow(stampKindLabel(l10n, stamp.category)),
+                color: palette.accentGold,
               ),
-              child: Column(
+              const SizedBox(height: AppSpacing.xs),
+              Text(stamp.name(lang), style: context.text.headlineLarge),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Icon(
+                    LucideIcons.mapPin,
+                    size: 18,
+                    color: palette.textSecondary,
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  Expanded(
+                    child: Text(
+                      stamp.location(lang),
+                      style: context.text.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Eyebrow(
-                    l10n.stampEyebrow(stampKindLabel(l10n, stamp.category)),
-                    color: palette.accentGold,
+                  StampMark(stamp: stamp),
+                  const SizedBox(width: AppSpacing.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: AppSpacing.md),
+                        Text(l10n.stampWhy, style: context.text.titleSmall),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(stamp.about(lang), style: context.text.bodyMedium),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(stamp.name(lang), style: context.text.headlineLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  Row(
-                    children: [
-                      Icon(
-                        LucideIcons.mapPin,
-                        size: 18,
-                        color: palette.textSecondary,
-                      ),
-                      const SizedBox(width: AppSpacing.xxs),
-                      Expanded(
-                        child: Text(
-                          stamp.location(lang),
-                          style: context.text.bodyMedium,
-                        ),
-                      ),
-                    ],
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              if (stamp.isCollected)
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: palette.successTint,
+                    borderRadius: AppRadii.xlAll,
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      StampMark(stamp: stamp),
-                      const SizedBox(width: AppSpacing.lg),
+                      Icon(LucideIcons.circleCheck, color: palette.success),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(height: AppSpacing.md),
-                            Text(l10n.stampWhy, style: context.text.titleSmall),
-                            const SizedBox(height: AppSpacing.xs),
                             Text(
-                              stamp.about(lang),
-                              style: context.text.bodyMedium,
+                              l10n.stampCollectedTitle,
+                              style: context.text.titleSmall,
+                            ),
+                            Text(
+                              l10n.stampCollectedBody(
+                                formatDay(context, stamp.collectedAt!),
+                              ),
+                              style: context.text.bodySmall,
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  if (stamp.isCollected)
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: palette.successTint,
-                        borderRadius: AppRadii.xlAll,
+                )
+              else ...[
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: palette.selectedTint,
+                    borderRadius: AppRadii.xlAll,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(LucideIcons.shieldCheck, color: palette.link),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.stampVerifyNote,
+                          style: context.text.bodySmall,
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          Icon(LucideIcons.circleCheck, color: palette.success),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.stampCollectedTitle,
-                                  style: context.text.titleSmall,
-                                ),
-                                Text(
-                                  l10n.stampCollectedBody(
-                                    formatDay(context, stamp.collectedAt!),
-                                  ),
-                                  style: context.text.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else ...[
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: palette.selectedTint,
-                        borderRadius: AppRadii.xlAll,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(LucideIcons.shieldCheck, color: palette.link),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              l10n.stampVerifyNote,
-                              style: context.text.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    CheckInCard(area: stamp.area, onConfirm: checkIn),
-                  ],
-                ],
-              ),
-            ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                CheckInCard(area: stamp.area, onConfirm: checkIn),
+              ],
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

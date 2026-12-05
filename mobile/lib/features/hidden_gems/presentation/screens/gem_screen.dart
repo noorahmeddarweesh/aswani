@@ -13,8 +13,8 @@ import '../../../../shared/utils/dates.dart';
 import '../../../../shared/widgets/app_image.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/check_in_card.dart';
-import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/eyebrow.dart';
+import '../../../../shared/widgets/photo_sheet_page.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/hidden_gem.dart';
@@ -148,176 +148,146 @@ class _Destination extends ConsumerWidget {
       return error;
     }
 
-    return CustomScrollView(
-      slivers: [
-        SliverAppBar(
-          expandedHeight: 300,
-          pinned: true,
-          automaticallyImplyLeading: false,
-          backgroundColor: context.colors.surface,
-          leading: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xs),
-            child: CircleIconButton(
-              icon: context.isRtl
-                  ? LucideIcons.chevronRight
-                  : LucideIcons.chevronLeft,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => context.pop(),
+    return PhotoSheetPage(
+      photo: Stack(
+        fit: StackFit.expand,
+        children: [
+          AppImage(gem.image, semanticLabel: d.name(lang)),
+          PositionedDirectional(
+            end: AppSpacing.md,
+            bottom: PhotoSheetPage.overlap + AppSpacing.md,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xxs,
+              ),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: AppRadii.pillAll,
+              ),
+              child: Text(l10n.gemBadge, style: context.text.labelMedium),
             ),
           ),
-          flexibleSpace: FlexibleSpaceBar(
-            background: Stack(
-              fit: StackFit.expand,
-              children: [
-                AppImage(gem.image, semanticLabel: d.name(lang)),
-                PositionedDirectional(
-                  end: AppSpacing.md,
-                  bottom: AppSpacing.md,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.xxs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.colors.surface,
-                      borderRadius: AppRadii.pillAll,
-                    ),
-                    child: Text(l10n.gemBadge, style: context.text.labelMedium),
+        ],
+      ),
+      child: MaxWidthBox(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            AppSpacing.lg,
+            AppSpacing.screen,
+            AppSpacing.xxl,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Eyebrow(
+                '${d.kind(lang).toUpperCase()} • '
+                '${gemDifficultyLabel(l10n, d.difficulty)}',
+                color: palette.accentGold,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(d.name(lang), style: context.text.headlineLarge),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Icon(
+                    LucideIcons.mapPin,
+                    size: 18,
+                    color: palette.textSecondary,
                   ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  Expanded(
+                    child: Text(d.area(lang), style: context.text.bodyMedium),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.gemStory, style: context.text.titleLarge),
+              const SizedBox(height: AppSpacing.xs),
+              Text(d.story(lang), style: context.text.bodyLarge),
+              if (d.highlights.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    for (final (i, h) in d.highlights.indexed) ...[
+                      if (i > 0) const SizedBox(width: AppSpacing.xs),
+                      Expanded(child: _HighlightTile(highlight: h)),
+                    ],
+                  ],
                 ),
               ],
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: MaxWidthBox(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen,
-                AppSpacing.lg,
-                AppSpacing.screen,
-                AppSpacing.xxl,
+              const SizedBox(height: AppSpacing.lg),
+              AreaPreview(label: d.mapLabel(lang)),
+              const SizedBox(height: AppSpacing.lg),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: palette.surfaceMuted,
+                  borderRadius: AppRadii.xlAll,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.gemRequirementsTitle,
+                      style: context.text.titleSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.gemRequirements(gem.clueCount),
+                      style: context.text.bodyMedium,
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Eyebrow(
-                    '${d.kind(lang).toUpperCase()} • '
-                    '${gemDifficultyLabel(l10n, d.difficulty)}',
-                    color: palette.accentGold,
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+                  backgroundColor: palette.surfaceMuted,
+                  foregroundColor: context.colors.primary,
+                ),
+                onPressed: () => context.push(HiddenGemsRoutes.clues(gem.id)),
+                child: Text(l10n.gemViewClues),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              if (gem.status == GemStatus.discovered)
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: palette.successTint,
+                    borderRadius: AppRadii.xlAll,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(d.name(lang), style: context.text.headlineLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  Row(
+                  child: Row(
                     children: [
-                      Icon(
-                        LucideIcons.mapPin,
-                        size: 18,
-                        color: palette.textSecondary,
-                      ),
-                      const SizedBox(width: AppSpacing.xxs),
+                      Icon(LucideIcons.circleCheck, color: palette.success),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
-                        child: Text(
-                          d.area(lang),
-                          style: context.text.bodyMedium,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.gemDiscoveredTitle,
+                              style: context.text.titleSmall,
+                            ),
+                            if (gem.discoveredAt case final at?)
+                              Text(
+                                l10n.gemDiscoveredBody(formatDay(context, at)),
+                                style: context.text.bodySmall,
+                              ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(l10n.gemStory, style: context.text.titleLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(d.story(lang), style: context.text.bodyLarge),
-                  if (d.highlights.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    Row(
-                      children: [
-                        for (final (i, h) in d.highlights.indexed) ...[
-                          if (i > 0) const SizedBox(width: AppSpacing.xs),
-                          Expanded(child: _HighlightTile(highlight: h)),
-                        ],
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.lg),
-                  AreaPreview(label: d.mapLabel(lang)),
-                  const SizedBox(height: AppSpacing.lg),
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: palette.surfaceMuted,
-                      borderRadius: AppRadii.xlAll,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.gemRequirementsTitle,
-                          style: context.text.titleSmall,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          l10n.gemRequirements(gem.clueCount),
-                          style: context.text.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                        AppSpacing.buttonHeight,
-                      ),
-                      backgroundColor: palette.surfaceMuted,
-                      foregroundColor: context.colors.primary,
-                    ),
-                    onPressed: () =>
-                        context.push(HiddenGemsRoutes.clues(gem.id)),
-                    child: Text(l10n.gemViewClues),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  if (gem.status == GemStatus.discovered)
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: palette.successTint,
-                        borderRadius: AppRadii.xlAll,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(LucideIcons.circleCheck, color: palette.success),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.gemDiscoveredTitle,
-                                  style: context.text.titleSmall,
-                                ),
-                                if (gem.discoveredAt case final at?)
-                                  Text(
-                                    l10n.gemDiscoveredBody(
-                                      formatDay(context, at),
-                                    ),
-                                    style: context.text.bodySmall,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    CheckInCard(area: d.checkInArea, onConfirm: checkIn),
-                ],
-              ),
-            ),
+                )
+              else
+                CheckInCard(area: d.checkInArea, onConfirm: checkIn),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

@@ -16,6 +16,7 @@ IconData stampCategoryIcon(StampCategory c) => switch (c) {
   StampCategory.museums => LucideIcons.palette,
   StampCategory.islands => LucideIcons.map,
   StampCategory.localExperiences => LucideIcons.users,
+  StampCategory.hiddenPlaces => LucideIcons.sparkles,
 };
 
 String stampCategoryLabel(AppLocalizations l10n, StampCategory c) =>
@@ -24,6 +25,7 @@ String stampCategoryLabel(AppLocalizations l10n, StampCategory c) =>
       StampCategory.museums => l10n.stampCategoryMuseums,
       StampCategory.islands => l10n.stampCategoryIslands,
       StampCategory.localExperiences => l10n.stampCategoryLocal,
+      StampCategory.hiddenPlaces => l10n.stampCategoryHidden,
     };
 
 String stampKindLabel(AppLocalizations l10n, StampCategory c) => switch (c) {
@@ -31,6 +33,7 @@ String stampKindLabel(AppLocalizations l10n, StampCategory c) => switch (c) {
   StampCategory.museums => l10n.stampKindMuseums,
   StampCategory.islands => l10n.stampKindIslands,
   StampCategory.localExperiences => l10n.stampKindLocal,
+  StampCategory.hiddenPlaces => l10n.stampKindHidden,
 };
 
 IconData achievementIcon(AchievementKind k) => switch (k) {
@@ -116,14 +119,18 @@ class StampPostcard extends StatelessWidget {
     final palette = context.palette;
     final lang = Localizations.localeOf(context).languageCode;
     final collected = stamp.isCollected;
+    final secret = stamp.isSecret;
     final frame = collected ? palette.accentGold : palette.link;
     final status = collected
         ? l10n.stampCollectedOn(formatDay(context, stamp.collectedAt!))
+        : secret
+        ? l10n.stampSecretHint
         : l10n.stampUndiscovered(stamp.xp);
+    final name = secret ? l10n.stampSecretTitle : stamp.name(lang);
 
     return Semantics(
       button: true,
-      label: '${stamp.name(lang)}, $status',
+      label: '$name, $status',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -144,7 +151,10 @@ class StampPostcard extends StatelessWidget {
                       clipBehavior: Clip.none,
                       fit: StackFit.expand,
                       children: [
-                        AppImage(stamp.image),
+                        if (secret)
+                          ColoredBox(color: palette.selectedTint)
+                        else
+                          AppImage(stamp.image),
                         PositionedDirectional(
                           start: 0,
                           end: 0,
@@ -180,6 +190,8 @@ class StampPostcard extends StatelessWidget {
                             child: Icon(
                               collected
                                   ? LucideIcons.check
+                                  : secret
+                                  ? LucideIcons.compass
                                   : stampCategoryIcon(stamp.category),
                               size: 18,
                               color: palette.accentGold,
@@ -194,7 +206,7 @@ class StampPostcard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              stamp.name(lang),
+              name,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -244,9 +256,115 @@ extension on Widget {
   Widget sized(double s) => SizedBox.square(dimension: s, child: this);
 }
 
-/// One achievement: icon, title, what to do, and progress or the date.
-class AchievementTile extends StatelessWidget {
-  const AchievementTile({super.key, required this.achievement});
+/// Achievements as in the design: a summary card, then a grid of badges,
+/// locked ones greyed with a lock.
+class AchievementsView extends StatelessWidget {
+  const AchievementsView({
+    super.key,
+    required this.achievements,
+    this.rankTitle,
+  });
+
+  final List<Achievement> achievements;
+  final String? rankTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final done = achievements.where((a) => a.isUnlocked).length;
+    final total = achievements.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: palette.selectedTint,
+            borderRadius: AppRadii.xlAll,
+          ),
+          child: Column(
+            children: [
+              Align(
+                alignment: AlignmentDirectional.topEnd,
+                child: Icon(
+                  LucideIcons.trophy,
+                  color: palette.accentGold,
+                  size: 32,
+                ),
+              ),
+              if (rankTitle case final title?)
+                Text(title, style: context.text.labelSmall),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                l10n.achievementsDoneCount(done),
+                textAlign: TextAlign.center,
+                style: context.text.headlineMedium?.copyWith(
+                  color: palette.ink,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.achievementsKeepGoing,
+                textAlign: TextAlign.center,
+                style: context.text.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ClipRRect(
+                borderRadius: AppRadii.pillAll,
+                child: LinearProgressIndicator(
+                  value: total == 0 ? 0 : done / total,
+                  minHeight: 6,
+                  backgroundColor: context.colors.surface,
+                  color: palette.accentGold,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _BadgeGrid(achievements: achievements),
+      ],
+    );
+  }
+}
+
+class _BadgeGrid extends StatelessWidget {
+  const _BadgeGrid({required this.achievements});
+
+  final List<Achievement> achievements;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < achievements.length; i += 2) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _Badge(achievement: achievements[i])),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: i + 1 < achievements.length
+                      ? _Badge(achievement: achievements[i + 1])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.achievement});
 
   final Achievement achievement;
 
@@ -257,72 +375,76 @@ class AchievementTile extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final a = achievement;
     final done = a.isUnlocked;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: done ? palette.accentGold.withValues(alpha: 0.10) : null,
-        borderRadius: AppRadii.xlAll,
-        border: Border.all(
-          color: done
-              ? palette.accentGold.withValues(alpha: 0.5)
-              : palette.border,
+    const arch = BorderRadius.only(
+      topLeft: Radius.circular(32),
+      topRight: Radius.circular(32),
+      bottomLeft: Radius.circular(AppRadii.md),
+      bottomRight: Radius.circular(AppRadii.md),
+    );
+    return Semantics(
+      label: [
+        a.title(lang),
+        a.description(lang),
+        if (done)
+          l10n.achievementDone(formatDay(context, a.unlockedAt!))
+        else
+          l10n.achievementLocked(a.progress, a.target),
+      ].join(', '),
+      excludeSemantics: true,
+      child: Tooltip(
+        message: a.description(lang),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: done
+                ? palette.accentGold.withValues(alpha: 0.10)
+                : palette.surfaceMuted,
+            borderRadius: AppRadii.xlAll,
+            border: done
+                ? Border.all(color: palette.accentGold.withValues(alpha: 0.5))
+                : null,
+          ),
+          child: Column(
+            children: [
+              Align(
+                alignment: AlignmentDirectional.topStart,
+                child: Icon(
+                  done ? LucideIcons.circleCheck : LucideIcons.lock,
+                  size: 16,
+                  color: done ? palette.success : palette.textTertiary,
+                ),
+              ),
+              Container(
+                width: 64,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: done ? context.colors.primary : context.colors.surface,
+                  borderRadius: arch,
+                ),
+                child: Icon(
+                  achievementIcon(a.kind),
+                  size: 28,
+                  color: done ? palette.accentGold : palette.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                a.title(lang),
+                textAlign: TextAlign.center,
+                style: context.text.titleSmall?.copyWith(
+                  color: done ? palette.ink : palette.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                done
+                    ? formatDay(context, a.unlockedAt!)
+                    : '${a.progress} / ${a.target}',
+                style: context.text.labelSmall,
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: done ? context.colors.primary : palette.surfaceMuted,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              achievementIcon(a.kind),
-              color: done ? palette.accentGold : palette.textTertiary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(a.title(lang), style: context.text.titleSmall),
-                const SizedBox(height: 2),
-                Text(a.description(lang), style: context.text.bodySmall),
-                const SizedBox(height: AppSpacing.xs),
-                if (done)
-                  Text(
-                    l10n.achievementDone(formatDay(context, a.unlockedAt!)),
-                    style: context.text.labelMedium?.copyWith(
-                      color: palette.success,
-                    ),
-                  )
-                else
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: AppRadii.pillAll,
-                          child: LinearProgressIndicator(
-                            value: a.target == 0 ? 0 : a.progress / a.target,
-                            minHeight: 4,
-                            backgroundColor: palette.surfaceMuted,
-                            color: palette.link,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        l10n.achievementLocked(a.progress, a.target),
-                        style: context.text.labelMedium,
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

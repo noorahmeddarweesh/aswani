@@ -8,7 +8,10 @@ enum StampCategory {
   temples('temples'),
   museums('museums'),
   islands('islands'),
-  localExperiences('local_experiences');
+  localExperiences('local_experiences'),
+
+  /// A hidden gem's stamp: secret until the gem is discovered.
+  hiddenPlaces('hidden_places');
 
   const StampCategory(this.wire);
   final String wire;
@@ -35,6 +38,7 @@ class Stamp {
     required this.xp,
     required this.area,
     this.collectedAt,
+    this.gemId,
   });
 
   final String id;
@@ -57,7 +61,12 @@ class Stamp {
   final CheckInArea area;
   final DateTime? collectedAt;
 
+  /// For a hidden place: the gem whose hunt leads to it. Its name, photo
+  /// and place stay empty until that gem is discovered.
+  final String? gemId;
+
   bool get isCollected => collectedAt != null;
+  bool get isSecret => category == StampCategory.hiddenPlaces && !isCollected;
 
   String name(String lang) => _pick(lang, nameEn, nameAr);
   String location(String lang) => _pick(lang, locationEn, locationAr);

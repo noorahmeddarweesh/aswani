@@ -229,7 +229,7 @@ void main() {
     await tester.tap(find.byTooltip('Notifications, 6 unread'));
     await tester.pumpAndSettle();
     expect(router.state.matchedLocation, '/notifications');
-    expect(find.text('A little closer to every update.'), findsOneWidget);
+    expect(find.text('Everything new, close to you.'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('6 unread')), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
     final list = find
@@ -308,7 +308,7 @@ void main() {
     container.read(localeProvider.notifier).setLocale(LocaleController.arabic);
     unawaited(router.push('/notifications'));
     await tester.pumpAndSettle();
-    expect(find.text('أقرب إلى كل جديد.'), findsOneWidget);
+    expect(find.text('كل جديد، قريب منك.'), findsOneWidget);
     expect(find.text('اليوم'), findsOneWidget);
     expect(find.text('دعوة للاستكشاف معًا'), findsOneWidget);
   });

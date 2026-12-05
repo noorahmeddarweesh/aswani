@@ -19,6 +19,15 @@
       }
     }
   },
+  "achievementsDoneCount": "{n, plural, =1{1 achievement completed} other{{n} achievements completed}}",
+  "@achievementsDoneCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsKeepGoing": "Keep exploring to unlock the Nile Guardian badge.",
   "achievementUnlocked": "Achievement unlocked: {title}",
   "@achievementUnlocked": {
     "placeholders": {
@@ -715,6 +724,8 @@
   "homePlayBody": "Collect SYENU stamps, complete challenges, and uncover Aswan's hidden gems.",
   "homePlayEyebrow": "EXPLORE & PLAY",
   "homePlayTitle": "Turn your journey into a story",
+  "homeReportPickBody": "Choose the place you want to report.",
+  "homeReportPickTitle": "Which place needs an update?",
   "homeReportPlace": "Report a place",
   "homeSearchHint": "Where would you like to explore?",
   "homeStoryAction": "Read the story",
@@ -822,6 +833,7 @@
   "next": "Next",
   "noAccount": "New to SYENU?",
   "notifications": "Notifications",
+  "notificationsAllRead": "You've read all your notifications.",
   "notificationsBell": "{count, plural, =0{Notifications} =1{Notifications, 1 unread} other{Notifications, {count} unread}}",
   "@notificationsBell": {
     "placeholders": {
@@ -844,7 +856,7 @@
   },
   "notificationsEarlier": "Earlier",
   "notificationsEmpty": "You're all caught up. New updates will show here.",
-  "notificationsHeadline": "A little closer to every update.",
+  "notificationsHeadline": "Everything new, close to you.",
   "notificationsHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
   "@notificationsHoursAgo": {
     "placeholders": {
@@ -1369,6 +1381,7 @@
   "signUpTitle": "Create your account",
   "skip": "Skip",
   "stampBand": "SYENU · ASWAN",
+  "stampCategoryHidden": "Hidden places",
   "stampCategoryIslands": "Islands",
   "stampCategoryLocal": "Local Experiences",
   "stampCategoryMuseums": "Museums",
@@ -1406,10 +1419,13 @@
       }
     }
   },
+  "stampKindHidden": "HIDDEN PLACE",
   "stampKindIslands": "NILE ISLAND",
   "stampKindLocal": "LOCAL EXPERIENCE",
   "stampKindMuseums": "MUSEUM",
   "stampKindTemples": "HISTORICAL SITE",
+  "stampSecretHint": "Follow the clues first",
+  "stampSecretTitle": "Find the gem",
   "stampUndiscovered": "Undiscovered · {xp} XP",
   "@stampUndiscovered": {
     "placeholders": {

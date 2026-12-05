@@ -149,6 +149,76 @@ class PassportMockDataSource implements PassportDataSource {
       24.0921,
       32.8992,
     ),
+    // Hidden places: one per hidden gem. Discovering the gem collects them
+    // on the server; until then the app gets no name, photo or place.
+    for (final (gem, en, ar, label, image, lat, lng) in [
+      (
+        'quiet_island',
+        'A Quiet Island View',
+        'إطلالة هادئة على الجزيرة',
+        'QUIET ISLAND',
+        AppImages.elephantineIsland,
+        24.0872,
+        32.8895,
+      ),
+      (
+        'river_garden',
+        'The Island Garden Path',
+        'ممشى حديقة الجزيرة',
+        'GARDEN PATH',
+        AppImages.onboardingNile,
+        24.0940,
+        32.8848,
+      ),
+      (
+        'blue_door',
+        'A Painted Nubian Courtyard',
+        'فناء نوبي ملوّن',
+        'BLUE DOOR',
+        AppImages.nubianVillage,
+        24.1335,
+        32.8710,
+      ),
+      (
+        'hibiscus_corner',
+        'The Hibiscus Corner',
+        'ركن الكركديه',
+        'HIBISCUS',
+        AppImages.onboardingMarket,
+        24.0921,
+        32.8992,
+      ),
+    ])
+      {
+        ..._stamp(
+          'gem_$gem',
+          'hidden_places',
+          en,
+          ar,
+          'Aswan',
+          'أسوان',
+          'A place you found by following the clues.',
+          'مكان وصلت إليه باتباع الأدلة.',
+          label,
+          image,
+          90,
+          lat,
+          lng,
+        ),
+        'gem_id': gem,
+      },
+  ];
+
+  /// Fields of a hidden place that stay secret until it is collected.
+  static const _secret = [
+    'name_en',
+    'name_ar',
+    'location_en',
+    'location_ar',
+    'about_en',
+    'about_ar',
+    'label',
+    'image',
   ];
 
   static Map<String, dynamic> _stamp(
@@ -268,11 +338,16 @@ class PassportMockDataSource implements PassportDataSource {
 
   int get _rank => (_xp ~/ 400 + 1).clamp(1, _ranks.length);
 
-  Map<String, dynamic> _public(Map<String, dynamic> s) => {
-    for (final e in s.entries)
-      if (!e.key.startsWith('_')) e.key: e.value,
-    'collected_at': _collected[s['id']]?.toUtc().toIso8601String(),
-  };
+  Map<String, dynamic> _public(Map<String, dynamic> s) {
+    final secret =
+        s['category'] == 'hidden_places' && !_collected.containsKey(s['id']);
+    return {
+      for (final e in s.entries)
+        if (!e.key.startsWith('_'))
+          e.key: secret && _secret.contains(e.key) ? '' : e.value,
+      'collected_at': _collected[s['id']]?.toUtc().toIso8601String(),
+    };
+  }
 
   Map<String, dynamic> _find(String id) {
     final s = _stamps.where((s) => s['id'] == id).firstOrNull;
@@ -355,6 +430,14 @@ class PassportMockDataSource implements PassportDataSource {
   ) async {
     await _wait();
     final stamp = _find(id);
+    if (stamp['category'] == 'hidden_places') {
+      // Collected by discovering its gem, not checked in here.
+      throw const AppException(
+        code: ErrorCodes.gemNotRevealed,
+        message: 'Discover the gem first',
+        statusCode: 409,
+      );
+    }
     if (_collected.containsKey(id)) {
       throw const AppException(
         code: ErrorCodes.alreadyCollected,

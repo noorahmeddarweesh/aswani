@@ -31,6 +31,7 @@ abstract final class PassportDtos {
           .toDouble(),
     ),
     collectedAt: _date(j['collected_at']),
+    gemId: j['gem_id'] as String?,
   );
 
   static PassportSummary summary(Map<String, dynamic> j) => PassportSummary(

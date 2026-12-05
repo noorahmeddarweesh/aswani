@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -9,12 +11,14 @@ import '../../../contributions/contributions_routes.dart';
 import '../../../culture/culture_routes.dart';
 import '../../../notifications/notifications_routes.dart';
 import '../../../notifications/presentation/viewmodels/notifications_view_model.dart';
+import '../../../places/domain/entities/place.dart';
 import '../../../places/places_routes.dart';
 import '../../../profile/profile_routes.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_shell.dart';
+import '../../../../shared/widgets/app_image.dart';
 import '../../../../shared/widgets/brand_logo.dart';
 import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/user_avatar.dart';
@@ -31,6 +35,62 @@ class HomeScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(context.l10n.comingSoonTitle)));
+  }
+
+  /// "Report a place": pick the place, then the report steps (Places).
+  /// Done there comes back here.
+  Future<void> _reportPlace(BuildContext context, List<Place> places) async {
+    if (places.isEmpty) {
+      _comingSoon(context);
+      return;
+    }
+    final lang = Localizations.localeOf(context).languageCode;
+    final id = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            0,
+            AppSpacing.screen,
+            AppSpacing.lg,
+          ),
+          children: [
+            Text(
+              context.l10n.homeReportPickTitle,
+              style: context.text.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              context.l10n.homeReportPickBody,
+              style: context.text.bodyMedium,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final p in places)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: SizedBox.square(
+                  dimension: 48,
+                  child: AppImage(p.imagePath, borderRadius: AppRadii.mdAll),
+                ),
+                title: Text(p.name(lang)),
+                subtitle: Text(p.city(lang)),
+                onTap: () => Navigator.of(context).pop(p.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (id != null && context.mounted) {
+      unawaited(context.push(PlacesRoutes.report(id)));
+    }
   }
 
   @override
@@ -275,7 +335,8 @@ class HomeScreen extends ConsumerWidget {
                   padding: AppSpacing.screenPadding,
                   child: ContributeCard(
                     onAddActivity: () => context.push(ContributeRoutes.start),
-                    onReportPlace: () => _comingSoon(context),
+                    onReportPlace: () =>
+                        _reportPlace(context, curated.value ?? const <Place>[]),
                   ),
                 ),
               ]),

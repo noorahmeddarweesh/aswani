@@ -39,8 +39,7 @@ class PassportScreen extends ConsumerWidget {
         trailing: CircleIconButton(
           icon: LucideIcons.trophy,
           tooltip: l10n.passportAchievements,
-          onPressed: () =>
-              context.push(PassportRoutes.collection(achievements: true)),
+          onPressed: () => context.push(PassportRoutes.achievements),
         ),
       ),
       body: SafeArea(
@@ -223,7 +222,14 @@ class _PassportCard extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              // The bottom-end corner is cut in a wide curve: the progress
+              // bar stays well above it and clear of the edge.
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.xxl + AppSpacing.md,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

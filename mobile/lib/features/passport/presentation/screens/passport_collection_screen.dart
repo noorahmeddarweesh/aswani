@@ -14,6 +14,7 @@ import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/eyebrow.dart';
 import '../../../../shared/widgets/icon_choice_strip.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../hidden_gems/hidden_gems_routes.dart';
 import '../../domain/entities/passport.dart';
 import '../../passport_routes.dart';
 import '../viewmodels/passport_view_models.dart';
@@ -49,7 +50,7 @@ class _PassportCollectionScreenState
         trailing: CircleIconButton(
           icon: LucideIcons.trophy,
           tooltip: l10n.passportAchievements,
-          onPressed: () => setState(() => _achievements = true),
+          onPressed: () => context.push(PassportRoutes.achievements),
         ),
       ),
       body: SafeArea(
@@ -113,7 +114,12 @@ class _PassportCollectionScreenState
         AsyncData(:final value) => _Grid(
           stamps: value,
           columns: context.windowSize == WindowSize.compact ? 2 : 3,
-          onOpen: (stamp) => context.push(PassportRoutes.stamp(stamp.id)),
+          // A secret hidden place opens its gem's hunt; the rest their stamp.
+          onOpen: (stamp) => context.push(
+            stamp.isSecret && stamp.gemId != null
+                ? HiddenGemsRoutes.gem(stamp.gemId!)
+                : PassportRoutes.stamp(stamp.id),
+          ),
         ),
         AsyncError(:final error) => ErrorState(
           message: l10n.errorFor(
@@ -137,10 +143,13 @@ class _PassportCollectionScreenState
     final async = ref.watch(achievementsProvider);
     return switch (async) {
       AsyncData(:final value) => [
-        for (final a in value) ...[
-          AchievementTile(key: ValueKey(a.id), achievement: a),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+        AchievementsView(
+          achievements: value,
+          rankTitle: ref
+              .watch(passportSummaryProvider)
+              .value
+              ?.rankTitle(Localizations.localeOf(context).languageCode),
+        ),
       ],
       AsyncError(:final error) => [
         ErrorState(

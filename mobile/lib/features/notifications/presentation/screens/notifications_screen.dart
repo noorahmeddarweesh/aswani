@@ -40,7 +40,7 @@ String? notificationTarget(AppNotification n) => switch (n.type) {
   NotificationType.quiz => DiscoveryItem.quiz.route,
   NotificationType.reward => DiscoveryItem.rewards.route,
   NotificationType.ranking => DiscoveryItem.leaderboard.route,
-  NotificationType.achievement => PassportRoutes.collection(achievements: true),
+  NotificationType.achievement => PassportRoutes.achievements,
   NotificationType.team => DiscoveryItem.team.route,
   NotificationType.hiddenGem =>
     n.refId == null ? HiddenGemsRoutes.hub : HiddenGemsRoutes.gem(n.refId!),
@@ -137,50 +137,85 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   style: context.text.headlineLarge,
                 ),
               ),
-              if (unread > 0)
-                Semantics(
-                  label: l10n.notificationsUnreadCount(unread),
-                  excludeSemantics: true,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: AppSpacing.sm,
-                      top: AppSpacing.xs,
-                    ),
-                    child: Text(
-                      '$unread',
-                      style: context.text.titleLarge?.copyWith(
-                        color: context.palette.link,
-                      ),
+              Semantics(
+                label: l10n.notificationsUnreadCount(unread),
+                excludeSemantics: true,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.sm,
+                    top: AppSpacing.xs,
+                  ),
+                  child: Text(
+                    '$unread',
+                    style: context.text.titleLarge?.copyWith(
+                      color: context.palette.link,
                     ),
                   ),
                 ),
+              ),
             ],
           ),
           if (items.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
+            Row(
               children: [
-                FilledButton.tonal(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    backgroundColor: context.palette.surfaceMuted,
-                    foregroundColor: context.colors.primary,
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      backgroundColor: context.palette.surfaceMuted,
+                      foregroundColor: context.colors.primary,
+                      disabledForegroundColor: context.colors.primary,
+                      side: BorderSide(color: context.palette.border),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.lgAll,
+                      ),
+                    ),
+                    onPressed: unread == 0 ? null : _markAll,
+                    child: Text(l10n.notificationsMarkAll),
                   ),
-                  onPressed: unread == 0 ? null : _markAll,
-                  child: Text(l10n.notificationsMarkAll),
                 ),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    foregroundColor: context.colors.primary,
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      foregroundColor: context.colors.primary,
+                    ),
+                    onPressed: _clear,
+                    child: Text(l10n.notificationsClear),
                   ),
-                  onPressed: _clear,
-                  child: Text(l10n.notificationsClear),
                 ),
               ],
             ),
+            if (unread == 0) ...[
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: context.palette.accentGold.withValues(alpha: 0.10),
+                  borderRadius: AppRadii.lgAll,
+                  border: BorderDirectional(
+                    end: BorderSide(
+                      color: context.palette.accentGold,
+                      width: 3,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.check, color: context.palette.ink),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.notificationsAllRead,
+                        style: context.text.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ],
       ),

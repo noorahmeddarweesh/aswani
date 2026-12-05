@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_page.dart';
 import 'domain/entities/passport.dart';
+import 'presentation/screens/passport_achievements_screen.dart';
 import 'presentation/screens/passport_collection_screen.dart';
 import 'presentation/screens/passport_screen.dart';
 import 'presentation/screens/stamp_screen.dart';
@@ -25,6 +26,9 @@ abstract final class PassportRoutes {
   ).toString().replaceFirst(RegExp(r'\?$'), '');
 
   static String stamp(String id) => '/passport/stamps/$id';
+
+  /// Explorer Achievements (the trophy button).
+  static const String achievements = '/passport/achievements';
 }
 
 /// Passport pages keep the bottom bar (see `MainNavPage`).
@@ -47,6 +51,11 @@ final List<RouteBase> passportNavRoutes = [
             ),
           );
         },
+      ),
+      GoRoute(
+        path: 'achievements',
+        pageBuilder: (_, state) =>
+            appPage(state, const PassportAchievementsScreen()),
       ),
       GoRoute(
         path: 'stamps/:id',

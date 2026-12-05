@@ -111,11 +111,11 @@ void main() {
       ),
     );
 
-    test('starts empty: rank 4 Nile Explorer, 8 stamps to find', () async {
+    test('starts empty: rank 4 Nile Explorer, 12 stamps to find', () async {
       final s = _ok(await repo.getSummary());
       expect(
         (s.stamps, s.totalStamps, s.visited, s.achievements),
-        (0, 8, 0, 0),
+        (0, 12, 0, 0),
       );
       expect((s.xp, s.rank, s.rankTitle('en')), (1240, 4, 'Nile Explorer'));
       expect(s.recent, isEmpty);
@@ -384,6 +384,61 @@ void main() {
       Directionality.of(tester.element(find.byType(PassportCollectionScreen))),
       TextDirection.rtl,
     );
+  });
+
+  test('hidden places stay secret until their gem is found', () async {
+    final repo = PassportRepositoryImpl(
+      PassportMockDataSource(delay: Duration.zero),
+    );
+    final hidden = _ok(await repo.getStamps(StampCategory.hiddenPlaces));
+    expect(hidden, hasLength(4));
+    final first = hidden.first;
+    expect((first.isSecret, first.gemId), (true, 'quiet_island'));
+    expect((first.name('en'), first.image, first.label), ('', '', ''));
+    final refused = _fail(
+      await repo.checkIn(first.id, const CodeCheckIn('SYENU-DEMO')),
+    );
+    expect(refused.code, ErrorCodes.gemNotRevealed);
+  });
+
+  testWidgets('trophy opens Explorer Achievements: count and badges', (
+    tester,
+  ) async {
+    final (_, router) = await _signedIn(tester);
+    unawaited(router.push('/passport'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Explorer Achievements'));
+    await tester.pumpAndSettle();
+    expect(router.state.matchedLocation, '/passport/achievements');
+    expect(find.text('0 achievements completed'), findsOneWidget);
+    expect(find.text('Nile Explorer'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('First stamp.*0 of 1', dotAll: true)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a secret hidden place opens its gem hunt', (tester) async {
+    final (_, router) = await _signedIn(tester);
+    unawaited(router.push('/passport/collection?category=hidden_places'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hidden places'), findsWidgets);
+    final secret = find.bySemanticsLabel(
+      RegExp('Find the gem, Follow the clues first'),
+    );
+    await tester.scrollUntilVisible(
+      secret.first,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(PassportCollectionScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(secret.first);
+    await tester.pumpAndSettle();
+    expect(router.state.matchedLocation, '/gems/quiet_island');
   });
 }
 
