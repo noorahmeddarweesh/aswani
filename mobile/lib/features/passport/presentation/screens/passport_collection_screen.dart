@@ -8,11 +8,11 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/responsive/window_size.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
+import '../../../../shared/widgets/app_segmented.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/eyebrow.dart';
 import '../../../../shared/widgets/icon_choice_strip.dart';
-import '../../../../shared/widgets/motion.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/passport.dart';
 import '../../passport_routes.dart';
@@ -63,23 +63,13 @@ class _PassportCollectionScreenState
               AppSpacing.xxl,
             ),
             children: [
-              SegmentedButton<bool>(
-                showSelectedIcon: false,
+              AppSegmented<bool>(
                 segments: [
-                  ButtonSegment(
-                    value: false,
-                    label: Text(l10n.passportCollections),
-                  ),
-                  ButtonSegment(
-                    value: true,
-                    label: Text(l10n.passportAchievements),
-                  ),
+                  Segment(false, l10n.passportCollections),
+                  Segment(true, l10n.passportAchievements),
                 ],
-                selected: {_achievements},
-                onSelectionChanged: (s) {
-                  Haptics.selection();
-                  setState(() => _achievements = s.first);
-                },
+                selected: _achievements,
+                onChanged: (v) => setState(() => _achievements = v),
               ),
               const SizedBox(height: AppSpacing.lg),
               if (_achievements)

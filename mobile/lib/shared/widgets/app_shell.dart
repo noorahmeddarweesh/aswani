@@ -179,6 +179,7 @@ class MainNavFrame extends ConsumerWidget {
     if (context.windowSize != WindowSize.compact) {
       return closable(
         Scaffold(
+          resizeToAvoidBottomInset: false,
           body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -223,23 +224,15 @@ class MainNavFrame extends ConsumerWidget {
       );
     }
 
-    // The raised "+" overlaps the page by half its height: pages keep their
-    // last row above it (screens pad by the safe area at the bottom).
-    final media = MediaQuery.of(context);
-    final under = media.padding.bottom < _plusOverlap ? _plusOverlap : null;
-    final paddedPage = under == null
-        ? page
-        : MediaQuery(
-            data: media.copyWith(
-              padding: media.padding.copyWith(bottom: under),
-              viewPadding: media.viewPadding.copyWith(bottom: under),
-            ),
-            child: page,
-          );
-
+    // The page runs right down to the bar, so it scrolls behind the raised
+    // "+", which floats over it as in the prototype. Screens end with their
+    // own bottom padding, which keeps the last row clear of the button.
     return closable(
       Scaffold(
-        body: paddedPage,
+        // Each page's own Scaffold makes room for the keyboard. Making room
+        // here too would take the keyboard's height away twice.
+        resizeToAvoidBottomInset: false,
+        body: page,
         floatingActionButton: plus,
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         bottomNavigationBar: DecoratedBox(
@@ -276,9 +269,6 @@ class MainNavFrame extends ConsumerWidget {
   }
 }
 
-/// How far the docked "+" rises above the bar (half its 56 px height).
-const double _plusOverlap = 28;
-
 /// The navy "+" in the middle of the bar; turns into "x" while the menu is
 /// open.
 class _PlusButton extends StatelessWidget {
@@ -302,32 +292,31 @@ class _PlusButton extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onPressed,
             child: Container(
-              width: 56,
-              height: 56,
+              width: 60,
+              height: 60,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: context.colors.primary,
                 borderRadius: AppRadii.lgAll,
-                border: Border.all(color: context.colors.surface, width: 4),
+                border: Border.all(color: context.colors.surface, width: 6),
                 boxShadow: [
                   BoxShadow(
-                    color: context.colors.primary.withValues(alpha: 0.25),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                    color: context.colors.primary.withValues(alpha: 0.22),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
-              child: AnimatedSwitcher(
-                duration: AppMotion.short,
-                transitionBuilder: (child, animation) => RotationTransition(
-                  turns: Tween(begin: 0.75, end: 1.0).animate(animation),
-                  child: FadeTransition(opacity: animation, child: child),
-                ),
+              // "+" turned an eighth of a turn clockwise is "x": one icon
+              // that rotates smoothly, as in the prototype.
+              child: AnimatedRotation(
+                turns: open ? 0.125 : 0,
+                duration: _plusTurn,
+                curve: AppMotion.standard,
                 child: Icon(
-                  open ? LucideIcons.x : LucideIcons.plus,
-                  key: ValueKey(open),
+                  LucideIcons.plus,
                   color: context.palette.accentGold,
-                  size: 24,
+                  size: 26,
                 ),
               ),
             ),
@@ -337,6 +326,9 @@ class _PlusButton extends StatelessWidget {
     );
   }
 }
+
+/// How long the "+" takes to turn into "x" (slower than a tap feedback).
+const Duration _plusTurn = Duration(milliseconds: 420);
 
 class _NavItem extends StatelessWidget {
   const _NavItem({

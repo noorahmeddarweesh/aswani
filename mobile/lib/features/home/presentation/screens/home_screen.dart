@@ -75,8 +75,8 @@ class HomeScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const BrandLogo(size: 26),
-                            const SizedBox(height: AppSpacing.xs),
+                            const BrandLogo(size: 44),
+                            const SizedBox(height: AppSpacing.sm),
                             Text(
                               greeting,
                               style: context.text.titleLarge?.copyWith(

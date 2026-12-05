@@ -8,6 +8,7 @@ import '../../core/location/check_in.dart';
 import '../../core/location/location_service.dart';
 import '../../core/theme/app_spacing.dart';
 import '../extensions/context_x.dart';
+import 'app_segmented.dart';
 import 'motion.dart';
 
 enum _Method { gps, code }
@@ -135,17 +136,13 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
           const SizedBox(height: AppSpacing.xs),
           Text(l10n.checkInBody, style: context.text.bodyMedium),
           const SizedBox(height: AppSpacing.md),
-          SegmentedButton<_Method>(
-            showSelectedIcon: false,
+          AppSegmented<_Method>(
             segments: [
-              ButtonSegment(value: _Method.gps, label: Text(l10n.checkInGps)),
-              ButtonSegment(value: _Method.code, label: Text(l10n.checkInCode)),
+              Segment(_Method.gps, l10n.checkInGps),
+              Segment(_Method.code, l10n.checkInCode),
             ],
-            selected: {_method},
-            onSelectionChanged: (s) {
-              Haptics.selection();
-              setState(() => _method = s.first);
-            },
+            selected: _method,
+            onChanged: (m) => setState(() => _method = m),
           ),
           const SizedBox(height: AppSpacing.md),
           if (_method == _Method.gps) ...[

@@ -10,6 +10,7 @@ import '../../../../core/responsive/window_size.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_image.dart';
+import '../../../../shared/widgets/app_segmented.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/eyebrow.dart';
 import '../../../../shared/widgets/motion.dart';
@@ -57,23 +58,13 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                       : challengeTotals(async.value!),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                SegmentedButton<ChallengePeriod>(
-                  showSelectedIcon: false,
+                AppSegmented<ChallengePeriod>(
                   segments: [
-                    ButtonSegment(
-                      value: ChallengePeriod.daily,
-                      label: Text(l10n.questsDaily),
-                    ),
-                    ButtonSegment(
-                      value: ChallengePeriod.weekly,
-                      label: Text(l10n.questsWeekly),
-                    ),
+                    Segment(ChallengePeriod.daily, l10n.questsDaily),
+                    Segment(ChallengePeriod.weekly, l10n.questsWeekly),
                   ],
-                  selected: {_period},
-                  onSelectionChanged: (s) {
-                    Haptics.selection();
-                    setState(() => _period = s.first);
-                  },
+                  selected: _period,
+                  onChanged: (p) => setState(() => _period = p),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(l10n.questsHint, style: context.text.bodyMedium),
