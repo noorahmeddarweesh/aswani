@@ -3,9 +3,9 @@ info:
   title: SYENU API, v0.4 additions (gamification, notifications, diary)
   version: 0.4.0-proposed
   description: |
-    Proposed by the mobile team. It adds six features (Notifications,
-    Quiz, Challenges, Passport, Hidden Gems, Travel Diary) and changes
-    nothing in v0.1 to v0.3. Until the backend team agrees, it is a
+    Proposed by the mobile team. It adds eight features (Notifications,
+    Quiz, Challenges, Passport, Hidden Gems, Travel Diary, Leaderboard,
+    Local Hero) and changes nothing in v0.1 to v0.3. Until the backend team agrees, it is a
     proposal: send comments to the mobile team, and every agreed change
     raises the version and adds a changelog line.
 
@@ -26,6 +26,8 @@ info:
     - `mobile/lib/features/passport/data/datasources/passport_mock_datasource.dart`
     - `mobile/lib/features/hidden_gems/data/datasources/hidden_gems_mock_datasource.dart`
     - `mobile/lib/features/travel_diary/data/datasources/travel_diary_mock_datasource.dart`
+    - `mobile/lib/features/leaderboard/data/datasources/leaderboard_mock_datasource.dart`
+    - `mobile/lib/features/local_hero/data/datasources/local_hero_mock_datasource.dart`
 
     Check-in (Passport and Hidden Gems): the app reads the position and
     checks the distance first, so the user knows before sending; the
@@ -33,9 +35,24 @@ info:
     send them to the app. The mocks accept `SYENU-DEMO` for demos: the
     real server must not.
 
+    Hidden places: every hidden gem has a Passport stamp in the
+    `hidden_places` category (`gem_id` links them). Until it is collected,
+    its name, location, about, label and image come back empty, so the
+    passport never gives the gem away. Discovering the gem (Hidden Gems
+    check-in) collects that stamp on the server; checking in on the stamp
+    directly is refused with `409 GEM_NOT_REVEALED`. The mocks do not link
+    the two features; the server must.
+
+    Leaderboard and Local Hero: XP (explorers, teams) and Reputation
+    Points (contributors, Local Hero) are never mixed. Reputation Points
+    come only from contributions accepted after review, never from the
+    number of posts.
+
     Changelog:
     - 0.4.0-proposed (4 Dec 2026): Notifications, Quiz, Challenges,
       Passport, Hidden Gems, Travel Diary.
+    - 0.4.0-proposed (5 Dec 2026): Leaderboard, Local Hero, and the
+      `hidden_places` stamp category with `gem_id`.
 servers:
   - url: http://localhost:3000/api
     description: Local development
@@ -53,6 +70,8 @@ tags:
   - name: Passport
   - name: Hidden Gems
   - name: Travel Diary
+  - name: Leaderboard
+  - name: Local Hero
 
 paths:
   # ───────────────────────── Notifications ─────────────────────────
@@ -586,7 +605,9 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/StampNotFound' }
         '409':
-          description: Already collected
+          description: |
+            `ALREADY_COLLECTED`, or `GEM_NOT_REVEALED` for a `hidden_places`
+            stamp (it is collected by discovering its gem).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -891,6 +912,94 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/MemoryNotFound' }
 
+  # ───────────────────────── Leaderboard ─────────────────────────
+  /leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: One board for one period, best first
+      description: |
+        `explorers` ranks users by XP, `contributors` by Reputation Points,
+        `teams` by team XP. `me` is the user's own entry (or their team's),
+        also when it is not in `entries`; null when they are not ranked.
+      parameters:
+        - in: query
+          name: board
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderBoard' }
+        - in: query
+          name: period
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderPeriod' }
+      responses:
+        '200':
+          description: The board
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Leaderboard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422':
+          description: Unknown board or period
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: VALIDATION_ERROR, message: Invalid query, details: { board: INVALID } }
+
+  /leaderboard/{board}/{id}:
+    get:
+      tags: [Leaderboard]
+      summary: Where one person or team stands, and their latest achievements
+      parameters:
+        - in: path
+          name: board
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderBoard' }
+        - in: path
+          name: id
+          required: true
+          description: A user ID (team ID on `teams`), or `me`.
+          schema: { type: string }
+        - in: query
+          name: period
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderPeriod' }
+      responses:
+        '200':
+          description: The entry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/LeaderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/LeaderNotFound' }
+
+  # ───────────────────────── Local Hero ─────────────────────────
+  /local-hero:
+    get:
+      tags: [Local Hero]
+      summary: The user's community journey
+      description: |
+        Reputation Points, what was accepted, and the reputation milestones
+        (sorted by points). The app works out the current and next level.
+      responses:
+        '200':
+          description: The journey
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/LocalHero' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -956,6 +1065,13 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example:
             error: { code: MEMORY_NOT_FOUND, message: Memory not found }
+    LeaderNotFound:
+      description: No such person or team on this board
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: LEADER_NOT_FOUND, message: Not on this board }
     Gem:
       description: The gem
       content:
@@ -1203,7 +1319,7 @@ components:
 
     StampCategory:
       type: string
-      enum: [temples, museums, islands, local_experiences]
+      enum: [temples, museums, islands, local_experiences, hidden_places]
 
     Stamp:
       type: object
@@ -1225,6 +1341,10 @@ components:
         longitude: { type: number, example: 32.8844 }
         radius_m: { type: number, description: Check-in radius, example: 300 }
         collected_at: { type: [string, 'null'], format: date-time }
+        gem_id:
+          type: [string, 'null']
+          description: The hidden gem behind a `hidden_places` stamp; null otherwise.
+          example: quiet_island
 
     PassportSummary:
       type: object
@@ -1377,3 +1497,77 @@ components:
           maxItems: 8
           description: jpg, jpeg, png or webp; up to 5 MB each.
           items: { type: string, format: binary }
+
+    LeaderBoard:
+      type: string
+      enum: [explorers, contributors, teams]
+    LeaderPeriod:
+      type: string
+      enum: [weekly, monthly, all_time]
+    LeaderEntry:
+      type: object
+      required: [id, rank, name, value]
+      properties:
+        id: { type: string, example: u_mariam }
+        rank: { type: integer, minimum: 1, example: 1 }
+        name: { type: string, example: Mariam Hassan }
+        avatar: { type: [string, 'null'], format: uri }
+        value:
+          type: integer
+          description: XP (explorers, teams) or Reputation Points (contributors), for the period.
+          example: 2400
+        explorer_rank: { type: [integer, 'null'], description: Explorers only, example: 7 }
+        is_me: { type: boolean, default: false }
+    Leaderboard:
+      type: object
+      required: [board, period, entries]
+      properties:
+        board: { $ref: '#/components/schemas/LeaderBoard' }
+        period: { $ref: '#/components/schemas/LeaderPeriod' }
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/LeaderEntry' }
+        me:
+          oneOf:
+            - $ref: '#/components/schemas/LeaderEntry'
+            - type: 'null'
+    LeaderDetail:
+      type: object
+      required: [entry, board, progress, achievements]
+      properties:
+        entry: { $ref: '#/components/schemas/LeaderEntry' }
+        board: { $ref: '#/components/schemas/LeaderBoard' }
+        progress:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Toward the next rank (explorers), level (contributors) or team level.
+        achievements:
+          type: array
+          description: Latest first.
+          items:
+            type: object
+            required: [title_en, title_ar, date]
+            properties:
+              title_en: { type: string, example: Temple trail }
+              title_ar: { type: string, example: درب المعابد }
+              date: { type: string, format: date-time }
+
+    HeroMilestone:
+      type: object
+      required: [id, title_en, title_ar, points]
+      properties:
+        id: { type: string, example: local_expert }
+        title_en: { type: string, example: Local Expert }
+        title_ar: { type: string, example: الخبير المحلي }
+        points: { type: integer, description: Reputation Points needed, example: 250 }
+    LocalHero:
+      type: object
+      required: [points, accepted_contributions, helpful_photo_sets, milestones]
+      properties:
+        points: { type: integer, description: Reputation Points, example: 85 }
+        accepted_contributions: { type: integer, example: 2 }
+        helpful_photo_sets: { type: integer, example: 1 }
+        milestones:
+          type: array
+          items: { $ref: '#/components/schemas/HeroMilestone' }
