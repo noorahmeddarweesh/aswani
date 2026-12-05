@@ -49,7 +49,7 @@ void main() {
     container.read(appRouterProvider).go('/community');
     await tester.pumpAndSettle();
 
-    expect(find.text('Aswani community'), findsOneWidget);
+    expect(find.text('SYENU community'), findsOneWidget);
     expect(find.text('FROM PEOPLE, FOR PEOPLE'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
 
@@ -117,8 +117,8 @@ void main() {
     // A small scroll up shows the header again.
     await tester.drag(feed, const Offset(0, 80));
     await tester.pumpAndSettle();
-    expect(find.text('Aswani community'), findsOneWidget);
-    await tester.tap(find.text('Aswani community'));
+    expect(find.text('SYENU community'), findsOneWidget);
+    await tester.tap(find.text('SYENU community'));
     await tester.pumpAndSettle();
     expect(offset(), 0);
     expect(find.text('Your moment'), findsOneWidget);

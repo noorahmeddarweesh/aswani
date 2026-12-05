@@ -15,8 +15,11 @@ abstract final class AppRoutes {
   // Main tabs
   static const String home = '/home';
   static const String explore = '/explore';
-  static const String culture = '/culture';
   static const String community = '/community';
+  static const String profile = '/profile';
+
+  // Pages outside the tabs that keep the bottom bar (opened from Home)
+  static const String culture = '/culture';
   static const String guides = '/guides';
 
   // Internal

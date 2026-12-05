@@ -1,20 +1,93 @@
 {
   "@@locale": "en",
+  "achievementDone": "Unlocked {date}",
+  "@achievementDone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementLocked": "{a} of {b}",
+  "@achievementLocked": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsDoneCount": "{n, plural, =1{1 achievement completed} other{{n} achievements completed}}",
+  "@achievementsDoneCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsKeepGoing": "Keep exploring to unlock the Nile Guardian badge.",
+  "achievementUnlocked": "Achievement unlocked: {title}",
+  "@achievementUnlocked": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "agreeTerms": "I agree to the terms and privacy policy",
-  "appTitle": "Aswani",
+  "appTitle": "SYENU",
   "authTagline": "Welcome to Aswan",
   "back": "Back",
   "backToHome": "Back to home",
   "bookmarkAdd": "Save place",
   "bookmarkRemove": "Remove from saved",
-  "brandName": "ASWANI",
+  "brandName": "SYENU",
   "cancel": "Cancel",
   "categoryCulture": "Culture",
   "categoryFood": "Food & cafés",
   "categoryLocal": "Local experiences",
   "categoryPlaces": "Places",
   "categoryServices": "Services",
-  "comingSoonBody": "We're building this part of ASWANI. Check back soon.",
+  "checkInBody": "Use your location at the place, or the code on its sign or QR code.",
+  "checkInCheckCode": "Check code",
+  "checkInCode": "Place code",
+  "checkInCodeHint": "It's on the sign or QR code at the entrance, like SYENU-PHILAE.",
+  "checkInCodeInvalid": "Codes look like SYENU-PHILAE.",
+  "checkInCodeLabel": "Code at the place",
+  "checkInCodeOk": "The code looks right. Confirm to check in.",
+  "checkInCodeRequired": "Enter the code.",
+  "checkInCodeWrong": "This code doesn't match this place.",
+  "checkInConfirm": "Confirm check-in",
+  "checkInFar": "You're {distance} away. Check-in works within {radius} m of the place.",
+  "@checkInFar": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "radius": {
+        "type": "int"
+      }
+    }
+  },
+  "checkInGps": "GPS location",
+  "checkInLocate": "Check my location",
+  "checkInLocationDenied": "SYENU can't use your location. Allow it in Settings, or use the place code.",
+  "checkInLocationOff": "Location is off on your phone. Turn it on, or use the place code.",
+  "checkInLocationTimeout": "Your location didn't come through. Try again outdoors, or use the place code.",
+  "checkInLocationUnsupported": "Location isn't available here. Use the place code instead.",
+  "checkInNear": "You're here ({distance} away). You can check in.",
+  "@checkInNear": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInTitle": "Check in",
+  "checkInTooFarServer": "Your location is too far from the place. Check it again when you're there.",
+  "comingSoonBody": "We're building this part of SYENU. Check back soon.",
   "comingSoonTitle": "Coming soon",
   "communityAddLocation": "Add location",
   "communityAddPhotosSubtitle": "Choose up to 6 photos",
@@ -77,7 +150,7 @@
   "communityRespectNote": "Share respectfully and get permission from people in your photos.",
   "communitySave": "Save post",
   "communitySendComment": "Send comment",
-  "communityShareText": "{caption}\n\nShared from Aswani",
+  "communityShareText": "{caption}\n\nShared from SYENU",
   "@communityShareText": {
     "placeholders": {
       "caption": {
@@ -85,7 +158,7 @@
       }
     }
   },
-  "communityTitle": "Aswani community",
+  "communityTitle": "SYENU community",
   "communityUnlike": "Remove appreciation",
   "communityUnsave": "Remove from saved",
   "communityViewComments": "{count, plural, =1{View 1 comment} other{View all {count} comments}}",
@@ -162,7 +235,7 @@
     }
   },
   "contributeSubmit": "Submit contribution",
-  "contributeTitle": "Make your place part of ASWANI",
+  "contributeTitle": "Make your place part of SYENU",
   "contributeTrackAction": "View my activities",
   "contributeTrackNote": "You can follow it anytime from Profile › Added activities.",
   "createAccountButton": "Create account",
@@ -190,7 +263,7 @@
   "cultureSavedEmpty": "Stories you save will appear here.",
   "cultureSavedReads": "Saved reads",
   "cultureSelectedReads": "Selected reads",
-  "cultureShareText": "{title}\n\nRead it on Aswani",
+  "cultureShareText": "{title}\n\nRead it on SYENU",
   "@cultureShareText": {
     "placeholders": {
       "title": {
@@ -205,8 +278,77 @@
   "cultureThemeTraditions": "Traditions",
   "cultureUnsave": "Remove from saved",
   "delete": "Delete",
+  "diaryAlbum": "Photo album",
+  "diaryAlbumEmpty": "Photos from your memories will appear here.",
+  "diaryCreate": "Create New Memory",
+  "diaryEmptyBody": "Start with a photo you love and a few words about the day.",
+  "diaryEmptyTitle": "Your diary is waiting for its first page.",
+  "diaryEyebrow": "LITTLE MOMENTS. LASTING STORIES.",
+  "diaryFooter": "Your memories are private: only you can see them.",
+  "diaryFromJournal": "From your travel journal",
+  "diaryHeadline": "Your Aswan story, one memory at a time.",
+  "diaryJournalOf": "{name}'s personal journal",
+  "@diaryJournalOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryMemories": "Memories",
+  "diaryOnlyYou": "Only you can see your diary",
+  "diaryPhotoCount": "{n, plural, =1{1 photo} other{{n} photos}}",
+  "@diaryPhotoCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryPhotos": "Photos",
+  "diaryPlaces": "Places visited",
+  "diaryPrivate": "Private",
+  "diaryTimeline": "Travel timeline",
+  "diaryTitle": "My Aswan Memories",
+  "discoveryClose": "Close discoveries",
+  "discoveryHiddenGems": "Hidden Gems",
+  "discoveryLeaderboard": "Leaderboard",
+  "discoveryLocalHero": "Local Hero",
+  "discoveryOpen": "Open discoveries",
+  "discoveryPassport": "Passport",
+  "discoveryQuests": "Discovery Quests",
+  "discoveryQuiz": "Aswan Quiz",
+  "discoveryRewards": "Rewards Store",
+  "discoveryTeam": "Team Exploration",
+  "discoveryTitle": "Your next discovery",
+  "discoveryTravelDiary": "Travel Diary",
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceMeters": "{m} m",
+  "@distanceMeters": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
   "done": "Done",
   "errorAlreadyApplied": "You have already applied to be a guide.",
+  "errorAlreadyClaimed": "You already claimed this reward.",
+  "errorAlreadyCollected": "You already collected this stamp.",
+  "errorAlreadyDiscovered": "You already discovered this gem.",
+  "errorChallengeAlreadyDone": "This challenge is already complete.",
+  "errorChallengeExpired": "This challenge has ended.",
+  "errorChallengeNotCompleted": "Finish the challenge before claiming the reward.",
+  "errorChallengeNotFound": "This challenge is no longer available.",
+  "errorChallengeNotStarted": "Start the challenge first.",
+  "errorCluesNotRevealed": "Reveal all the clues first.",
   "errorCommentNotFound": "This comment was removed.",
   "errorContributionNotFound": "This contribution is no longer available.",
   "errorDateInPast": "Choose today or a later date.",
@@ -214,14 +356,22 @@
   "errorEmailExists": "An account with this email or phone already exists",
   "errorFileTooLarge": "Each photo must be 5 MB or less.",
   "errorForbidden": "You can only change what you posted.",
+  "errorGemNotFound": "This hidden gem is no longer available.",
+  "errorGemNotRevealed": "Reveal the destination first.",
   "errorGuideNotFound": "This guide is no longer available.",
   "errorInvalidCode": "This code is wrong or expired",
   "errorInvalidCredentials": "Email, phone or password is incorrect",
   "errorInvalidCurrentPassword": "Your current password is not correct.",
+  "errorLeaderNotFound": "This entry is no longer on the board.",
+  "errorMemoryNotFound": "This memory is no longer available.",
   "errorNoConnection": "No internet connection. Check your network and try again.",
+  "errorNoMoreClues": "All the clues are already revealed.",
+  "errorNotificationNotFound": "This notification is no longer available.",
   "errorPlaceNotFound": "This place is no longer available.",
   "errorPostNotFound": "This post was removed.",
+  "errorQuizNotFound": "This quiz is no longer available.",
   "errorServer": "Something went wrong on our side. Try again later.",
+  "errorStampNotFound": "This stamp is no longer available.",
   "errorStoryNotFound": "This story is no longer available.",
   "errorTimeout": "The server took too long to answer. Try again.",
   "errorTooManyPhotos": "You can add up to 6 photos.",
@@ -263,6 +413,121 @@
   "@galleryTitle": {
     "description": "Internal screen that previews the theme."
   },
+  "gemBadge": "HIDDEN GEM",
+  "gemCategoryFood": "Local food",
+  "gemCategoryNature": "Hidden nature",
+  "gemCategoryNile": "Quiet Nile",
+  "gemCategoryNubian": "Nubian corners",
+  "gemCluesCount": "{a} of {b} clues revealed",
+  "@gemCluesCount": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "gemCluesTitle": "Discovery Clues",
+  "gemDifficultyEasy": "EASY DISCOVERY",
+  "gemDifficultyHard": "HARD DISCOVERY",
+  "gemDifficultyModerate": "MODERATE DISCOVERY",
+  "gemDiscoveredBody": "Found on {date}. It counts in your discovery progress.",
+  "@gemDiscoveredBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gemDiscoveredTitle": "Gem discovered",
+  "gemEyebrow": "HIDDEN GEM • {tag}",
+  "@gemEyebrow": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "gemFollow": "Follow the clues",
+  "gemHlCheckAccess": "Check access",
+  "gemHlLocalTaste": "Local taste",
+  "gemHlLocalTip": "Local tip",
+  "gemHlNileView": "Nile view",
+  "gemHlPhotoSpot": "Photo spot",
+  "gemHlQuietPlace": "Quiet place",
+  "gemIntroTitle": "A destination waiting to be found",
+  "gemJustDiscovered": "Hidden gem discovered · +{xp} XP",
+  "@gemJustDiscovered": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "gemRequirements": "Reveal {n} clues, confirm access locally, then check in there. The area shown is approximate, not an exact point.",
+  "@gemRequirements": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gemRequirementsTitle": "Discovery requirements",
+  "gemRevealClueN": "Reveal clue {n}",
+  "@gemRevealClueN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gemRevealDestination": "Reveal destination",
+  "gemRevealFinal": "Reveal the final clue",
+  "gemRevealNext": "Reveal next clue",
+  "gemsAccessNote": "Confirm access locally",
+  "gemsAll": "All hidden gems",
+  "gemsClueCount": "{n} clues",
+  "@gemsClueCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gemSeeDestination": "See the destination",
+  "gemsEmpty": "No hidden gems here yet.",
+  "gemsFeatured": "FEATURED • {tag}",
+  "@gemsFeatured": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "gemsHeadline": "Discover the hidden side of Aswan",
+  "gemsNearby": "Nearby discoveries",
+  "gemsProgress": "Discovery Progress",
+  "gemsProgressCount": "{a} of {b} discoveries",
+  "@gemsProgressCount": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "gemsSeeAll": "See all",
+  "gemsStart": "Start hunting",
+  "gemsSubtitle": "Local stories, quiet places, and clues that lead the way.",
+  "gemStatusDiscovered": "Discovered",
+  "gemsTipTitle": "Community recommendation",
+  "gemsTitle": "Hidden Gems Hunter",
+  "gemStory": "The story",
+  "gemViewClues": "View clues",
   "getStarted": "Get Started",
   "guidesAlreadyApplied": "An application with this mobile number already exists.",
   "guidesApplicationReceivedBody": "We'll review the information and contact you. Submission does not indicate official verification or certification.",
@@ -394,7 +659,7 @@
   "guidesSelectLanguages": "Select languages",
   "guidesSelectSpecialties": "Select tour specialties",
   "guidesShare": "Share",
-  "guidesShareText": "{name}, local guide in Aswan\n\nFind them on Aswani",
+  "guidesShareText": "{name}, local guide in Aswan\n\nFind them on SYENU",
   "@guidesShareText": {
     "placeholders": {
       "name": {
@@ -416,6 +681,62 @@
   "guidesTitle": "Explore Aswan with a local guide",
   "guidesUnsupportedFileType": "Only JPG, PNG, and WEBP formats are supported.",
   "haveAccount": "Already have an account?",
+  "heroAccepted": "Accepted contributions",
+  "heroContributor": "Local contributor",
+  "heroCriteriaAuthentic": "Authentic experiences and well-sourced information",
+  "heroCriteriaCorrections": "Correcting inaccurate information",
+  "heroCriteriaInfo": "Helpful local information",
+  "heroCriteriaPhotos": "Photos that help visitors",
+  "heroCriteriaRule": "Quality and acceptance, not the number of posts",
+  "heroExpert": "Local Expert achievement",
+  "heroExpertProgress": "{a} of {b} points",
+  "@heroExpertProgress": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "heroExpertRule": "Reach {n} Reputation Points from accepted contributions.",
+  "@heroExpertRule": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heroEyebrow": "LOCAL HERO",
+  "heroHeadline": "Become a local hero.",
+  "heroIntro": "Share what you know, help the community, and make exploring Aswan better for everyone.",
+  "heroJourney": "My community journey",
+  "heroMilestones": "Reputation milestones",
+  "heroMilestonesBody": "Each level comes from accepted contributions. Points never come from the number of posts alone.",
+  "heroMyContributions": "My contributions",
+  "heroNote": "Reputation Points are given after review and acceptance. The badge is not an official verification.",
+  "heroPhotoSets": "Helpful photo sets",
+  "heroPoints": "{n} points",
+  "@heroPoints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heroTitle": "Local Hero",
+  "heroToNext": "{points} reputation points to {level}",
+  "@heroToNext": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "hidePassword": "Hide password",
   "homeAddActivity": "Add your activity",
   "homeContributeBody": "Add a local place or help keep information accurate.",
@@ -456,6 +777,12 @@
   "homeHeroEyebrow": "NEAR YOU",
   "homeHeroTitle": "Let the Nile lead your story",
   "homeLocation": "Aswan, Egypt",
+  "homePlayAction": "Start exploring",
+  "homePlayBody": "Collect SYENU stamps, complete challenges, and uncover Aswan's hidden gems.",
+  "homePlayEyebrow": "EXPLORE & PLAY",
+  "homePlayTitle": "Turn your journey into a story",
+  "homeReportPickBody": "Choose the place you want to report.",
+  "homeReportPickTitle": "Which place needs an update?",
   "homeReportPlace": "Report a place",
   "homeSearchHint": "Where would you like to explore?",
   "homeStoryAction": "Read the story",
@@ -473,6 +800,104 @@
   "langArabicTitle": "العربية",
   "langEnglishSubtitle": "English interface",
   "langEnglishTitle": "English",
+  "leaderAllTime": "All time",
+  "leaderCommunityRep": "Community reputation",
+  "leaderContributors": "Contributors",
+  "leaderEmpty": "No one is on this board yet.",
+  "leaderExplorerRank": "Explorer Rank {n}",
+  "@leaderExplorerRank": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderExplorers": "Explorers",
+  "leaderEyebrow": "FRIENDLY COMPETITION",
+  "leaderFooter": "XP and Reputation Points are counted apart and never mixed.",
+  "leaderHeadline": "We explore, and rise together.",
+  "leaderLatest": "Latest achievements",
+  "leaderMonthly": "Monthly",
+  "leaderNextLevel": "Toward the next rank",
+  "leaderRepCaption": "Reputation built on accepted contributions",
+  "leaderRepNote": "Reputation Points come from accepted contributions only.",
+  "leaderReputation": "Reputation Points",
+  "leaderTeamCaption": "Co-op exploration",
+  "leaderTeamProgress": "Team progress",
+  "leaderTeams": "Teams",
+  "leaderTeamXp": "team XP",
+  "leaderTitle": "Leaderboard",
+  "leaderWeekly": "Weekly",
+  "leaderXp": "XP",
+  "leaderXpNote": "Explorer Rank grows with XP. XP can't be spent in the store.",
+  "leaderYou": "you",
+  "memoryChoosePhotos": "Choose photos",
+  "memoryDateHint": "Choose the day",
+  "memoryDateLabel": "Visit date *",
+  "memoryDelete": "Delete",
+  "memoryDeleteBody": "Its photos and story will be gone for good.",
+  "memoryDeleted": "Memory deleted",
+  "memoryDeleteTitle": "Delete this memory?",
+  "memoryDiscard": "Discard",
+  "memoryDiscardBody": "What you wrote won't be saved.",
+  "memoryDiscardTitle": "Discard this memory?",
+  "memoryEdit": "Edit",
+  "memoryEditTitle": "Edit memory",
+  "memoryErrFuture": "The visit can't be in the future.",
+  "memoryErrInvalid": "This value isn't accepted.",
+  "memoryErrRequired": "This is required.",
+  "memoryErrTooEarly": "Choose a day from 2000 on.",
+  "memoryErrTooLong": "Keep it under {max} characters.",
+  "@memoryErrTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryErrTooManyPhotos": "Up to {max} photos.",
+  "@memoryErrTooManyPhotos": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryErrTooShort": "Use at least {min} characters.",
+  "@memoryErrTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryNew": "New memory",
+  "memoryOnlyYou": "This memory is only for you.",
+  "memoryPhotosHint": "Up to {max} photos · only you can see them",
+  "@memoryPhotosHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosTitle": "Start with a photo you love",
+  "memoryPlaceHint": "Choose a place or write its name",
+  "memoryPlaceLabel": "Visited place *",
+  "memorySameJourney": "From the same journey",
+  "memorySave": "Save memory",
+  "memorySaveChanges": "Save changes",
+  "memorySaved": "Memory saved",
+  "memoryShare": "Share",
+  "memoryStoryHint": "Tell the story of the little details…",
+  "memoryStoryLabel": "Your story",
+  "memoryTagCulture": "Culture",
+  "memoryTagHistory": "History",
+  "memoryTagNile": "Nile",
+  "memoryTagsLabel": "Memory tags",
+  "memoryTagSlow": "Slow moments",
+  "memoryTitleHint": "What will you remember about today?",
+  "memoryTitleLabel": "Memory title *",
   "mockCodeHint": "Demo code: 1234",
   "mockSignInHint": "Demo account: laila@example.com / Aswan2026",
   "navCommunity": "Community",
@@ -480,6 +905,7 @@
   "navExplore": "Explore",
   "navGuides": "Local guides",
   "navHome": "Home",
+  "navProfile": "Profile",
   "needActivitiesSubtitle": "What's happening and when",
   "needActivitiesTitle": "Activities & events",
   "needFindingPlacesSubtitle": "Destinations that fit me",
@@ -493,8 +919,60 @@
   "needServicesSubtitle": "Everyday practical needs",
   "needServicesTitle": "Local services",
   "next": "Next",
-  "noAccount": "New to ASWANI?",
+  "noAccount": "New to SYENU?",
   "notifications": "Notifications",
+  "notificationsAllRead": "You've read all your notifications.",
+  "notificationsBell": "{count, plural, =0{Notifications} =1{Notifications, 1 unread} other{Notifications, {count} unread}}",
+  "@notificationsBell": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsClear": "Clear notifications",
+  "notificationsClearBody": "They will be removed from this list. This can't be undone.",
+  "notificationsClearConfirm": "Clear",
+  "notificationsClearTitle": "Clear all notifications?",
+  "notificationsDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@notificationsDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsEarlier": "Earlier",
+  "notificationsEmpty": "You're all caught up. New updates will show here.",
+  "notificationsHeadline": "Everything new, close to you.",
+  "notificationsHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@notificationsHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAll": "Mark all as read",
+  "notificationsMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@notificationsMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsToday": "Today",
+  "notificationsUnread": "Unread",
+  "notificationsUnreadCount": "{count, plural, =0{No unread} =1{1 unread} other{{count} unread}}",
+  "@notificationsUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsYesterday": "Yesterday",
   "offlineBanner": "You're offline. Some content may be out of date.",
   "onboarding1Body": "Explore the Nile, discover remarkable destinations, and experience the charm of Southern Egypt.",
   "onboarding1Label": "The Nile, Aswan",
@@ -514,6 +992,54 @@
     }
   },
   "optional": "Optional",
+  "passportAchievements": "Explorer Achievements",
+  "passportCollectionEmpty": "No stamps in this collection yet.",
+  "passportCollections": "Collections",
+  "passportCollectionTitle": "Digital SYENU Passport",
+  "passportEmptyBody": "No stamps yet. Open your collection and gather your first Aswan keepsake.",
+  "passportEmptyTitle": "Every journey starts with a stamp.",
+  "passportExplore": "Explore Passport",
+  "passportEyebrow": "ASWAN EXPLORATION PASSPORT",
+  "passportNote": "Your Passport records places, stamps and progress; the Diary keeps your personal stories.",
+  "passportPercent": "{p}%",
+  "@passportPercent": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "passportProgress": "DISCOVERY PROGRESS",
+  "passportRankLine": "{title} • Explorer Rank {rank}",
+  "@passportRankLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "passportRecent": "Recent stamps",
+  "passportSeries": "SYENU · EXPLORATION SERIES",
+  "passportSeriesBody": "Keepsakes worth the journey, not just pins on a map.",
+  "passportStamps": "Stamps",
+  "passportTagline": "A JOURNEY MADE OF FOOTSTEPS",
+  "passportTitle": "SYENU Passport",
+  "passportViewAll": "View passport",
+  "passportVisited": "Visited",
+  "passportXpRank": "{xp} XP · Explorer Rank {rank}",
+  "@passportXpRank": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
   "passwordUpdated": "Password updated. Sign in with your new password.",
   "personalizationSave": "Save changes",
   "personalizationSaved": "Your preferences were saved.",
@@ -577,7 +1103,7 @@
   "placeReportSubmit": "Submit report",
   "placeReportSubtitle": "Choose the reason that best matches what you found.",
   "placeReportTellUs": "Tell us what you found *",
-  "placeReportThankYou": "Thank you for helping keep ASWANI accurate",
+  "placeReportThankYou": "Thank you for helping keep SYENU accurate",
   "placeReportTimelineCaption": "Submitted • Under review • Points after acceptance",
   "placeReportTitle": "Report a place",
   "placeReportUnderReviewEyebrow": "UNDER REVIEW",
@@ -585,7 +1111,7 @@
   "placeRetry": "Try again",
   "placeShare": "Share",
   "placeShareCopied": "Link copied to clipboard",
-  "placeShareText": "{name}, {city}\n\nDiscover it on Aswani",
+  "placeShareText": "{name}, {city}\n\nDiscover it on SYENU",
   "@placeShareText": {
     "placeholders": {
       "name": {
@@ -651,6 +1177,235 @@
   "purposeTourismTitle": "Tourism & discovery",
   "purposeWorkSubtitle": "Business trip or a new role",
   "purposeWorkTitle": "Work",
+  "questsActiveTitle": "Active challenge",
+  "questsAll": "All challenges",
+  "questsChoosePhoto": "Choose a photo",
+  "questsChoosePlace": "Which place did you visit?",
+  "questsClaim": "Claim reward",
+  "questsClaimedBody": "+{xp} XP added to your total.",
+  "@questsClaimedBody": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "questsClaimedCount": "Rewards claimed",
+  "questsClaimedStatus": "Completed · claimed",
+  "questsClaimedTitle": "Reward claimed",
+  "questsCompleted": "Completed",
+  "questsContinue": "Continue",
+  "questsDaily": "Daily",
+  "questsDailyMission": "DAILY MISSION",
+  "questsDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@questsDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questsDetailsTitle": "Challenge details",
+  "questsDoneBody": "You did it. Claim your XP; each reward can be claimed once.",
+  "questsDoneEyebrow": "CHALLENGE COMPLETED",
+  "questsEmpty": "No challenges right now. Check back tomorrow.",
+  "questsEnded": "Ended",
+  "questsEndedBody": "This challenge has ended. New challenges start every day.",
+  "questsExploreMore": "Explore more",
+  "questsEyebrow": "DISCOVERY QUESTS",
+  "questsFieldRequired": "This is required.",
+  "questsHeadline": "One clear step. A rewarding discovery.",
+  "questsHint": "Pick a challenge, do what it asks, then claim your XP once.",
+  "questsHoursLeft": "{count, plural, =1{1 hour left} other{{count} hours left}}",
+  "@questsHoursLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questsInProgress": "In progress",
+  "questsLessThanHour": "Less than an hour left",
+  "questsLog": "Log progress",
+  "questsNotStarted": "Not started",
+  "questsPhotoHint": "One photo from your trip, up to 5 MB.",
+  "questsProgressLabel": "{a}/{b} · {status}",
+  "@questsProgressLabel": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "questsReviewHint": "What would help the next explorer?",
+  "questsReviewTooLong": "Keep it under 500 characters.",
+  "questsReviewTooShort": "Write at least 20 characters.",
+  "questsRewardBody": "{xp} XP toward your Explorer rank",
+  "@questsRewardBody": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "questsStart": "Start challenge",
+  "questsTitle": "Daily & Weekly Challenges",
+  "questsView": "View",
+  "questsWeekly": "Weekly",
+  "questsWeeklyMission": "WEEKLY MISSION",
+  "questsWhatToDo": "What to do",
+  "questsWriteReview": "Write your review",
+  "questsXp": "{xp} XP",
+  "@questsXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "questsYourReward": "Your reward",
+  "quizAchievements": "Knowledge achievements",
+  "quizAllCategories": "All categories",
+  "quizBackToQuizzes": "Back to quizzes",
+  "quizBackToResults": "Back to results",
+  "quizBest": "Best score",
+  "quizBestRule": "Only your best score counts toward total XP. Retakes do not duplicate rewards.",
+  "quizBestSoFar": "Your best so far: {a}/{b}",
+  "@quizBestSoFar": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCheck": "Check answer",
+  "quizChooseFirst": "Choose an answer first.",
+  "quizCompleted": "Completed",
+  "quizCorrect": "Correct",
+  "quizCorrectTitle": "That's right. Nicely done!",
+  "quizCuriosity": "Follow your curiosity",
+  "quizEasy": "Easy",
+  "quizEyebrow": "TAKE A LITTLE KNOWLEDGE WITH YOU",
+  "quizFeaturedEyebrow": "FEATURED QUIZ · {count, plural, =1{1 QUESTION} other{{count} QUESTIONS}}",
+  "@quizFeaturedEyebrow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizFraction": "{a}/{b}",
+  "@quizFraction": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "quizHard": "Hard",
+  "quizHeadline": "How well do you know Aswan?",
+  "quizIncorrect": "Incorrect",
+  "quizIntroEyebrow": "KNOWLEDGE QUIZ",
+  "quizIntroNote": "No timer, no rush. Each answer comes with a short explanation. A retake only adds XP when it beats your best score.",
+  "quizLeaveBody": "Your answers in this round won't be saved.",
+  "quizLeaveConfirm": "Leave",
+  "quizLeaveTitle": "Leave this quiz?",
+  "quizLetters": "A,B,C,D,E,F",
+  "quizMedium": "Medium",
+  "quizMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@quizMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizNext": "Next question",
+  "quizPoints": "Points earned",
+  "quizQuestionN": "Question {n}",
+  "@quizQuestionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizQuestions": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@quizQuestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizRecent": "Recent results",
+  "quizRecentEmpty": "Your learning journey starts with one quiz.",
+  "quizResultDone": "You completed {title}",
+  "@quizResultDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "quizResultEyebrow": "CURIOSITY WORTH CELEBRATING",
+  "quizResultHeadline": "Every question opens a story.",
+  "quizRetake": "Try again",
+  "quizReview": "Review answers",
+  "quizReviewEyebrow": "TAKE THE LEARNING WITH YOU",
+  "quizReviewHeadline": "Answers, and the stories behind them",
+  "quizRightAnswer": "Correct: {answer}",
+  "@quizRightAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "quizRightLabel": "Correct answer",
+  "quizScoreXp": "Score XP",
+  "quizSeeResults": "See results",
+  "quizSeeWhatYouKnow": "See what you know",
+  "quizStart": "Start quiz",
+  "quizTakeYourTime": "TAKE YOUR TIME",
+  "quizUpToXp": "Up to {xp} XP",
+  "@quizUpToXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "quizWrongTitle": "A chance to learn something new",
+  "quizXpAwarded": "+{xp} XP added to your total",
+  "@quizXpAwarded": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "quizYourAnswer": "Your answer: {answer}",
+  "@quizYourAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "quizYourLabel": "Your answer",
   "resetSubtitle": "We sent a verification code. Use it to create a new password and never share it.",
   "resetTitle": "Check your messages",
   "retry": "Try again",
@@ -672,7 +1427,7 @@
   "savePassword": "Save password",
   "seeAll": "See all",
   "sendCode": "Send verification code",
-  "settingsAbout": "About ASWANI",
+  "settingsAbout": "About SYENU",
   "settingsAccount": "ACCOUNT",
   "settingsAppPreferences": "APP PREFERENCES",
   "settingsChangePassword": "Change password",
@@ -686,7 +1441,7 @@
   "settingsLanguage": "App language",
   "settingsLanguageHint": "Layout direction updates instantly",
   "settingsLocation": "Location permissions",
-  "settingsLocationInfo": "Aswani asks for your location only when a feature needs it. You can change this any time in your phone's settings.",
+  "settingsLocationInfo": "SYENU asks for your location only when a feature needs it. You can change this any time in your phone's settings.",
   "settingsLogOut": "Log out",
   "settingsLogOutMessage": "You can sign in again any time with the same account.",
   "settingsLogOutTitle": "Log out?",
@@ -713,6 +1468,62 @@
   "signUpSubtitle": "One step closer to your personalized journey.",
   "signUpTitle": "Create your account",
   "skip": "Skip",
+  "stampBand": "SYENU · ASWAN",
+  "stampCategoryHidden": "Hidden places",
+  "stampCategoryIslands": "Islands",
+  "stampCategoryLocal": "Local Experiences",
+  "stampCategoryMuseums": "Museums",
+  "stampCategoryTemples": "Temples",
+  "stampCollectedBody": "Collected on {date}. It stays in your passport.",
+  "@stampCollectedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stampCollectedOn": "Collected {date}",
+  "@stampCollectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stampCollectedTitle": "Stamp collected",
+  "stampEyebrow": "{kind} • SYENU STAMP",
+  "@stampEyebrow": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "stampJustCollected": "Stamp collected · +{xp} XP",
+  "@stampJustCollected": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "stampKindHidden": "HIDDEN PLACE",
+  "stampKindIslands": "NILE ISLAND",
+  "stampKindLocal": "LOCAL EXPERIENCE",
+  "stampKindMuseums": "MUSEUM",
+  "stampKindTemples": "HISTORICAL SITE",
+  "stampSecretHint": "Follow the clues first",
+  "stampSecretTitle": "Find the gem",
+  "stampUndiscovered": "Undiscovered · {xp} XP",
+  "@stampUndiscovered": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "stampVerifyNote": "To collect this stamp, check in at the place: with your location or the code shown there.",
+  "stampWhy": "Why it is special",
   "startExploring": "Start exploring",
   "stayFewDaysSubtitle": "A short visit",
   "stayFewDaysTitle": "A few days",
@@ -739,7 +1550,7 @@
   "step6Subtitle": "This helps us suggest experiences that fit your group.",
   "step6Title": "Who are you exploring with?",
   "step7Subtitle": "Choose everything you need and we'll bring it forward.",
-  "step7Title": "What can ASWANI help with most?",
+  "step7Title": "What can SYENU help with most?",
   "step8Subtitle": "You can switch languages anytime in Settings.",
   "step8Title": "Choose your app language",
   "stepOf": "STEP {current} OF {total}",

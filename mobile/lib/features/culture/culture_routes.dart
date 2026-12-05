@@ -21,11 +21,12 @@ abstract final class CultureRoutes {
       : '/culture/stories?theme=${theme.wire}';
 }
 
-/// Routes inside the Culture tab (the tab bar stays).
-final List<RouteBase> cultureTabRoutes = [
+/// Culture pages, opened from Home. They keep the bottom bar (see
+/// `MainNavPage`).
+final List<RouteBase> cultureNavRoutes = [
   GoRoute(
     path: AppRoutes.culture,
-    builder: (_, _) => const CultureScreen(),
+    pageBuilder: (_, state) => appPage(state, const CultureScreen()),
     routes: [
       GoRoute(
         path: 'stories',

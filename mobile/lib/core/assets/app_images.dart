@@ -7,6 +7,10 @@ abstract final class AppImages {
   static const String _onboarding = 'assets/images/onboarding';
   static const String _home = 'assets/images/home';
   static const String _places = 'assets/images/places';
+  static const String _branding = 'assets/images/branding';
+
+  /// The round SYENU crest, without the name (in-app logo).
+  static const String brandCrest = '$_branding/syenu_crest.png';
 
   // Onboarding
   static const String welcomeHero = '$_onboarding/welcome_hero.jpg';

@@ -10,6 +10,7 @@ import '../../../../core/responsive/window_size.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
+import '../../../../shared/widgets/brand_logo.dart';
 import '../../../../shared/widgets/confirm_sheet.dart';
 import '../../../../shared/widgets/motion.dart';
 import '../../profile_routes.dart';
@@ -80,8 +81,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _about() => showAboutDialog(
     context: context,
-    applicationName: 'ASWANI',
+    applicationName: context.l10n.brandName,
     applicationVersion: context.l10n.settingsVersion(Env.appVersion),
+    applicationIcon: const BrandCrest(size: 48),
   );
 
   void _location() => showModalBottomSheet<void>(
@@ -254,7 +256,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _soon(ComingSoonPage.help),
                   ),
                   SettingsTile(
-                    leading: const _AboutBadge(),
+                    leading: const BrandCrest(size: 24),
                     title: l10n.settingsAbout,
                     value: Env.appVersion,
                     onTap: _about,
@@ -284,32 +286,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ]),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The small gold "A" of the design next to "About ASWANI".
-class _AboutBadge extends StatelessWidget {
-  const _AboutBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final gold = context.palette.accentGold;
-    return Container(
-      width: 34,
-      height: 20,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: AppRadii.lgAll,
-        border: Border.all(color: gold),
-      ),
-      child: Text(
-        'A',
-        style: context.text.labelSmall?.copyWith(
-          color: gold,
-          fontWeight: FontWeight.w400,
         ),
       ),
     );

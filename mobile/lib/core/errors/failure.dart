@@ -25,6 +25,25 @@ abstract final class ErrorCodes {
   static const String invalidCurrentPassword = 'INVALID_CURRENT_PASSWORD';
   static const String deletionAlreadyRequested = 'DELETION_ALREADY_REQUESTED';
   static const String contributionNotFound = 'CONTRIBUTION_NOT_FOUND';
+
+  // Sprint 3 (contract v0.4 proposal)
+  static const String notificationNotFound = 'NOTIFICATION_NOT_FOUND';
+  static const String quizNotFound = 'QUIZ_NOT_FOUND';
+  static const String challengeNotFound = 'CHALLENGE_NOT_FOUND';
+  static const String challengeExpired = 'CHALLENGE_EXPIRED';
+  static const String challengeNotStarted = 'CHALLENGE_NOT_STARTED';
+  static const String challengeNotCompleted = 'CHALLENGE_NOT_COMPLETED';
+  static const String challengeAlreadyDone = 'CHALLENGE_ALREADY_DONE';
+  static const String alreadyClaimed = 'ALREADY_CLAIMED';
+  static const String stampNotFound = 'STAMP_NOT_FOUND';
+  static const String alreadyCollected = 'ALREADY_COLLECTED';
+  static const String gemNotFound = 'GEM_NOT_FOUND';
+  static const String noMoreClues = 'NO_MORE_CLUES';
+  static const String cluesNotRevealed = 'CLUES_NOT_REVEALED';
+  static const String gemNotRevealed = 'GEM_NOT_REVEALED';
+  static const String alreadyDiscovered = 'ALREADY_DISCOVERED';
+  static const String memoryNotFound = 'MEMORY_NOT_FOUND';
+  static const String leaderNotFound = 'LEADER_NOT_FOUND';
   static const String noConnection = 'NO_CONNECTION';
   static const String timeout = 'TIMEOUT';
   static const String serverError = 'SERVER_ERROR';

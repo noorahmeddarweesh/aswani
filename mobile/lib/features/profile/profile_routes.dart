@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/router/app_page.dart';
+import '../../core/router/app_routes.dart';
 import '../../shared/extensions/context_x.dart';
 import '../../shared/widgets/coming_soon_screen.dart';
 import '../personalization/presentation/screens/edit_preferences_screen.dart';
@@ -39,8 +40,8 @@ enum ComingSoonPage {
 }
 
 abstract final class ProfileRoutes {
-  /// The signed-in user's profile (Home > avatar).
-  static const String profile = '/profile';
+  /// The signed-in user's profile: the Profile tab (also Home > avatar).
+  static const String profile = AppRoutes.profile;
 
   /// My saved content > View all.
   static const String saved = '/profile/saved';
@@ -52,11 +53,11 @@ abstract final class ProfileRoutes {
   static String soon(ComingSoonPage page) => '/profile/soon/${page.name}';
 }
 
-/// Full-screen profile routes.
-final List<RouteBase> profileRootRoutes = [
+/// The Profile tab and the pages opened from it (the tab bar stays).
+final List<RouteBase> profileTabRoutes = [
   GoRoute(
     path: ProfileRoutes.profile,
-    pageBuilder: (_, state) => appPage(state, const ProfileScreen()),
+    builder: (_, _) => const ProfileScreen(),
     routes: [
       GoRoute(
         path: 'saved',

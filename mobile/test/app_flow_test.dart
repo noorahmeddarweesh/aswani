@@ -1,4 +1,5 @@
 import 'package:aswani/core/config/app_settings.dart';
+import 'package:aswani/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Laila'), findsWidgets);
-    expect(find.text('Curated for you'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('new account goes through the 8 personalisation steps', (
@@ -132,6 +133,6 @@ void main() {
 
     await tester.tap(find.widgetWithText(FilledButton, 'Start exploring'));
     await tester.pumpAndSettle();
-    expect(find.text('Curated for you'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 }

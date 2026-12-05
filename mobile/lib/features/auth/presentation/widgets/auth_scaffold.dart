@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/responsive/window_size.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
-import '../../../../shared/widgets/aswani_logo.dart';
+import '../../../../shared/widgets/brand_logo.dart';
 import '../../../../shared/widgets/circle_icon_button.dart';
 import '../../../../shared/widgets/motion.dart';
 
@@ -62,7 +62,7 @@ class AuthScaffold extends StatelessWidget {
                         if (icon == null) ...[
                           const Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: AswaniLogo(),
+                            child: BrandLogo(),
                           ),
                           const SizedBox(height: AppSpacing.xxs),
                           Text(
