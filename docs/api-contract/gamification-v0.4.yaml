@@ -1,0 +1,1573 @@
+openapi: 3.1.0
+info:
+  title: SYENU API, v0.4 additions (gamification, notifications, diary)
+  version: 0.4.0-proposed
+  description: |
+    Proposed by the mobile team. It adds eight features (Notifications,
+    Quiz, Challenges, Passport, Hidden Gems, Travel Diary, Leaderboard,
+    Local Hero) and changes nothing in v0.1 to v0.3. Until the backend team agrees, it is a
+    proposal: send comments to the mobile team, and every agreed change
+    raises the version and adds a changelog line.
+
+    Same conventions as the other contract files:
+    - JSON fields in `snake_case`; dates in ISO 8601, UTC; IDs are strings.
+    - List: `{ "data": [...], "meta": { "page", "limit", "total", "total_pages" } }`.
+    - Single item: `{ "data": { ... } }`; actions without a result: `204`.
+    - Error: `{ "error": { "code", "message", "details": { "field": "CODE" } } }`.
+    - Every path here needs `Authorization: Bearer <access_token>`
+      (`401 UNAUTHORIZED` otherwise).
+    - Bilingual text comes as `<field>_en` and `<field>_ar`; the app picks one.
+
+    The mobile mock data sources return exactly these shapes, and run the
+    same rules (read them as a reference server):
+    - `mobile/lib/features/notifications/data/datasources/notifications_mock_datasource.dart`
+    - `mobile/lib/features/quiz/data/datasources/quiz_mock_datasource.dart`
+    - `mobile/lib/features/challenges/data/datasources/challenges_mock_datasource.dart`
+    - `mobile/lib/features/passport/data/datasources/passport_mock_datasource.dart`
+    - `mobile/lib/features/hidden_gems/data/datasources/hidden_gems_mock_datasource.dart`
+    - `mobile/lib/features/travel_diary/data/datasources/travel_diary_mock_datasource.dart`
+    - `mobile/lib/features/leaderboard/data/datasources/leaderboard_mock_datasource.dart`
+    - `mobile/lib/features/local_hero/data/datasources/local_hero_mock_datasource.dart`
+
+    Check-in (Passport and Hidden Gems): the app reads the position and
+    checks the distance first, so the user knows before sending; the
+    server must check it again. Codes are printed at the place; never
+    send them to the app. The mocks accept `SYENU-DEMO` for demos: the
+    real server must not.
+
+    Hidden places: every hidden gem has a Passport stamp in the
+    `hidden_places` category (`gem_id` links them). Until it is collected,
+    its name, location, about, label and image come back empty, so the
+    passport never gives the gem away. Discovering the gem (Hidden Gems
+    check-in) collects that stamp on the server; checking in on the stamp
+    directly is refused with `409 GEM_NOT_REVEALED`. The mocks do not link
+    the two features; the server must.
+
+    Leaderboard and Local Hero: XP (explorers, teams) and Reputation
+    Points (contributors, Local Hero) are never mixed. Reputation Points
+    come only from contributions accepted after review, never from the
+    number of posts.
+
+    Changelog:
+    - 0.4.0-proposed (4 Dec 2026): Notifications, Quiz, Challenges,
+      Passport, Hidden Gems, Travel Diary.
+    - 0.4.0-proposed (5 Dec 2026): Leaderboard, Local Hero, and the
+      `hidden_places` stamp category with `gem_id`.
+servers:
+  - url: http://localhost:3000/api
+    description: Local development
+  - url: https://{server}/api
+    description: Staging or production
+    variables:
+      server:
+        default: example.com
+security:
+  - bearerAuth: []
+tags:
+  - name: Notifications
+  - name: Quiz
+  - name: Challenges
+  - name: Passport
+  - name: Hidden Gems
+  - name: Travel Diary
+  - name: Leaderboard
+  - name: Local Hero
+
+paths:
+  # ───────────────────────── Notifications ─────────────────────────
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: The signed-in user's notifications, newest first
+      description: |
+        The app groups them by day (Today, Yesterday, Earlier) on the phone.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: A page of notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Notification' }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Notifications]
+      summary: Clear all of the user's notifications
+      description: The app asks the user to confirm first.
+      responses:
+        '204': { description: Cleared }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /notifications/unread-count:
+    get:
+      tags: [Notifications]
+      summary: Number for the badge on the Home bell
+      responses:
+        '200':
+          description: Unread count
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [count]
+                    properties:
+                      count: { type: integer, minimum: 0, example: 6 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark one notification as read
+      description: Called when the user taps it. Calling it twice is fine.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Marked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: { type: string, example: n_mission }
+                      is_read: { type: boolean, example: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Not the user's notification, or it does not exist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: NOTIFICATION_NOT_FOUND, message: Notification not found }
+
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark all as read
+      responses:
+        '200':
+          description: All read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      unread_count: { type: integer, example: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ───────────────────────────── Quiz ─────────────────────────────
+  /quizzes:
+    get:
+      tags: [Quiz]
+      summary: All quizzes, with the user's best score on each
+      description: Not paged (a handful of quizzes). Exactly one has `is_featured`.
+      responses:
+        '200':
+          description: Quizzes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Quiz' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /quizzes/summary:
+    get:
+      tags: [Quiz]
+      summary: The user's progress on the Quiz hub
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/QuizSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /quizzes/{id}:
+    get:
+      tags: [Quiz]
+      summary: One quiz with its questions, WITHOUT the right answers
+      description: |
+        Never send which option is right here: each answer is checked with
+        `POST /quizzes/{id}/check`, so the answers cannot be read from the app.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Quiz and questions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Quiz'
+                      - type: object
+                        required: [questions]
+                        properties:
+                          questions:
+                            type: array
+                            items: { $ref: '#/components/schemas/QuizQuestion' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/QuizNotFound' }
+
+  /quizzes/{id}/check:
+    post:
+      tags: [Quiz]
+      summary: Check one answer (verdict, right option, explanation)
+      description: Saves nothing and gives no XP. XP comes only from attempts.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_id, option_id]
+              properties:
+                question_id: { type: string, example: hi1 }
+                option_id: { type: string, example: hi1_a }
+      responses:
+        '200':
+          description: Verdict
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/AnswerCheck' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/QuizNotFound' }
+        '422':
+          description: The question or option is not part of this quiz
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Unknown option
+                  details: { option_id: INVALID }
+
+  /quizzes/{id}/attempts:
+    post:
+      tags: [Quiz]
+      summary: Submit a full round and get the result
+      description: |
+        Rules:
+        - Every question needs exactly one answer (`422`, `answers: INCOMPLETE`).
+        - 20 XP per right answer (`score_xp`).
+        - No duplicate rewards: `xp_awarded` is only what this round adds over
+          the user's previous best on this quiz (0 when it is not better).
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    required: [question_id, option_id]
+                    properties:
+                      question_id: { type: string }
+                      option_id: { type: string }
+            example:
+              answers:
+                - { question_id: hi1, option_id: hi1_a }
+                - { question_id: hi2, option_id: hi2_b }
+                - { question_id: hi3, option_id: hi3_a }
+      responses:
+        '201':
+          description: Result of the round
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/QuizResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/QuizNotFound' }
+        '422':
+          description: Missing answers, or an unknown question or option
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Answer every question
+                  details: { answers: INCOMPLETE }
+
+  # ────────────────────────── Challenges ──────────────────────────
+  /challenges:
+    get:
+      tags: [Challenges]
+      summary: Today's and this week's challenges, with the user's status
+      description: |
+        Not paged. Proposal: daily challenges end at midnight Aswan time (Africa/Cairo);
+        weekly ones at the end of the week. When `ends_at` has passed, a
+        challenge that is not completed or claimed is returned as `expired`.
+      responses:
+        '200':
+          description: Challenges
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Challenge' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /challenges/{id}:
+    get:
+      tags: [Challenges]
+      summary: One challenge
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Challenge
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Challenge' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ChallengeNotFound' }
+
+  /challenges/{id}/start:
+    post:
+      tags: [Challenges]
+      summary: Start a challenge (not_started → in_progress)
+      description: Starting one that is already started returns it unchanged.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The challenge, now in progress
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Challenge' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ChallengeNotFound' }
+        '409':
+          description: The challenge has ended
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: CHALLENGE_EXPIRED, message: This challenge has ended }
+
+  /challenges/{id}/progress:
+    post:
+      tags: [Challenges]
+      summary: Log the action once (progress + 1)
+      description: |
+        The proof depends on the challenge's `action`:
+        - `visit`: JSON `{ "place_id" }`, one of the challenge's `places`.
+        - `review`: JSON `{ "text" }`, 20 to 500 characters after trimming.
+        - `photo`: `multipart/form-data` with one file in `photo`
+          (jpg, jpeg, png or webp; up to 5 MB, as in the other uploads).
+
+        When `progress` reaches `target`, `status` becomes `completed`.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                place_id: { type: string, example: philae }
+                text:
+                  type: string
+                  minLength: 20
+                  maxLength: 500
+                  example: Lovely place, kind staff and great tea.
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary }
+      responses:
+        '200':
+          description: The challenge with its new progress
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Challenge' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ChallengeNotFound' }
+        '409':
+          description: |
+            `CHALLENGE_NOT_STARTED` (start it first), `CHALLENGE_ALREADY_DONE`
+            (completed or claimed), or `CHALLENGE_EXPIRED`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: CHALLENGE_NOT_STARTED, message: Start the challenge first }
+        '422':
+          description: |
+            Bad proof. `details` names the field and the reason:
+            `place_id`: `REQUIRED` or `INVALID`; `text`: `TOO_SHORT` or
+            `TOO_LONG`; `photo`: `REQUIRED`, `UNSUPPORTED_FILE_TYPE` or
+            `FILE_TOO_LARGE`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid text
+                  details: { text: TOO_SHORT }
+
+  /challenges/{id}/claim:
+    post:
+      tags: [Challenges]
+      summary: Claim the reward of a completed challenge (once)
+      description: Adds `xp` to the user's total and sets `status` to `claimed`.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Claimed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [challenge, xp_awarded]
+                    properties:
+                      challenge: { $ref: '#/components/schemas/Challenge' }
+                      xp_awarded: { type: integer, example: 50 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ChallengeNotFound' }
+        '409':
+          description: |
+            `ALREADY_CLAIMED`, `CHALLENGE_NOT_COMPLETED`, or `CHALLENGE_EXPIRED`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: ALREADY_CLAIMED, message: This reward was already claimed }
+
+  # ─────────────────────────── Passport ───────────────────────────
+  /passport:
+    get:
+      tags: [Passport]
+      summary: The user's passport (rank, counts, latest stamps)
+      responses:
+        '200':
+          description: Passport summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PassportSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /passport/stamps:
+    get:
+      tags: [Passport]
+      summary: The stamps of one collection, collected or not
+      description: Not paged (a handful per collection).
+      parameters:
+        - name: category
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/StampCategory' }
+      responses:
+        '200':
+          description: Stamps
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Stamp' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /passport/stamps/{id}:
+    get:
+      tags: [Passport]
+      summary: One stamp
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Stamp
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Stamp' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/StampNotFound' }
+
+  /passport/stamps/{id}/check-in:
+    post:
+      tags: [Passport]
+      summary: Collect a stamp by checking in at the place
+      description: |
+        The proof is the phone's position (`gps`), which must be within the
+        stamp's `radius_m` of its point, or the code shown at the place
+        (`code`, on a sign or QR code, e.g. `SYENU-PHILAE`). The code is
+        compared after trimming and upper-casing, and is never sent to the
+        app. One stamp per place: its `xp` is added once, and achievements
+        unlocked by it come back in `unlocked`.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckInProof' }
+      responses:
+        '200':
+          description: Collected
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [stamp, xp_awarded, unlocked]
+                    properties:
+                      stamp: { $ref: '#/components/schemas/Stamp' }
+                      xp_awarded: { type: integer, example: 80 }
+                      unlocked:
+                        type: array
+                        items: { $ref: '#/components/schemas/Achievement' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/StampNotFound' }
+        '409':
+          description: |
+            `ALREADY_COLLECTED`, or `GEM_NOT_REVEALED` for a `hidden_places`
+            stamp (it is collected by discovering its gem).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: ALREADY_COLLECTED, message: You already collected this stamp }
+        '422': { $ref: '#/components/responses/CheckInRefused' }
+
+  /passport/achievements:
+    get:
+      tags: [Passport]
+      summary: Explorer achievements, with progress
+      responses:
+        '200':
+          description: Achievements
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Achievement' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ────────────────────────── Hidden Gems ─────────────────────────
+  /gems:
+    get:
+      tags: [Hidden Gems]
+      summary: All hidden gems, with the user's progress on each
+      description: |
+        List rows carry `revealed_count`, never the clues or the
+        destination. Not paged.
+      responses:
+        '200':
+          description: Gems
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/GemBase'
+                        - type: object
+                          required: [revealed_count]
+                          properties:
+                            revealed_count: { type: integer, example: 1 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /gems/summary:
+    get:
+      tags: [Hidden Gems]
+      summary: Discovery progress, the featured gem and a community tip
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [discovered, total, featured_id]
+                    properties:
+                      discovered: { type: integer, example: 0 }
+                      total: { type: integer, example: 4 }
+                      featured_id: { type: [string, 'null'], example: quiet_island }
+                      tip:
+                        type: [object, 'null']
+                        properties:
+                          author_name: { type: string, example: Youssef El Nouby }
+                          author_avatar: { type: [string, 'null'], format: uri }
+                          text_en: { type: string }
+                          text_ar: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /gems/{id}:
+    get:
+      tags: [Hidden Gems]
+      summary: One gem, with the clues revealed so far
+      description: |
+        `clues` holds only the revealed clues. `destination` is null until
+        `POST /gems/{id}/reveal`.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/Gem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+
+  /gems/{id}/clues:
+    post:
+      tags: [Hidden Gems]
+      summary: Reveal the next clue
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/Gem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+        '409':
+          description: Every clue is already out
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: NO_MORE_CLUES, message: All the clues are already revealed }
+
+  /gems/{id}/reveal:
+    post:
+      tags: [Hidden Gems]
+      summary: Reveal the destination (every clue must be out)
+      description: Calling it again returns the gem unchanged.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/Gem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+        '409':
+          description: Some clues are still hidden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: CLUES_NOT_REVEALED, message: Reveal all the clues first }
+
+  /gems/{id}/check-in:
+    post:
+      tags: [Hidden Gems]
+      summary: Discover the gem by checking in there
+      description: |
+        Same proof as a passport stamp: `gps` within the destination's
+        `radius_m`, or the place `code`. The gem's `xp` is added once.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckInProof' }
+      responses:
+        '200':
+          description: Discovered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [gem, xp_awarded]
+                    properties:
+                      gem: { $ref: '#/components/schemas/Gem' }
+                      xp_awarded: { type: integer, example: 90 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/GemNotFound' }
+        '409':
+          description: '`GEM_NOT_REVEALED` (reveal it first) or `ALREADY_DISCOVERED`.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: GEM_NOT_REVEALED, message: Reveal the destination first }
+        '422': { $ref: '#/components/responses/CheckInRefused' }
+
+  # ───────────────────────── Travel Diary ─────────────────────────
+  /diary/summary:
+    get:
+      tags: [Travel Diary]
+      summary: Counts at the top of the diary
+      responses:
+        '200':
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [memories, places, photos]
+                    properties:
+                      memories: { type: integer, example: 3 }
+                      places:
+                        type: integer
+                        description: Distinct place names (case ignored)
+                        example: 3
+                      photos: { type: integer, example: 5 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /diary/memories:
+    get:
+      tags: [Travel Diary]
+      summary: The user's memories, newest visit first
+      description: Only the signed-in user's own memories; they are private.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: A page of memories
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Memory' }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Travel Diary]
+      summary: Add a memory
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/MemoryForm' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Memory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/MemoryInvalid' }
+
+  /diary/memories/{id}:
+    get:
+      tags: [Travel Diary]
+      summary: One memory
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Memory
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Memory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/MemoryNotFound' }
+    patch:
+      tags: [Travel Diary]
+      summary: Edit a memory
+      description: |
+        Same fields as creating, plus `keep_photos`: the photo URLs to keep
+        (repeated). Photos not listed are removed; new files in `photos`
+        are added after them. Kept + new is at most 8.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/MemoryForm'
+                - type: object
+                  properties:
+                    keep_photos:
+                      type: array
+                      items: { type: string, format: uri }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Memory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/MemoryNotFound' }
+        '422': { $ref: '#/components/responses/MemoryInvalid' }
+    delete:
+      tags: [Travel Diary]
+      summary: Delete a memory and its photos
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/MemoryNotFound' }
+
+  # ───────────────────────── Leaderboard ─────────────────────────
+  /leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: One board for one period, best first
+      description: |
+        `explorers` ranks users by XP, `contributors` by Reputation Points,
+        `teams` by team XP. `me` is the user's own entry (or their team's),
+        also when it is not in `entries`; null when they are not ranked.
+      parameters:
+        - in: query
+          name: board
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderBoard' }
+        - in: query
+          name: period
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderPeriod' }
+      responses:
+        '200':
+          description: The board
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Leaderboard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422':
+          description: Unknown board or period
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: VALIDATION_ERROR, message: Invalid query, details: { board: INVALID } }
+
+  /leaderboard/{board}/{id}:
+    get:
+      tags: [Leaderboard]
+      summary: Where one person or team stands, and their latest achievements
+      parameters:
+        - in: path
+          name: board
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderBoard' }
+        - in: path
+          name: id
+          required: true
+          description: A user ID (team ID on `teams`), or `me`.
+          schema: { type: string }
+        - in: query
+          name: period
+          required: true
+          schema: { $ref: '#/components/schemas/LeaderPeriod' }
+      responses:
+        '200':
+          description: The entry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/LeaderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/LeaderNotFound' }
+
+  # ───────────────────────── Local Hero ─────────────────────────
+  /local-hero:
+    get:
+      tags: [Local Hero]
+      summary: The user's community journey
+      description: |
+        Reputation Points, what was accepted, and the reputation milestones
+        (sorted by points). The app works out the current and next level.
+      responses:
+        '200':
+          description: The journey
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/LocalHero' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+
+  responses:
+    Unauthorized:
+      description: Missing or expired token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: UNAUTHORIZED, message: Sign in again }
+    QuizNotFound:
+      description: No such quiz
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: QUIZ_NOT_FOUND, message: Quiz not found }
+    ChallengeNotFound:
+      description: No such challenge for this user
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: CHALLENGE_NOT_FOUND, message: Challenge not found }
+
+    StampNotFound:
+      description: No such stamp
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: STAMP_NOT_FOUND, message: Stamp not found }
+    GemNotFound:
+      description: No such gem
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: GEM_NOT_FOUND, message: Gem not found }
+    MemoryNotFound:
+      description: No such memory, or it belongs to someone else
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: MEMORY_NOT_FOUND, message: Memory not found }
+    LeaderNotFound:
+      description: No such person or team on this board
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: { code: LEADER_NOT_FOUND, message: Not on this board }
+    Gem:
+      description: The gem
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/Gem' }
+    CheckInRefused:
+      description: |
+        The proof was refused. `details` names the field and the reason:
+        `location`: `REQUIRED` or `TOO_FAR`; `code`: `REQUIRED` or
+        `INVALID` (not this place's code); `method`: `INVALID`.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Too far from the place
+              details: { location: TOO_FAR }
+    MemoryInvalid:
+      description: |
+        `details` names each bad field: `title` (`REQUIRED`, `TOO_SHORT`,
+        `TOO_LONG`), `story` (`TOO_LONG`), `place_name` (`REQUIRED`,
+        `TOO_SHORT`, `TOO_LONG`), `visited_on` (`REQUIRED`, `IN_FUTURE`,
+        `TOO_EARLY`), `tags` (`INVALID`), `photos` (`TOO_MANY_PHOTOS`,
+        `UNSUPPORTED_FILE_TYPE`, `FILE_TOO_LARGE`), `keep_photos` (`INVALID`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Invalid memory
+              details: { title: TOO_SHORT, visited_on: IN_FUTURE }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: object
+              additionalProperties: { type: string }
+
+    PageMeta:
+      type: object
+      required: [page, limit, total, total_pages]
+      properties:
+        page: { type: integer, example: 1 }
+        limit: { type: integer, example: 20 }
+        total: { type: integer, example: 11 }
+        total_pages: { type: integer, example: 1 }
+
+    Notification:
+      type: object
+      required: [id, type, title_en, title_ar, body_en, body_ar, created_at, is_read]
+      properties:
+        id: { type: string, example: n_mission }
+        type:
+          type: string
+          description: |
+            What it is about; decides the icon and what a tap opens.
+            The app treats an unknown value as `other` (opens nothing), so
+            new types can be added without breaking older apps.
+          enum:
+            - contribution
+            - place_report
+            - community
+            - guide_request
+            - challenge
+            - quiz
+            - reward
+            - ranking
+            - achievement
+            - team
+            - hidden_gem
+            - other
+          example: challenge
+        title_en: { type: string, example: A new daily mission }
+        title_ar: { type: string, example: مهمة يومية جديدة }
+        body_en: { type: string, example: Add one photo you took in Aswan today. }
+        body_ar: { type: string, example: أضف صورة واحدة التقطتها في أسوان اليوم. }
+        ref_id:
+          type: [string, 'null']
+          description: |
+            The item it is about, when there is one: the post id for
+            `community`, the challenge id for `challenge`.
+          example: d_photo
+        is_read: { type: boolean, example: false }
+        created_at: { type: string, format: date-time, example: '2026-12-04T08:00:00Z' }
+
+    QuizDifficulty:
+      type: string
+      enum: [easy, medium, hard]
+
+    Quiz:
+      type: object
+      required: [id, title_en, title_ar, subtitle_en, subtitle_ar, image, question_count, minutes, difficulty, max_xp, is_featured]
+      properties:
+        id: { type: string, example: history }
+        title_en: { type: string, example: History of Aswan }
+        title_ar: { type: string, example: تاريخ أسوان }
+        subtitle_en: { type: string, example: Temples, the Nile and the stories between them. }
+        subtitle_ar: { type: string, example: معابد والنيل والحكايات بينهما. }
+        image: { type: string, format: uri, example: https://example.com/images/quiz/history.jpg }
+        question_count: { type: integer, example: 3 }
+        minutes: { type: integer, description: Rough time to finish, example: 2 }
+        difficulty: { $ref: '#/components/schemas/QuizDifficulty' }
+        max_xp: { type: integer, description: question_count × 20, example: 60 }
+        is_featured: { type: boolean, description: The big card on the hub (one quiz). }
+        best_correct:
+          type: [integer, 'null']
+          description: The user's best number of right answers; null if never played.
+          example: 2
+
+    QuizOption:
+      type: object
+      required: [id, text_en, text_ar]
+      properties:
+        id: { type: string, example: hi1_a }
+        text_en: { type: string, example: Nile }
+        text_ar: { type: string, example: النيل }
+
+    QuizQuestion:
+      type: object
+      required: [id, text_en, text_ar, options]
+      description: No field says which option is right.
+      properties:
+        id: { type: string, example: hi1 }
+        text_en: { type: string, example: 'Which river is Aswan on?' }
+        text_ar: { type: string, example: 'على أي نهر تقع أسوان؟' }
+        options:
+          type: array
+          minItems: 2
+          maxItems: 4
+          items: { $ref: '#/components/schemas/QuizOption' }
+
+    AnswerCheck:
+      type: object
+      required: [question_id, is_correct, correct_option_id, explanation_en, explanation_ar]
+      properties:
+        question_id: { type: string, example: hi1 }
+        is_correct: { type: boolean, example: true }
+        correct_option_id: { type: string, example: hi1_a }
+        explanation_en: { type: string, example: Aswan sits on the east bank of the Nile. }
+        explanation_ar: { type: string, example: تقع أسوان على الضفة الشرقية للنيل. }
+
+    QuizResult:
+      type: object
+      required: [correct, total, score_xp, xp_awarded, best_correct, is_new_best]
+      properties:
+        correct: { type: integer, example: 3 }
+        total: { type: integer, example: 3 }
+        score_xp: { type: integer, description: correct × 20, example: 60 }
+        xp_awarded:
+          type: integer
+          description: What this round adds to the user's total (only over the previous best).
+          example: 20
+        best_correct: { type: integer, example: 3 }
+        is_new_best: { type: boolean, example: true }
+
+    QuizSummary:
+      type: object
+      required: [completed, total, points_earned, best_correct, best_total, recent]
+      properties:
+        completed: { type: integer, description: Quizzes played at least once, example: 1 }
+        total: { type: integer, description: All quizzes, example: 6 }
+        points_earned: { type: integer, description: XP from quizzes, example: 40 }
+        best_correct: { type: integer, description: Best single result (right answers), example: 2 }
+        best_total: { type: integer, description: Questions in that quiz, example: 3 }
+        recent:
+          type: array
+          description: Last results, newest first (up to 3).
+          items:
+            type: object
+            required: [quiz_id, title_en, title_ar, correct, total, finished_at]
+            properties:
+              quiz_id: { type: string, example: history }
+              title_en: { type: string, example: History of Aswan }
+              title_ar: { type: string, example: تاريخ أسوان }
+              correct: { type: integer, example: 2 }
+              total: { type: integer, example: 3 }
+              finished_at: { type: string, format: date-time }
+
+    Challenge:
+      type: object
+      required: [id, period, action, title_en, title_ar, description_en, description_ar, xp, target, progress, status, ends_at, places]
+      properties:
+        id: { type: string, example: d_photo }
+        period: { type: string, enum: [daily, weekly], example: daily }
+        action:
+          type: string
+          enum: [visit, photo, review, other]
+          description: |
+            What the user logs as proof (see `POST /challenges/{id}/progress`).
+            The app shows `other` but cannot log it yet.
+          example: photo
+        title_en: { type: string, example: A photo of Aswan }
+        title_ar: { type: string, example: صورة من أسوان }
+        description_en: { type: string, example: Add one photo you took in Aswan today. }
+        description_ar: { type: string, example: أضف صورة واحدة التقطتها في أسوان اليوم. }
+        xp: { type: integer, example: 50 }
+        target: { type: integer, minimum: 1, description: How many times to log the action, example: 1 }
+        progress: { type: integer, minimum: 0, example: 0 }
+        status:
+          type: string
+          enum: [not_started, in_progress, completed, claimed, expired]
+          example: not_started
+        ends_at: { type: string, format: date-time, example: '2026-12-04T22:00:00Z' }
+        places:
+          type: array
+          description: For `visit` challenges, the places to choose from; empty otherwise.
+          items:
+            type: object
+            required: [id, name_en, name_ar]
+            properties:
+              id: { type: string, example: philae }
+              name_en: { type: string, example: Philae Temple }
+              name_ar: { type: string, example: معبد فيلة }
+
+    CheckInProof:
+      oneOf:
+        - type: object
+          required: [method, latitude, longitude]
+          properties:
+            method: { const: gps }
+            latitude: { type: number, example: 24.0255 }
+            longitude: { type: number, example: 32.8844 }
+            accuracy_m: { type: integer, description: Reported accuracy, example: 12 }
+        - type: object
+          required: [method, code]
+          properties:
+            method: { const: code }
+            code: { type: string, example: SYENU-PHILAE }
+      discriminator: { propertyName: method }
+
+    StampCategory:
+      type: string
+      enum: [temples, museums, islands, local_experiences, hidden_places]
+
+    Stamp:
+      type: object
+      required: [id, category, name_en, name_ar, location_en, location_ar, about_en, about_ar, label, image, xp, latitude, longitude, radius_m, collected_at]
+      description: The place's code is never part of it.
+      properties:
+        id: { type: string, example: philae }
+        category: { $ref: '#/components/schemas/StampCategory' }
+        name_en: { type: string, example: Philae Temple }
+        name_ar: { type: string, example: معبد فيلة }
+        location_en: { type: string, example: 'Agilkia Island, Aswan' }
+        location_ar: { type: string, example: 'جزيرة أجيليكا، أسوان' }
+        about_en: { type: string, description: '"Why it is special"' }
+        about_ar: { type: string }
+        label: { type: string, description: Word printed on the stamp, example: PHILAE }
+        image: { type: string, format: uri }
+        xp: { type: integer, example: 80 }
+        latitude: { type: number, example: 24.0255 }
+        longitude: { type: number, example: 32.8844 }
+        radius_m: { type: number, description: Check-in radius, example: 300 }
+        collected_at: { type: [string, 'null'], format: date-time }
+        gem_id:
+          type: [string, 'null']
+          description: The hidden gem behind a `hidden_places` stamp; null otherwise.
+          example: quiet_island
+
+    PassportSummary:
+      type: object
+      required: [xp, rank, rank_title_en, rank_title_ar, stamps, total_stamps, visited, achievements, recent_stamps]
+      properties:
+        xp: { type: integer, description: The user's total XP, example: 1240 }
+        rank: { type: integer, example: 4 }
+        rank_title_en: { type: string, example: Nile Explorer }
+        rank_title_ar: { type: string, example: مستكشف النيل }
+        stamps: { type: integer, description: Collected, example: 0 }
+        total_stamps: { type: integer, example: 8 }
+        visited: { type: integer, description: Distinct places checked in, example: 0 }
+        achievements: { type: integer, description: Unlocked, example: 0 }
+        recent_stamps:
+          type: array
+          description: Latest collected, newest first (up to 3)
+          items: { $ref: '#/components/schemas/Stamp' }
+
+    Achievement:
+      type: object
+      required: [id, kind, title_en, title_ar, description_en, description_ar, progress, target, unlocked_at]
+      properties:
+        id: { type: string, example: first_stamp }
+        kind:
+          type: string
+          enum: [stamp, temple, museum, island, local, collector]
+          description: Decides the icon; unknown values show the stamp icon.
+        title_en: { type: string, example: First stamp }
+        title_ar: { type: string, example: أول ختم }
+        description_en: { type: string }
+        description_ar: { type: string }
+        progress: { type: integer, example: 0 }
+        target: { type: integer, example: 1 }
+        unlocked_at: { type: [string, 'null'], format: date-time }
+
+    GemBase:
+      type: object
+      required: [id, category, teaser_title_en, teaser_title_ar, teaser_body_en, teaser_body_ar, hunt_title_en, hunt_title_ar, tag_en, tag_ar, image, xp, clue_count, status, discovered_at]
+      properties:
+        id: { type: string, example: quiet_island }
+        category:
+          type: string
+          enum: [hidden_nature, nubian_corners, local_food, quiet_nile]
+        teaser_title_en: { type: string, example: Where islands whisper to the Nile }
+        teaser_title_ar: { type: string, example: حيث تهمس الجزر للنيل }
+        teaser_body_en: { type: string }
+        teaser_body_ar: { type: string }
+        hunt_title_en: { type: string, example: Follow the quiet of the water }
+        hunt_title_ar: { type: string, example: اتبع هدوء الماء }
+        tag_en: { type: string, example: Nile edge }
+        tag_ar: { type: string, example: حافة النيل }
+        image: { type: string, format: uri }
+        xp: { type: integer, example: 90 }
+        clue_count: { type: integer, example: 3 }
+        status:
+          type: string
+          enum: [hunting, clues_revealed, revealed, discovered]
+        discovered_at: { type: [string, 'null'], format: date-time }
+
+    Gem:
+      allOf:
+        - $ref: '#/components/schemas/GemBase'
+        - type: object
+          required: [clues, destination]
+          properties:
+            clues:
+              type: array
+              description: Only the revealed clues, in order.
+              items:
+                type: object
+                required: [number, text_en, text_ar]
+                properties:
+                  number: { type: integer, example: 1 }
+                  text_en: { type: string }
+                  text_ar: { type: string }
+            destination:
+              description: Null until revealed.
+              oneOf:
+                - type: 'null'
+                - $ref: '#/components/schemas/GemDestination'
+
+    GemDestination:
+      type: object
+      required: [name_en, name_ar, kind_en, kind_ar, difficulty, area_en, area_ar, story_en, story_ar, map_label_en, map_label_ar, highlights, latitude, longitude, radius_m]
+      properties:
+        name_en: { type: string, example: A Quiet Island View }
+        name_ar: { type: string, example: إطلالة هادئة على الجزيرة }
+        kind_en: { type: string, example: Quiet Nile spot }
+        kind_ar: { type: string, example: ركن هادئ على النيل }
+        difficulty: { type: string, enum: [easy, moderate, hard] }
+        area_en: { type: string, example: 'Nile bank facing Elephantine, Aswan' }
+        area_ar: { type: string }
+        story_en: { type: string }
+        story_ar: { type: string }
+        map_label_en:
+          type: string
+          description: Shown on the area preview; an area, never an exact point.
+          example: Elephantine area · approximate
+        map_label_ar: { type: string }
+        highlights:
+          type: array
+          description: Unknown values are skipped by the app.
+          items:
+            type: string
+            enum: [nile_view, local_tip, check_access, photo_spot, local_taste, quiet_place]
+        latitude: { type: number, description: Check-in point }
+        longitude: { type: number }
+        radius_m: { type: number, example: 400 }
+
+    MemoryTag:
+      type: string
+      enum: [nile, culture, history, slow_moments]
+
+    Memory:
+      type: object
+      required: [id, title, story, place_name, visited_on, tags, photos, is_private, created_at]
+      properties:
+        id: { type: string, example: m_nile }
+        title: { type: string, example: When the Nile slowed time }
+        story: { type: string }
+        place_name: { type: string, example: 'The Nile, Aswan' }
+        visited_on: { type: string, format: date, example: '2026-05-18' }
+        tags:
+          type: array
+          items: { $ref: '#/components/schemas/MemoryTag' }
+        photos:
+          type: array
+          description: Photo URLs, the cover first.
+          items: { type: string, format: uri }
+        is_private: { type: boolean, const: true }
+        created_at: { type: string, format: date-time }
+
+    MemoryForm:
+      type: object
+      required: [title, place_name, visited_on]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 80 }
+        story: { type: string, maxLength: 2000 }
+        place_name: { type: string, minLength: 2, maxLength: 80 }
+        visited_on:
+          type: string
+          format: date
+          description: Not in the future (Aswan time), not before 2000-01-01.
+        tags:
+          type: array
+          description: Repeated field (tags=nile, tags=history).
+          items: { $ref: '#/components/schemas/MemoryTag' }
+        photos:
+          type: array
+          maxItems: 8
+          description: jpg, jpeg, png or webp; up to 5 MB each.
+          items: { type: string, format: binary }
+
+    LeaderBoard:
+      type: string
+      enum: [explorers, contributors, teams]
+    LeaderPeriod:
+      type: string
+      enum: [weekly, monthly, all_time]
+    LeaderEntry:
+      type: object
+      required: [id, rank, name, value]
+      properties:
+        id: { type: string, example: u_mariam }
+        rank: { type: integer, minimum: 1, example: 1 }
+        name: { type: string, example: Mariam Hassan }
+        avatar: { type: [string, 'null'], format: uri }
+        value:
+          type: integer
+          description: XP (explorers, teams) or Reputation Points (contributors), for the period.
+          example: 2400
+        explorer_rank: { type: [integer, 'null'], description: Explorers only, example: 7 }
+        is_me: { type: boolean, default: false }
+    Leaderboard:
+      type: object
+      required: [board, period, entries]
+      properties:
+        board: { $ref: '#/components/schemas/LeaderBoard' }
+        period: { $ref: '#/components/schemas/LeaderPeriod' }
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/LeaderEntry' }
+        me:
+          oneOf:
+            - $ref: '#/components/schemas/LeaderEntry'
+            - type: 'null'
+    LeaderDetail:
+      type: object
+      required: [entry, board, progress, achievements]
+      properties:
+        entry: { $ref: '#/components/schemas/LeaderEntry' }
+        board: { $ref: '#/components/schemas/LeaderBoard' }
+        progress:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Toward the next rank (explorers), level (contributors) or team level.
+        achievements:
+          type: array
+          description: Latest first.
+          items:
+            type: object
+            required: [title_en, title_ar, date]
+            properties:
+              title_en: { type: string, example: Temple trail }
+              title_ar: { type: string, example: درب المعابد }
+              date: { type: string, format: date-time }
+
+    HeroMilestone:
+      type: object
+      required: [id, title_en, title_ar, points]
+      properties:
+        id: { type: string, example: local_expert }
+        title_en: { type: string, example: Local Expert }
+        title_ar: { type: string, example: الخبير المحلي }
+        points: { type: integer, description: Reputation Points needed, example: 250 }
+    LocalHero:
+      type: object
+      required: [points, accepted_contributions, helpful_photo_sets, milestones]
+      properties:
+        points: { type: integer, description: Reputation Points, example: 85 }
+        accepted_contributions: { type: integer, example: 2 }
+        helpful_photo_sets: { type: integer, example: 1 }
+        milestones:
+          type: array
+          items: { $ref: '#/components/schemas/HeroMilestone' }
