@@ -112,6 +112,18 @@ def curated(db: Session, user_id: Optional[str]) -> list[dict]:
     ).all()
     bookmarked = _bookmarked_ids(db, user_id, [p.id for p in places])
     return [place_to_dict(p, p.id in bookmarked) for p in places]
+def place_extras(place: Place) -> dict:
+    images = list(place.images or [])[:6]
+    if not images and place.image:  # المكان القديم مالوش معرض: نعرض صورته الرئيسية
+        images = [place.image]
+    return {
+        'location_en': place.location_en or '',
+        'location_ar': place.location_ar or '',
+        'about_en': place.about_en or '',
+        'about_ar': place.about_ar or '',
+        'images': images,
+        'facts': place.facts or [],
+    }
 
 
 def get_place(
@@ -128,7 +140,9 @@ def get_place(
             )
             is not None
         )
-    return place_to_dict(place, is_bookmarked, is_detailed=True)
+    data = place_to_dict(place, is_bookmarked, is_detailed=True)
+    data.update(place_extras(place))
+    return data
 
 
 def add_bookmark(db: Session, user_id: str, place_id: str) -> dict:

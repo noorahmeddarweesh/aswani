@@ -45,6 +45,7 @@ from sqlalchemy import (
     Text,
     true,
 )
+from sqlalchemy import func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -289,12 +290,18 @@ class CultureTheme(Base):
     title_en: Mapped[str] = mapped_column(String(100), nullable=False)
     title_ar: Mapped[str] = mapped_column(String(100), nullable=False)
     image: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 # ─── 13. Culture: Stories ─────────────────────────────────────────────────────
 
 class Story(Base):
     __tablename__ = "stories"
+
+    __table_args__ = (
+        # only one featured story in the whole table
+        Index("uq_stories_one_featured", "is_featured", unique=True, postgresql_where=text("is_featured"), sqlite_where=text("is_featured")),
+    )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=new_id)
     theme: Mapped[str] = mapped_column(String(30), index=True, nullable=False)
@@ -308,6 +315,7 @@ class Story(Base):
     read_minutes: Mapped[int] = mapped_column(Integer, default=3, server_default="3")
     is_sample: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    selected_rank: Mapped[Optional[int]] = mapped_column(Integer)  # "Selected reads" order (empty = not shown)
     blocks: Mapped[list] = mapped_column(JsonType, default=list)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True
@@ -347,6 +355,7 @@ class Guide(Base):
     bio: Mapped[str] = mapped_column(Text, default="", server_default="")
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, server_default=func.now())
 
 
 # ─── 16. Guide Requests ───────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.points import POINTS_PLACE_REPORT
 from app.db.models import Place, PlaceReport
 
 VALID_REASONS = {
@@ -66,7 +67,7 @@ def create_place_report(
     return {
         "id": report.id,
         "status": "pending",
-        "points_pending": 25,
+        "points_pending": POINTS_PLACE_REPORT,
     }
 
 

@@ -11,8 +11,8 @@ from typing import Optional
 from sqlalchemy import cast, func, or_, select, String
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppError
-from app.core.validators import normalize_full_name, normalize_phone
+from app.core.errors import AppError, field_error
+from app.core.validators import check_egypt_phone, normalize_full_name, normalize_phone
 from app.db.models import Guide, GuideApplication, GuideRequest
 from app.schemas.guides import GuideRequestIn
 
@@ -85,6 +85,9 @@ def get_guide(db: Session, guide_id: str) -> dict:
 def create_guide_request(
     db: Session, user_id: str, body: GuideRequestIn
 ) -> dict:
+    if body.duration == "custom" and body.duration_hours is None:
+        raise field_error("duration_hours", "REQUIRED")
+
     guide = db.get(Guide, body.guide_id)
     if not guide:
         raise AppError(404, "GUIDE_NOT_FOUND", "Guide not found.")
@@ -144,6 +147,29 @@ def list_guide_requests_mine(
     return items, total
 
 
+def _clean_contact(contact: str) -> str:
+    # strict Egyptian mobile (must start with 0, +20 or 0020); stored in +20 form
+    try:
+        check_egypt_phone(contact)
+        return normalize_phone(contact)
+    except ValueError:
+        raise field_error("contact", "INVALID")
+
+
+def precheck_application(db: Session, user_id: str, contact: str) -> None:
+    # Cheap checks that must run BEFORE any file is uploaded (no orphan files in Storage).
+    existing = db.scalar(
+        select(GuideApplication).where(GuideApplication.user_id == user_id)
+    )
+    if existing:
+        raise AppError(
+            409,
+            "ALREADY_APPLIED",
+            "You have already submitted an application to become a guide.",
+        )
+    _clean_contact(contact)
+
+
 def create_guide_application(
     db: Session,
     user_id: str,
@@ -165,15 +191,7 @@ def create_guide_application(
             "You have already submitted an application to become a guide.",
         )
 
-    try:
-        norm_contact = normalize_phone(contact)
-    except ValueError:
-        raise AppError(
-            422,
-            "VALIDATION_ERROR",
-            "Invalid Egyptian contact number",
-            {"contact": "INVALID_PHONE"},
-        )
+    norm_contact = _clean_contact(contact)
 
     app = GuideApplication(
         user_id=user_id,

@@ -1,6 +1,6 @@
 """
 app/routers/community.py
-────────────────────────
+------------------------
 Community feed, user posts, social interactions (likes, bookmarks, comments),
 and highlight stories.
 """
@@ -12,7 +12,6 @@ from app.core.deps import (
     Pagination,
     get_current_user_id,
     get_db,
-    optional_user_id,
 )
 from app.core.responses import ok, paginated
 from app.schemas.community import CommentIn, PostCategory, SortMode
@@ -22,7 +21,10 @@ router = APIRouter(prefix="/community", tags=["Community"])
 
 
 @router.get("/stories")
-def get_highlights(db: Session = Depends(get_db)):
+def get_highlights(
+    db: Session = Depends(get_db),
+    user_id: str = Depends(get_current_user_id),
+):
     items = community_service.get_highlights(db)
     return ok(items)
 
@@ -34,17 +36,22 @@ def list_my_posts(
     db: Session = Depends(get_db),
 ):
     items, total = community_service.list_posts(
-        db, user_id=user_id, category=None, sort="new", page=pg.page, limit=pg.limit
+        db,
+        user_id=user_id,
+        category=None,
+        sort="new",
+        page=pg.page,
+        limit=pg.limit,
+        author_id=user_id,
     )
     return paginated(items, page=pg.page, limit=pg.limit, total=total)
-
 
 @router.get("/posts")
 def list_posts(
     category: Optional[PostCategory] = None,
     sort: Optional[SortMode] = "new",
     pg: Pagination = Depends(),
-    user_id: Optional[str] = Depends(optional_user_id),
+    user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
     items, total = community_service.list_posts(
@@ -79,7 +86,7 @@ def create_post(
 @router.get("/posts/{post_id}")
 def get_post(
     post_id: str,
-    user_id: Optional[str] = Depends(optional_user_id),
+    user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
     result = community_service.get_post(db, user_id, post_id)
@@ -141,6 +148,7 @@ def list_post_likes(
     post_id: str,
     pg: Pagination = Depends(),
     db: Session = Depends(get_db),
+    user_id: str = Depends(get_current_user_id),
 ):
     items, total = community_service.list_post_likes(db, post_id, pg.page, pg.limit)
     return paginated(items, page=pg.page, limit=pg.limit, total=total)
@@ -151,6 +159,7 @@ def list_comments(
     post_id: str,
     pg: Pagination = Depends(),
     db: Session = Depends(get_db),
+    user_id: str = Depends(get_current_user_id),
 ):
     items, total = community_service.list_comments(db, post_id, pg.page, pg.limit)
     return paginated(items, page=pg.page, limit=pg.limit, total=total)

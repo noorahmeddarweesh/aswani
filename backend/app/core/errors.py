@@ -1,6 +1,6 @@
 """
 app/core/errors.py
-──────────────────
+------------------
 Unified error handling for Aswani.
 
 Every 4xx / 5xx that leaves the server must be in the contract envelope:
@@ -24,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import logging
+import re
 import traceback
 from typing import Any
 
@@ -48,7 +49,7 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 
-# ─── Domain Error ─────────────────────────────────────────────────────────────
+# --- Domain Error ------------------------------------------------------------
 
 class AppError(Exception):
     """
@@ -62,7 +63,7 @@ class AppError(Exception):
         Contract error code, e.g. ``"PLACE_NOT_FOUND"``.  The mobile app
         maps this to a localised string.
     message : str
-        Diagnostic message written to logs only — never shown in the UI.
+        Diagnostic message written to logs only - never shown in the UI.
     details : dict[str, str]
         Field-level errors, e.g. ``{"email": "EMAIL_ALREADY_EXISTS"}``.
         The mobile form shows these under the matching input widget.
@@ -82,7 +83,7 @@ class AppError(Exception):
         self.details: dict[str, str] = details or {}
 
 
-# ─── Response builder ─────────────────────────────────────────────────────────
+# --- Response builder --------------------------------------------------------
 
 def _error_response(
     status_code: int,
@@ -96,31 +97,43 @@ def _error_response(
     return JSONResponse(status_code=status_code, content=body)
 
 
-# ─── Pydantic v2 → contract field errors ─────────────────────────────────────
+# --- Pydantic v2 -> contract field errors (D2) -------------------------------
+
+_CODE_RE = re.compile(r"^[A-Z_]+$")
+
+
+def _code_of(err: dict) -> str:
+    t = err["type"]
+    ctx = err.get("ctx") or {}
+    if t == "missing":
+        return "REQUIRED"
+    if t in ("string_too_short", "too_short"):
+        return "REQUIRED" if ctx.get("min_length") == 1 else "TOO_SHORT"
+    if t in ("string_too_long", "too_long"):
+        return "TOO_LONG"
+    if t in ("greater_than_equal", "greater_than", "less_than_equal", "less_than"):
+        return "OUT_OF_RANGE"
+    if t in ("literal_error", "enum"):
+        return "INVALID_VALUE"
+    if t == "value_error":
+        # When a validator raises ValueError("DATE_IN_PAST"), the message is the code
+        msg = str(ctx.get("error", ""))
+        if _CODE_RE.match(msg):
+            return msg
+    return "INVALID"
+
 
 def _pydantic_details(exc: RequestValidationError) -> dict[str, str]:
-    """
-    Map Pydantic v2 validation errors to the contract's field-level dict.
-
-    Example output: ``{"email": "VALIDATION_ERROR", "password": "VALIDATION_ERROR"}``
-    """
+    """Map Pydantic v2 validation errors to the contract's field-level dict (D2)."""
     out: dict[str, str] = {}
     for err in exc.errors():
-        # loc is a tuple like ("body", "email") or ("query", "page")
-        loc = err.get("loc", ())
-        field = str(loc[-1]) if loc else "body"
-        msg_type = err.get("type", "")
-        # Give specific contract codes where we can
-        if "missing" in msg_type:
-            out[field] = "REQUIRED"
-        elif "email" in msg_type:
-            out[field] = "INVALID_EMAIL"
-        else:
-            out[field] = "VALIDATION_ERROR"
+        loc = [str(p) for p in err.get("loc", ())]  # e.g. ["body", "caption"]
+        field = loc[1] if len(loc) > 1 else (loc[0] if loc else "body")
+        out.setdefault(field, _code_of(err))
     return out
 
 
-# ─── Handler registration ─────────────────────────────────────────────────────
+# --- Handler registration ----------------------------------------------------
 
 def register_error_handlers(app: FastAPI) -> None:
     """
@@ -131,7 +144,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:  # noqa: RUF029
         if exc.status_code >= HTTP_500_INTERNAL_SERVER_ERROR:
-            logger.error("AppError 5xx: %s %s — %s", request.method, request.url, exc.message)
+            logger.error("AppError 5xx: %s %s - %s", request.method, request.url, exc.message)
         return _error_response(exc.status_code, exc.code, exc.message, exc.details or None)
 
     @app.exception_handler(RequestValidationError)
@@ -181,3 +194,17 @@ def register_error_handlers(app: FastAPI) -> None:
             "SERVER_ERROR",
             message,
         )
+
+
+# --- Shortcuts for frequent errors -------------------------------------------
+
+def not_found(code: str) -> AppError:
+    return AppError(404, code, "Not found")
+
+
+def forbidden() -> AppError:
+    return AppError(403, "FORBIDDEN", "You are not allowed to do this")
+
+
+def field_error(field: str, code: str) -> AppError:
+    return AppError(422, "VALIDATION_ERROR", "Invalid request", {field: code})
