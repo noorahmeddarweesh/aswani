@@ -92,9 +92,14 @@ def list_posts(
     sort: Optional[str],
     page: int,
     limit: int,
+    author_id: Optional[str] = None,
 ) -> tuple[list[dict], int]:
     stmt = select(Post).options(joinedload(Post.author))
     count_stmt = select(func.count(Post.id))
+
+    if author_id:
+        stmt = stmt.where(Post.user_id == author_id)
+        count_stmt = count_stmt.where(Post.user_id == author_id)
 
     if category:
         stmt = stmt.where(Post.category == category)
@@ -137,7 +142,6 @@ def list_posts(
         for p in posts
     ]
     return items, total
-
 
 def create_post(
     db: Session,

@@ -36,10 +36,15 @@ def list_my_posts(
     db: Session = Depends(get_db),
 ):
     items, total = community_service.list_posts(
-        db, user_id=user_id, category=None, sort="new", page=pg.page, limit=pg.limit
+        db,
+        user_id=user_id,
+        category=None,
+        sort="new",
+        page=pg.page,
+        limit=pg.limit,
+        author_id=user_id,
     )
     return paginated(items, page=pg.page, limit=pg.limit, total=total)
-
 
 @router.get("/posts")
 def list_posts(
