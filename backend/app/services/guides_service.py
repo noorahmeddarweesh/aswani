@@ -144,6 +144,28 @@ def list_guide_requests_mine(
     return items, total
 
 
+def precheck_application(db: Session, user_id: str, contact: str) -> None:
+    # Cheap checks that must run BEFORE any file is uploaded (no orphan files in Storage).
+    existing = db.scalar(
+        select(GuideApplication).where(GuideApplication.user_id == user_id)
+    )
+    if existing:
+        raise AppError(
+            409,
+            "ALREADY_APPLIED",
+            "You have already submitted an application to become a guide.",
+        )
+    try:
+        normalize_phone(contact)
+    except ValueError:
+        raise AppError(
+            422,
+            "VALIDATION_ERROR",
+            "Invalid Egyptian contact number",
+            {"contact": "INVALID_PHONE"},
+        )
+
+
 def create_guide_application(
     db: Session,
     user_id: str,

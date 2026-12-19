@@ -74,6 +74,8 @@ def create_guide_application(
     user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
+    guides_service.precheck_application(db, user_id, contact)
+
     photo_url: Optional[str] = None
     if profile_photo and profile_photo.filename:
         items = storage_service.read_images([profile_photo], field="profile_photo", max_files=1)
