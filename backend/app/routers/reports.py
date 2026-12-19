@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.deps import Pagination, get_current_user_id, get_db
+from app.core.errors import AppError
+from app.db.models import Place
 from app.core.responses import ok, paginated
 from app.schemas.guides import ReportReason
 from app.services import reports_service, storage_service
@@ -24,6 +26,11 @@ def create_place_report(
     user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
+    details = details.strip()
+    if not details:
+        raise AppError(422, "VALIDATION_ERROR", "Invalid request", {"details": "REQUIRED"})
+    if db.get(Place, place_id) is None:
+        raise AppError(404, "PLACE_NOT_FOUND", f"Place '{place_id}' not found.")
     photo_url: Optional[str] = None
     if photo and photo.filename:
         items = storage_service.read_images([photo], field="photo", max_files=1)
