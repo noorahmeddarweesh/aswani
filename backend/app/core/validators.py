@@ -115,7 +115,7 @@ def clamp_page(page: int | None, limit: int | None) -> tuple[int, int]:
         (page, limit) – both clamped to safe ranges.
     """
     p = max(1, page or 1)
-    lim = min(100, max(1, limit or 20))
+    lim = min(50, max(1, limit or 20))
     return p, lim
 
 
