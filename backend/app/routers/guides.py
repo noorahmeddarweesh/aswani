@@ -25,6 +25,7 @@ def list_guides(
     q: Optional[str] = Query(default=None, max_length=100),
     pg: Pagination = Depends(),
     db: Session = Depends(get_db),
+    user_id: str = Depends(get_current_user_id),  # ← جديد
 ):
     items, total = guides_service.list_guides(
         db, specialty, q, pg.page, pg.limit
@@ -33,7 +34,11 @@ def list_guides(
 
 
 @router.get("/guides/{guide_id}")
-def get_guide(guide_id: str, db: Session = Depends(get_db)):
+def get_guide(
+    guide_id: str,
+    db: Session = Depends(get_db),
+    user_id: str = Depends(get_current_user_id),  # ← جديد
+):
     guide = guides_service.get_guide(db, guide_id)
     return ok(guide)
 

@@ -211,16 +211,7 @@ def test_places_and_bookmarks():
 # ─── 5. Guides & Booking Requests ─────────────────────────────────────────────
 
 def test_guides_and_requests():
-    r_guides = client.get("/api/guides")
-    assert r_guides.status_code == 200
-    assert len(r_guides.json()["data"]) >= 2
-
-    # Guide details
-    r_g = client.get("/api/guides/youssef-el-nuby")
-    assert r_g.status_code == 200
-    assert r_g.json()["data"]["full_name"] == "Youssef El Nuby"
-
-    # User booking request
+    # Guides are protected (D13): register first, then send the token everywhere
     email = "guideuser@example.com"
     r_reg = client.post(
         "/api/auth/register",
@@ -228,6 +219,19 @@ def test_guides_and_requests():
     )
     auth_header = {"Authorization": f"Bearer {r_reg.json()['data']['access_token']}"}
 
+    # Without a token the directory is closed
+    assert client.get("/api/guides").status_code == 401
+
+    r_guides = client.get("/api/guides", headers=auth_header)
+    assert r_guides.status_code == 200
+    assert len(r_guides.json()["data"]) >= 2
+
+    # Guide details
+    r_g = client.get("/api/guides/youssef-el-nuby", headers=auth_header)
+    assert r_g.status_code == 200
+    assert r_g.json()["data"]["full_name"] == "Youssef El Nuby"
+
+    # User booking request
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
     req_body = {
         "guide_id": "youssef-el-nuby",
@@ -247,7 +251,6 @@ def test_guides_and_requests():
     r_my_reqs = client.get("/api/guide-requests/mine", headers=auth_header)
     assert r_my_reqs.status_code == 200
     assert len(r_my_reqs.json()["data"]) == 1
-
 
 # ─── 6. Place Reports ─────────────────────────────────────────────────────────
 
