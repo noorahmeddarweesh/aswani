@@ -8,6 +8,9 @@ import '../storage/app_bootstrap.dart';
 import 'api_error_mapper.dart';
 import 'auth_interceptor.dart';
 
+// Allow time for database work around the 25-second Gemini request.
+const aiReceiveTimeout = Duration(seconds: 45);
+
 /// HTTP client for the Aswani API (contract: `docs/api-contract/`).
 ///
 /// Every remote data source uses this one client: base URL, JSON, timeouts

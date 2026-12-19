@@ -38,6 +38,7 @@ from sqlalchemy import (
     Boolean,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -468,3 +469,138 @@ class DeletionRequest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     user: Mapped["User"] = relationship(back_populates="deletion_request")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# AI Recommendation, Chat and Itinerary tables (Sprint 3 / v0.5)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+# ─── 21. Place Recommendation Data ──────────────────────────────────────────
+
+class PlaceRecommendationData(Base):
+    __tablename__ = "place_recommendation_data"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    place_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("places.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    google_place_id: Mapped[Optional[str]] = mapped_column(String(100), unique=True, nullable=True)
+    place_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    category: Mapped[str] = mapped_column(String(50), index=True, nullable=False)
+    budget_level: Mapped[str] = mapped_column(String(10), nullable=False)  # Low | Medium | High
+    estimated_cost: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    suitable_for_students: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    suitable_for_family: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    suitable_for_kids: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    suitable_for_elderly: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    wheelchair_accessible: Mapped[str] = mapped_column(String(10), default="No", nullable=False)  # Yes | No | Partial
+    recommended_duration: Mapped[str] = mapped_column(String(20), default="1 Hour", nullable=False)
+    best_visit_time: Mapped[str] = mapped_column(String(20), default="Anytime", nullable=False)
+    crowd_level: Mapped[str] = mapped_column(String(10), default="Medium", nullable=False)
+    indoor_outdoor: Mapped[str] = mapped_column(String(10), default="Both", nullable=False)
+    requires_ticket: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    historical: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    nature: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    photography_rating: Mapped[str] = mapped_column(String(20), default="Good", nullable=False)
+    local_recommendation: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    tags: Mapped[list] = mapped_column(JsonType, default=list)
+    latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    address: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+
+    place: Mapped[Optional["Place"]] = relationship()
+
+
+# ─── 22. Conversations ──────────────────────────────────────────────────────
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    messages: Mapped[list["Message"]] = relationship(
+        back_populates="conversation", cascade="all, delete-orphan",
+        order_by="Message.created_at",
+    )
+
+
+# ─── 23. Messages ───────────────────────────────────────────────────────────
+
+class Message(Base):
+    __tablename__ = "messages"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    conversation_id: Mapped[str] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    role: Mapped[str] = mapped_column(String(10), nullable=False)  # user | assistant
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    attachments: Mapped[list] = mapped_column(JsonType, default=list)
+    suggested_replies: Mapped[list] = mapped_column(JsonType, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    conversation: Mapped["Conversation"] = relationship(back_populates="messages")
+
+
+# ─── 24. Itineraries ────────────────────────────────────────────────────────
+
+class Itinerary(Base):
+    __tablename__ = "itineraries"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    conversation_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("conversations.id", ondelete="SET NULL"), nullable=True
+    )
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    day_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    is_saved: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+    stops: Mapped[list["ItineraryStop"]] = relationship(
+        back_populates="itinerary", cascade="all, delete-orphan",
+        order_by="ItineraryStop.day, ItineraryStop.position",
+    )
+
+
+# ─── 25. Itinerary Stops ────────────────────────────────────────────────────
+
+class ItineraryStop(Base):
+    __tablename__ = "itinerary_stops"
+    __table_args__ = (
+        Index("ix_itinerary_stops_itinerary_day", "itinerary_id", "day"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    itinerary_id: Mapped[str] = mapped_column(
+        ForeignKey("itineraries.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    place_id: Mapped[str] = mapped_column(
+        ForeignKey("places.id", ondelete="CASCADE"), nullable=False
+    )
+    day: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    period: Mapped[str] = mapped_column(String(10), nullable=False)  # morning | afternoon | evening
+    suggested_time: Mapped[str] = mapped_column(String(5), nullable=False)  # HH:mm
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    location_label: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    description: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    image: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+
+    itinerary: Mapped["Itinerary"] = relationship(back_populates="stops")
+    place: Mapped["Place"] = relationship()

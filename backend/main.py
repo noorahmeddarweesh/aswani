@@ -73,6 +73,7 @@ def create_app() -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     from app.routers import (
+        ai,
         auth,
         bookmarks,
         community,
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
         culture.router,
         contributions.router,
         profile.router,
+        ai.router,
     ]
     for r in all_routers:
         app.include_router(r, prefix="/api")

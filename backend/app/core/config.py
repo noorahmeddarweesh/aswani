@@ -49,6 +49,13 @@ class Settings(BaseSettings):
     RESET_CODE_EXPIRE_MINUTES: int = 10
     RESET_CODE_MAX_ATTEMPTS: int = 5
 
+    # ── AI / Gemini ─────────────────────────────────────────────────────────
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
+    AI_REQUEST_TIMEOUT: int = 25           # seconds; 504 if exceeded
+    AI_RATE_LIMIT: str = "20/minute"
+
     # ── Email (SMTP) ──────────────────────────────────────────────────────────
     SMTP_HOST: str = "localhost"
     SMTP_PORT: int = 587
