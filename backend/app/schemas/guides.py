@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.validators import normalize_phone
+from app.schemas.common import dedupe
 
 GuideDuration = Literal["few_hours", "one_day", "multiple_days"]
 RequestDuration = Literal["few_hours", "one_day", "two_days", "three_days", "custom"]
@@ -37,11 +38,11 @@ class GuideRequestIn(BaseModel):
     date: date
     duration: RequestDuration
     duration_hours: Optional[int] = Field(default=None, ge=1, le=12)
-    start_time: str = Field(pattern=r"^\d{2}:\d{2}$")  # HH:mm
+    start_time: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")  # HH:mm
     group_size: int = Field(ge=1, le=20)
     language: GuideLanguage
-    interests: Optional[list[Specialty]] = Field(default=None, max_length=5)
-    notes: Optional[str] = Field(default=None, max_length=1000)
+    interests: list[Specialty] = Field(default_factory=list)
+    notes: Optional[str] = Field(default=None, max_length=500)
 
     @field_validator("date")
     @classmethod
@@ -54,10 +55,15 @@ class GuideRequestIn(BaseModel):
             raise ValueError("DATE_IN_PAST")
         return v
 
+    @field_validator("interests")
+    @classmethod
+    def _dedupe_interests(cls, v: list) -> list:
+        return dedupe(v)
+
     @field_validator("duration_hours")
     @classmethod
     def _validate_custom_duration(cls, v: Optional[int], info) -> Optional[int]:
         duration = info.data.get("duration")
         if duration == "custom" and (v is None or v < 1):
-            raise ValueError("REQUIRED_FOR_CUSTOM_DURATION")
+            raise ValueError("REQUIRED")
         return v
