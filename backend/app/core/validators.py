@@ -117,3 +117,16 @@ def clamp_page(page: int | None, limit: int | None) -> tuple[int, int]:
     p = max(1, page or 1)
     lim = min(100, max(1, limit or 20))
     return p, lim
+
+
+# --- Egyptian mobile number, strict form (Sprint 2, 5.3) ---------------------
+
+# 01 + one of 0/1/2/5 + 8 digits, optionally prefixed by +20 or 0020
+_EG_PHONE = re.compile(r"^(?:\+20|0020|0)1[0125][0-9]{8}$")
+
+
+def check_egypt_phone(value: str) -> str:
+    v = value.strip().replace(" ", "").replace("-", "")
+    if not _EG_PHONE.match(v):
+        raise ValueError("INVALID")
+    return v
