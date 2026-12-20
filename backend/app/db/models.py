@@ -83,6 +83,7 @@ class User(Base):
     notifications_enabled: Mapped[bool] = mapped_column(
         Boolean, default=True, server_default=true(), nullable=False
     )
+    language: Mapped[Optional[str]] = mapped_column(String(5), nullable=True)
 
     # Relationships
     preferences: Mapped[Optional["UserPreferences"]] = relationship(

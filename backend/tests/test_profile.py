@@ -32,11 +32,11 @@ def prepared_db():
         db.merge(
             Place(
                 id="profile-test-place",
-                name="Philae Temple",
+                name_en="Philae Temple",
+                name_ar="معبد فيلة",
                 category="history",
-                description="Ancient temple",
+                about_en="Ancient temple",
                 image="https://picsum.photos/seed/philae-p/800/500",
-                rating=4.9,
             )
         )
         db.merge(
