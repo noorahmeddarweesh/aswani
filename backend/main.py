@@ -73,6 +73,7 @@ def create_app() -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     from app.routers import (
+        notifications,
         ai,
         auth,
         bookmarks,
@@ -87,6 +88,7 @@ def create_app() -> FastAPI:
     )
 
     all_routers = [
+        notifications.router,
         auth.router,
         users.router,
         places.router,

@@ -1,0 +1,62 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from app.core.deps import get_db
+from app.core.security import create_access_token
+from app.db.models import User
+from app.db.session import Base
+from app.services.notifications_service import notify
+from main import app
+
+
+def auth(uid):
+    return {"Authorization": "Bearer " + create_access_token(uid, uid + "@example.com")}
+
+
+@pytest.fixture
+def api():
+    engine = create_engine(
+        "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
+    )
+    Base.metadata.create_all(engine)
+    with Session(engine, expire_on_commit=False, autoflush=False) as db:
+        db.add_all(
+            User(
+                id=i,
+                identifier=i + "@example.com",
+                full_name=i + " Private",
+                password_hash="unused",
+            )
+            for i in ["me", "other"]
+        )
+        db.commit()
+        app.dependency_overrides[get_db] = lambda: db
+        try:
+            with TestClient(
+                app, headers=auth("me"), base_url="http://testserver/api/"
+            ) as c:
+                yield c, db
+        finally:
+            app.dependency_overrides.pop(get_db)
+    engine.dispose()
+
+
+def test_notifications(api):
+    c, db = api
+    for uid in ["me", "me", "other"]:
+        notify(db, uid, "reward", "Title", "?????", "Body", "??")
+    db.commit()
+    path = "notifications"
+    page = c.get(path + "?limit=1").json()
+    assert page["meta"]["total"] == 2
+    url = path + "/" + page["data"][0]["id"] + "/read"
+    assert c.post(url, headers=auth("other")).status_code == 404
+    assert c.post(url).json()["data"]["is_read"]
+    assert c.get(path + "/unread-count").json()["data"]["count"] == 1
+    assert c.post(path + "/read-all").json()["data"]["unread_count"] == 0
+    assert c.delete(path).status_code == 204
+    assert c.get(path).json()["data"] == []
+    assert len(c.get(path, headers=auth("other")).json()["data"]) == 1
