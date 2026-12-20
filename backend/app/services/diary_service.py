@@ -9,14 +9,21 @@ from app.core.timeutil import cairo_today
 from app.db.models import DiaryMemory, User
 from app.schemas.common import MemoryTag
 from app.services.common import count_of, iso
-from app.services.storage_service import delete_images, read_images, upload_images
+from app.services.storage_service import (
+    delete_images,
+    read_images,
+    sign_diary_photos,
+    upload_images,
+)
 
 MAX_PHOTOS = 8
 MIN_DATE = date(2000, 1, 1)
 TAGS = set(get_args(MemoryTag))
 
 
-def _dto(m: DiaryMemory) -> dict:
+def _dto(m: DiaryMemory, signed: dict[str, str] | None = None) -> dict:
+    if signed is None:
+        signed = sign_diary_photos(m.photos or [])
     return {
         "id": m.id,
         "title": m.title,
@@ -24,14 +31,13 @@ def _dto(m: DiaryMemory) -> dict:
         "place_name": m.place_name,
         "visited_on": m.visited_on.isoformat(),
         "tags": m.tags or [],
-        "photos": m.photos or [],
+        "photos": [signed.get(ref, ref) for ref in m.photos or []],
         "is_private": True,
         "created_at": iso(m.created_at),
     }
 
 
 def _validate(title, story, place_name, visited_on, tags) -> tuple[dict, dict]:
-
     d: dict[str, str] = {}
     title = (title or "").strip()
     if not title:
@@ -83,12 +89,11 @@ def _files(photos) -> list:
     return [f for f in (photos or []) if f and f.filename]
 
 
-def _mine(db: Session, user: User, memory_id: str) -> DiaryMemory:
-    m = db.scalar(
-        select(DiaryMemory)
-        .where(DiaryMemory.id == memory_id, DiaryMemory.user_id == user.id)
-        .with_for_update()
+def _mine(db: Session, user: User, memory_id: str, *, lock: bool = True) -> DiaryMemory:
+    stmt = select(DiaryMemory).where(
+        DiaryMemory.id == memory_id, DiaryMemory.user_id == user.id
     )
+    m = db.scalar(stmt.with_for_update() if lock else stmt)
 
     if m is None:
         raise not_found("MEMORY_NOT_FOUND")
@@ -123,16 +128,20 @@ def list_memories(db: Session, user: User, page: int, limit: int):
         .offset((page - 1) * limit)
         .limit(limit)
     ).all()
-    return [_dto(m) for m in rows], total
+    signed = sign_diary_photos([ref for m in rows for ref in m.photos])
+    return [_dto(m, signed) for m in rows], total
 
 
 def get_memory(db: Session, user: User, memory_id: str) -> dict:
-    return _dto(_mine(db, user, memory_id))
+    return _dto(_mine(db, user, memory_id, lock=False))
 
 
-def _commit(db: Session, urls: list[str]):
+def _commit(db: Session, memory: DiaryMemory, urls: list[str]) -> dict:
     try:
+        db.flush()
+        result = _dto(memory)
         db.commit()
+        return result
     except Exception:
         db.rollback()
         delete_images(urls)
@@ -142,7 +151,6 @@ def _commit(db: Session, urls: list[str]):
 def create_memory(
     db: Session, user: User, title, story, place_name, visited_on, tags, photos
 ) -> dict:
-
     clean, details = _validate(title, story, place_name, visited_on, tags)
     files = _files(photos)
     if len(files) > MAX_PHOTOS:
@@ -153,8 +161,7 @@ def create_memory(
     urls = upload_images(items, "diary")
     m = DiaryMemory(user_id=user.id, photos=urls, **clean)
     db.add(m)
-    _commit(db, urls)
-    return _dto(m)
+    return _commit(db, m, urls)
 
 
 def update_memory(
@@ -169,11 +176,10 @@ def update_memory(
     keep_photos,
     photos,
 ) -> dict:
-
     m = _mine(db, user, memory_id)
     clean, details = _validate(title, story, place_name, visited_on, tags)
     files = _files(photos)
-    keep = list(dict.fromkeys(keep_photos or []))
+    keep = list(dict.fromkeys(u.partition("?")[0] for u in keep_photos or []))
     if any(u not in (m.photos or []) for u in keep):
         details["keep_photos"] = "INVALID"
     elif len(keep) + len(files) > MAX_PHOTOS:
@@ -187,9 +193,9 @@ def update_memory(
     for key, value in clean.items():
         setattr(m, key, value)
     m.photos = [*keep, *new_urls]
-    _commit(db, new_urls)
+    result = _commit(db, m, new_urls)
     delete_images(removed)
-    return _dto(m)
+    return result
 
 
 def delete_memory(db: Session, user: User, memory_id: str) -> None:
