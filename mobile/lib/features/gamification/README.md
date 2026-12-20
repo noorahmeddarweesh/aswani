@@ -1,8 +1,7 @@
 # Gamification
 
-**Status:** placeholder, not implemented yet.
-**Planned for:** Sprint 4 or later.
-**Owner:** _(add your name when you take this feature)_
+**Status:** in progress. Done: the "+" discovery menu (Sprint 3).
+**Owner:** Noor Ahmed
 
 GPS check-ins, explorer badges, points, partner vouchers.
 

@@ -1,0 +1,341 @@
+"""
+app/services/ai_service.py
+───────────────────────────
+Core AI service: Gemini client, prompt building, structured output parsing.
+Handles chat, recommendations ranking, and itinerary generation.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import time
+from typing import Optional
+
+from google import genai
+from google.genai import errors, types
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, joinedload
+
+from app.core.config import settings
+from app.core.errors import AppError
+from app.db.models import (
+    PlaceRecommendationData,
+    UserPreferences,
+)
+
+logger = logging.getLogger(__name__)
+
+# ── Gemini setup ─────────────────────────────────────────────────────────────
+
+_client: genai.Client | None = None
+
+
+def _get_client() -> genai.Client:
+    global _client
+    if _client is None:
+        if not settings.GEMINI_API_KEY:
+            raise AppError(503, "AI_UNAVAILABLE", "Gemini API key is not configured.")
+        _client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    return _client
+
+
+def _generate(prompt_parts: list[str], *, temperature: float = 0.7) -> str:
+    client = _get_client()
+    deadline = time.monotonic() + settings.AI_REQUEST_TIMEOUT
+    models = [settings.GEMINI_MODEL]
+    if settings.GEMINI_FALLBACK_MODEL and settings.GEMINI_FALLBACK_MODEL not in models:
+        models.append(settings.GEMINI_FALLBACK_MODEL)
+    for index, model in enumerate(models):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents="\n\n".join(prompt_parts),
+                config=types.GenerateContentConfig(
+                    http_options=types.HttpOptions(
+                        timeout=max(1, int(remaining * 1000 / (len(models) - index))),
+                        retry_options=types.HttpRetryOptions(attempts=1),
+                    ),
+                    thinking_config=types.ThinkingConfig(thinking_level="LOW")
+                    if "gemini-3" in model else None,
+                    response_mime_type="application/json",
+                    temperature=temperature,
+                ),
+            )
+            if response.text:
+                return response.text
+            break
+        except errors.APIError as exc:
+            logger.warning("Gemini %s returned %s", model, exc.code)
+            if exc.code not in (408, 429, 500, 502, 503, 504):
+                break
+        except Exception as exc:
+            logger.warning("Gemini %s request failed (%s)", model, type(exc).__name__)
+            if not isinstance(exc, TimeoutError) and "Timeout" not in type(exc).__name__:
+                break
+    if time.monotonic() >= deadline:
+        raise AppError(504, "AI_UNAVAILABLE", "AI request timed out. Please retry.")
+    raise AppError(503, "AI_UNAVAILABLE", "AI is temporarily unavailable. Please retry.")
+
+
+# ── Recommendation knowledge helpers ─────────────────────────────────────────
+
+INTEREST_TO_CATEGORIES = {
+    "history": ["Landmark", "Cultural Landmark", "Historical Landmark"],
+    "nubian": ["Island", "Landmark", "Restaurant", "Cafe"],
+    "nature": ["Island", "Landmark"],
+    "food": ["Restaurant", "Cafe"],
+    "activities": ["Island", "Landmark", "Tourist Attraction"],
+}
+
+INTEREST_TO_FLAGS = {
+    "history": {"historical": True},
+    "nature": {"nature": True},
+}
+
+
+def _build_candidate_query(
+    db: Session,
+    interest: Optional[str],
+    q: Optional[str],
+    user_prefs: Optional[UserPreferences],
+):
+    stmt = select(PlaceRecommendationData).options(joinedload(PlaceRecommendationData.place))
+
+    if interest and interest in INTEREST_TO_CATEGORIES:
+        cats = INTEREST_TO_CATEGORIES[interest]
+        stmt = stmt.where(PlaceRecommendationData.category.in_(cats))
+
+    flags = INTEREST_TO_FLAGS.get(interest or "", {})
+    if flags.get("historical"):
+        stmt = stmt.where(PlaceRecommendationData.historical.is_(True))
+    if flags.get("nature"):
+        stmt = stmt.where(PlaceRecommendationData.nature.is_(True))
+
+    if q and q.strip():
+        like = f"%{q.strip()}%"
+        stmt = stmt.where(PlaceRecommendationData.place_name.ilike(like))
+
+    if user_prefs:
+        if user_prefs.persona == "student":
+            stmt = stmt.where(PlaceRecommendationData.suitable_for_students.is_(True))
+        if user_prefs.companions == "family":
+            stmt = stmt.where(PlaceRecommendationData.suitable_for_family.is_(True))
+        if user_prefs.companions == "kids":
+            stmt = stmt.where(PlaceRecommendationData.suitable_for_kids.is_(True))
+        if user_prefs.needs and "wheelchair" in user_prefs.needs:
+            stmt = stmt.where(PlaceRecommendationData.wheelchair_accessible != "No")
+
+    return stmt.where(
+        PlaceRecommendationData.local_recommendation.is_(True),
+        PlaceRecommendationData.place_id.isnot(None),
+    )
+
+
+def candidate_page(db, interest, q, user_prefs, page, limit):
+    stmt = _build_candidate_query(db, interest, q, user_prefs)
+    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+    # Stable page membership even if Gemini ranks the page differently on retry.
+    stmt = stmt.order_by(PlaceRecommendationData.id).offset((page - 1) * limit).limit(limit)
+    return list(db.scalars(stmt)), total
+
+
+def get_candidates(
+    db: Session,
+    interest: Optional[str] = None,
+    q: Optional[str] = None,
+    user_prefs: Optional[UserPreferences] = None,
+    limit: int = 50,
+) -> list[PlaceRecommendationData]:
+    stmt = _build_candidate_query(db, interest, q, user_prefs)
+    stmt = stmt.where(
+        PlaceRecommendationData.latitude.isnot(None),
+        PlaceRecommendationData.longitude.isnot(None),
+    )
+    # Interleave categories so a small prompt still includes sights and food.
+    rank = func.row_number().over(
+        partition_by=PlaceRecommendationData.category, order_by=PlaceRecommendationData.id
+    )
+    stmt = stmt.order_by(rank, PlaceRecommendationData.id).limit(limit)
+    return list(db.scalars(stmt).all())
+
+
+def candidates_to_context(candidates: list[PlaceRecommendationData]) -> str:
+    items = []
+    for c in candidates:
+        items.append({
+            "id": c.id,
+            "name": c.place_name,
+            "category": c.category,
+            "budget": c.budget_level,
+            "cost_egp": c.estimated_cost,
+            "duration": c.recommended_duration,
+            "best_time": c.best_visit_time,
+            "crowd": c.crowd_level,
+            "indoor_outdoor": c.indoor_outdoor,
+            "tags": (c.tags or [])[:4],
+            "photography": c.photography_rating,
+            "historical": c.historical,
+            "nature": c.nature,
+            "lat": c.latitude,
+            "lng": c.longitude,
+        })
+    return json.dumps(items, ensure_ascii=False)
+
+
+def prefs_to_context(prefs: Optional[UserPreferences]) -> str:
+    if not prefs:
+        return "{}"
+    return json.dumps({
+        "persona": prefs.persona,
+        "purpose": prefs.purpose,
+        "stay_length": prefs.stay_length,
+        "companions": prefs.companions,
+        "interests": prefs.interests or [],
+        "travel_styles": prefs.travel_styles or [],
+        "needs": prefs.needs or [],
+    }, ensure_ascii=False)
+
+
+# ── LLM calls ───────────────────────────────────────────────────────────────
+
+RECOMMEND_SYSTEM_PROMPT = """You are SYENU, the intelligent guide to Aswan, Egypt.
+Given a list of candidate places and the user's preferences, rank the best places
+and write a one-line reason for each in {language}.
+
+Rules:
+- Output ONLY a JSON array of objects: [{{"rec_id": "...", "reason": "..."}}]
+- rec_id is the id from the candidates list.
+- reason is one sentence in {language} explaining why this place fits the user.
+- Use ONLY information from the provided data. Never invent facts.
+- Return at most {count} items, ranked best first.
+"""
+
+CHAT_SYSTEM_PROMPT = """You are SYENU, the friendly and knowledgeable AI guide to Aswan, Egypt.
+You help users discover places, plan trips, and learn about Aswan's culture.
+
+Rules:
+- Respond in {language}.
+- You may ONLY recommend places from the provided database. Never invent places.
+- When the user asks to plan a day or trip, generate an itinerary using the provided places.
+- Keep answers concise and helpful.
+- If you generate an itinerary, output JSON: {{"type":"itinerary","title":"...","days":[{{"day":1,"stops":[{{"rec_id":"candidate id","name":"...","period":"morning|afternoon|evening","suggested_time":"HH:mm","description":"..."}}]}}]}}
+- If it's a normal chat reply, output JSON: {{"type": "chat", "text": "...", "suggested_replies": [{{"id": "r1", "label": "..."}}]}}
+"""
+
+ITINERARY_SYSTEM_PROMPT = """You are SYENU, planning a {days}-day trip in Aswan for a user.
+
+Rules:
+- Use ONLY places from the provided candidates list.
+- Output JSON: {{"title": "...", "days": [{{"day": 1, "stops": [{{"rec_id": "...", "name": "...", "period": "morning|afternoon|evening", "suggested_time": "HH:mm", "description": "one line in {language}"}}]}}]}}
+- Each day should have 3-5 stops spread across morning, afternoon, and evening.
+- suggested_time is Aswan local time (HH:mm, 24h).
+- description is a short AI line about why to visit, in {language}.
+- Never repeat a place across days.
+- Order stops logically by time and geography.
+"""
+
+
+def rank_recommendations(
+    candidates: list[PlaceRecommendationData],
+    user_prefs: Optional[UserPreferences],
+    language: str = "en",
+    count: int = 10,
+) -> list[dict]:
+    if not candidates:
+        return []
+
+    if not settings.GEMINI_API_KEY:
+        return [
+            {"rec_id": c.id, "reason": c.place_name}
+            for c in candidates[:count]
+        ]
+
+    prompt = RECOMMEND_SYSTEM_PROMPT.format(language=language, count=count)
+    user_msg = (
+        f"User preferences:\n{prefs_to_context(user_prefs)}\n\n"
+        f"Candidate places:\n{candidates_to_context(candidates)}\n\n"
+        f"Rank the top {count} places."
+    )
+
+    try:
+        text = _generate([prompt, user_msg])
+        result = json.loads(text)
+        if isinstance(result, list):
+            return result[:count]
+        return []
+    except Exception as e:
+        logger.warning("Gemini recommendation call failed: %s", e)
+        return [
+            {"rec_id": c.id, "reason": c.place_name}
+            for c in candidates[:count]
+        ]
+
+
+def chat_with_ai(
+    messages_history: list[dict],
+    candidates_context: str,
+    user_prefs_context: str,
+    language: str = "en",
+    intent: Optional[str] = None,
+) -> dict:
+    if not settings.GEMINI_API_KEY:
+        raise AppError(503, "AI_UNAVAILABLE", "Gemini API key is not configured.")
+
+    system_prompt = CHAT_SYSTEM_PROMPT.format(language=language)
+    if intent == "plan_day":
+        system_prompt += (
+            "\nThe user wants to plan a day trip. "
+            "Generate an itinerary with 4-5 stops."
+        )
+
+    context_block = (
+        f"User preferences:\n{user_prefs_context}\n\n"
+        f"Available places database:\n{candidates_context}\n\n"
+    )
+
+    history_text = "\n".join(
+        f"{'User' if m['role'] == 'user' else 'Assistant'}: {m['text']}"
+        for m in messages_history
+    )
+
+    try:
+        text = _generate([system_prompt, context_block, history_text])
+        result = json.loads(text)
+        if not isinstance(result, dict):
+            raise AppError(503, "AI_UNAVAILABLE", "Invalid chat response.")
+        return result
+    except json.JSONDecodeError:
+        return {"type": "chat", "text": text, "suggested_replies": []}
+
+
+
+def generate_itinerary_with_ai(
+    candidates: list[PlaceRecommendationData],
+    user_prefs: Optional[UserPreferences],
+    days: int = 1,
+    language: str = "en",
+    prompt: Optional[str] = None,
+    instruction: Optional[str] = None,
+) -> dict:
+    if not settings.GEMINI_API_KEY:
+        raise AppError(503, "AI_UNAVAILABLE", "Gemini API key is not configured.")
+
+    system_prompt = ITINERARY_SYSTEM_PROMPT.format(days=days, language=language)
+    user_msg = (
+        f"User preferences:\n{prefs_to_context(user_prefs)}\n\n"
+        f"Available places:\n{candidates_to_context(candidates)}\n\n"
+    )
+    if prompt:
+        user_msg += f"User request: {prompt}\n"
+    if instruction:
+        user_msg += f"Additional instruction: {instruction}\n"
+    user_msg += f"Plan a {days}-day trip."
+
+    try:
+        text = _generate([system_prompt, user_msg])
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise AppError(503, "AI_UNAVAILABLE", "Invalid itinerary response.") from exc
