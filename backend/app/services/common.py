@@ -6,7 +6,9 @@ from app.db.models import User
 
 def count_of(db: Session, stmt) -> int:
     """Row count of any select (without order/limit)."""
-    return db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    return (
+        db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    )
 
 
 def like_pattern(q: str) -> str:
@@ -18,3 +20,17 @@ def like_pattern(q: str) -> str:
 
 def author_dict(u: User) -> dict:
     return {"id": u.id, "full_name": u.full_name, "avatar": u.avatar}
+
+
+from datetime import datetime, timezone
+
+
+def as_utc(dt: datetime) -> datetime:
+    # SQLite returns naive timestamps for stored UTC values.
+    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def iso(dt: datetime | None) -> str | None:
+    if dt is None:
+        return None
+    return as_utc(dt).strftime("%Y-%m-%dT%H:%M:%SZ")

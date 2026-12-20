@@ -114,3 +114,20 @@ def _upload_one(data: bytes, mime: str, folder: str) -> str:
 def upload_images(items: list[tuple[bytes, str]], folder: str) -> list[str]:
     """Upload multiple validated images and return full public URLs."""
     return [_upload_one(data, mime, folder) for data, mime in items]
+
+
+
+def delete_images(urls: list[str]) -> None:
+    '''Best effort cleanup of server-issued diary object URLs.'''
+    key = settings.SUPABASE_SERVICE_ROLE_KEY
+    bucket = settings.SUPABASE_STORAGE_BUCKET
+    base = f'{settings.SUPABASE_URL}/storage/v1/object'
+    prefix = f'{base}/public/{bucket}/'
+    paths = [u[len(prefix):] for u in urls if u.startswith(prefix+'diary/') and '..' not in u]
+    if not paths or not key or not settings.SUPABASE_URL:
+        return
+    try:
+        httpx.request('DELETE',f'{base}/{bucket}',json={'prefixes': paths},
+            headers={'Authorization': f'Bearer {key}', 'apikey': key},timeout=20).raise_for_status()
+    except httpx.HTTPError:
+        logger.warning('Storage cleanup failed for %d images',len(paths))

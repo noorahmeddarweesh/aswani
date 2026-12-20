@@ -16,3 +16,9 @@ Theme = Literal["nubian_heritage", "ancient_history", "traditions", "arts_crafts
 def dedupe(items: list | None) -> list:
     """Remove duplicates while keeping order."""
     return list(dict.fromkeys(items or []))
+
+StampCategory = Literal['temples', 'museums', 'islands', 'local_experiences',
+'hidden_places']
+LeaderBoard = Literal['explorers', 'contributors', 'teams']
+LeaderPeriod = Literal['weekly', 'monthly', 'all_time']
+MemoryTag = Literal['nile', 'culture', 'history', 'slow_moments']

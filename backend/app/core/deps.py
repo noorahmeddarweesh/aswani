@@ -8,7 +8,8 @@ FastAPI dependency functions shared by all routers.
   optional_user_id    – same but returns None when no token is supplied
   Pagination          – typed query-param bundle (page + limit)
 """
-from typing import Generator, Optional
+from typing import Annotated, Generator, Optional
+from app.db.models import User
 import jwt
 from fastapi import Depends, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -90,3 +91,15 @@ class Pagination:
     @property
     def offset(self) -> int:
         return (self.page - 1) * self.limit
+
+
+
+DbSession = Annotated[Session, Depends(get_db)]
+
+def get_current_user(db: DbSession, user_id: str = Depends(get_current_user_id)) -> User:
+    user = db.get(User,user_id)
+    if user is None:
+        raise AppError(401,'UNAUTHORIZED','User unavailable')
+    return user
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
