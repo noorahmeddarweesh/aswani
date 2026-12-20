@@ -73,6 +73,7 @@ def create_app() -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     from app.routers import (
+        gems,
         passport,
         challenges,
         quizzes,
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
     )
 
     all_routers = [
+        gems.router,
         passport.router,
         challenges.router,
         quizzes.router,

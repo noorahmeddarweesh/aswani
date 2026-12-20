@@ -154,3 +154,53 @@ def test_passport(api):
     assert data["unlocked"][0]["id"] == "first_stamp"
     assert c.post(url, json=proof).status_code == 409
     assert c.get("passport").json()["data"]["xp"] == 40
+
+
+def test_gem(api):
+    from app.db.models import Gem, GemClue, Stamp
+
+    c, db = api
+    db.add(
+        Gem(
+            id="island",
+            category="quiet_nile",
+            teaser_title_en="?",
+            teaser_title_ar="?",
+            hunt_title_en="?",
+            hunt_title_ar="?",
+            dest_name_en="Secret",
+            dest_name_ar="??",
+            latitude=24,
+            longitude=32,
+            xp=90,
+        )
+    )
+    db.add(
+        Stamp(
+            id="hidden",
+            category="hidden_places",
+            gem_id="island",
+            name_en="Secret",
+            name_ar="??",
+            latitude=24,
+            longitude=32,
+            xp=90,
+        )
+    )
+    for i in range(1, 4):
+        db.add(GemClue(gem_id="island", position=i, text_en="clue", text_ar="????"))
+    db.commit()
+    path = "gems/island"
+    proof = dict(method="gps", latitude=24, longitude=32)
+    assert c.get("passport/stamps/hidden").json()["data"]["latitude"] == 0
+    assert c.post("passport/stamps/hidden/check-in", json=proof).status_code == 409
+    assert c.get(path).json()["data"]["destination"] is None
+    assert c.post(path + "/reveal").status_code == 409
+    for i in range(1, 4):
+        assert c.post(path + "/clues").json()["data"]["clues"][-1]["number"] == i
+    assert c.post(path + "/clues").status_code == 409
+    assert c.post(path + "/reveal").json()["data"]["destination"]["name_en"] == "Secret"
+    assert c.post(path + "/check-in", json=proof).json()["data"]["xp_awarded"] == 90
+    assert c.post(path + "/check-in", json=proof).status_code == 409
+    passport = c.get("passport").json()["data"]
+    assert passport["stamps"] == 1 and passport["xp"] == 90
