@@ -244,3 +244,39 @@ def test_diary(api, monkeypatch):
     )
     assert c.delete(url).status_code == 204
     assert deleted == photos and c.get(path).json()["data"] == []
+
+
+def test_boards_and_reputation(api):
+    from app.db.models import Contribution
+    from app.services.reputation_service import accept_contribution
+
+    c, db = api
+    row = Contribution(
+        user_id="me",
+        category="cafe",
+        name="Cafe",
+        description="Nice",
+        address="Aswan",
+        photos=["1", "2", "3"],
+    )
+    db.add(row)
+    db.commit()
+    accept_contribution(db, row.id)
+    with pytest.raises(ValueError):
+        accept_contribution(db, row.id)
+    row.status = "pending"
+    db.commit()
+    accept_contribution(db, row.id)
+    hero = c.get("local-hero").json()["data"]
+    assert hero["points"] == 50 and hero["helpful_photo_sets"] == 1
+    assert c.get("passport").json()["data"]["xp"] == 0
+    assert c.get("leaderboard?board=teams&period=weekly").json()["data"]["me"] is None
+    assert c.get("leaderboard?board=x&period=weekly").status_code == 422
+    me = c.get("leaderboard?board=contributors&period=monthly").json()["data"]["me"]
+    assert me["name"] == "me" and me["rank"] == 1
+    assert (
+        c.get("leaderboard/contributors/me?period=all_time").json()["data"]["entry"][
+            "value"
+        ]
+        == 50
+    )
