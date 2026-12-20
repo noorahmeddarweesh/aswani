@@ -43,26 +43,27 @@ def _saved_story_ids(db: Session, user_id: Optional[str], story_ids: list[str]) 
 
 
 def get_culture_home(db: Session, user_id: Optional[str]) -> dict:
-    # 1. Themes
-    themes = db.scalars(select(CultureTheme)).all()
+    # 1. Themes ordered by sort_order
+    themes = db.scalars(select(CultureTheme).order_by(CultureTheme.sort_order)).all()
     theme_items = [
         {"id": t.id, "title_en": t.title_en, "title_ar": t.title_ar, "image": t.image}
         for t in themes
     ]
 
-    # 2. Featured & Selected Reads
-    stories = db.scalars(
-        select(Story).order_by(Story.is_featured.desc(), Story.created_at.desc()).limit(6)
+    # 2. Featured (is_featured=True) & Selected Reads (selected_rank IS NOT NULL)
+    featured = db.scalar(select(Story).where(Story.is_featured.is_(True)).limit(1))
+    selected = db.scalars(
+        select(Story).where(Story.selected_rank.is_not(None)).order_by(Story.selected_rank).limit(10)
     ).all()
 
-    story_ids = [s.id for s in stories]
+    story_ids = ([featured.id] if featured else []) + [s.id for s in selected]
     saved_ids = _saved_story_ids(db, user_id, story_ids)
 
     featured_summary = (
-        story_summary(stories[0], stories[0].id in saved_ids) if stories else None
+        story_summary(featured, featured.id in saved_ids) if featured else None
     )
     selected_reads = [
-        story_summary(s, s.id in saved_ids) for s in stories[1:]
+        story_summary(s, s.id in saved_ids) for s in selected
     ]
 
     return {
@@ -115,6 +116,7 @@ def get_story(db: Session, user_id: Optional[str], story_id: str) -> dict:
         )
 
     data = story_summary(story, is_saved)
+    data["is_featured"] = story.is_featured
     data["blocks"] = story.blocks or []
     return data
 

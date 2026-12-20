@@ -20,6 +20,7 @@ from scripts.seed import seed
 client = TestClient(app, raise_server_exceptions=True)
 
 
+
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_db():
     # Disable rate limiter during tests
@@ -333,7 +334,7 @@ def test_community_social_feed():
     cmt_id = r_cmt.json()["data"]["id"]
 
     # 4. List Comments
-    r_cmts = client.get(f"/api/community/posts/{post_id}/comments")
+    r_cmts = client.get(f"/api/community/posts/{post_id}/comments", headers=auth_header)
     assert r_cmts.status_code == 200
     assert len(r_cmts.json()["data"]) == 1
 
