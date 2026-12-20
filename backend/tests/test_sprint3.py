@@ -204,3 +204,43 @@ def test_gem(api):
     assert c.post(path + "/check-in", json=proof).status_code == 409
     passport = c.get("passport").json()["data"]
     assert passport["stamps"] == 1 and passport["xp"] == 90
+
+
+def test_diary(api, monkeypatch):
+    from app.services import diary_service
+
+    c, db = api
+    photos = ["https://example.com/myphoto"]
+    deleted = []
+    monkeypatch.setattr(
+        diary_service, "upload_images", lambda items, folder: photos if items else []
+    )
+    monkeypatch.setattr(diary_service, "delete_images", deleted.extend)
+    path = "diary/memories"
+    fields = dict(
+        title="My day",
+        visited_on="2025-01-01",
+        place_name="Aswan",
+        tags=["nile", "history"],
+    )
+    files = [
+        (
+            "photos",
+            ("a.png", bytes.fromhex("89504e470d0a1a0a") + bytes(50), "image/png"),
+        )
+    ]
+    bad = c.post(
+        path, data=dict(fields, title="a", visited_on="2999-01-01"), files=files * 9
+    )
+    assert set(bad.json()["error"]["details"]) == {"title", "visited_on", "photos"}
+    memory = c.post(path, data=fields, files=files).json()["data"]
+    url = path + "/" + memory["id"]
+    assert c.get(url, headers=auth("other")).status_code == 404
+    assert c.get("diary/summary").json()["data"]["photos"] == 1
+    assert c.patch(url, data=dict(fields, keep_photos=["another"])).status_code == 422
+    assert (
+        c.patch(url, data=dict(fields, keep_photos=photos)).json()["data"]["photos"]
+        == photos
+    )
+    assert c.delete(url).status_code == 204
+    assert deleted == photos and c.get(path).json()["data"] == []
