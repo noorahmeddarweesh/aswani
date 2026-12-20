@@ -90,3 +90,35 @@ def test_quiz(api):
         result = c.post(url + "/attempts", json=dict(answers=answers)).json()["data"]
         assert result["xp_awarded"] == xp and result["is_new_best"] == bool(xp)
     assert c.get("quizzes/summary").json()["data"]["points_earned"] == 60
+
+
+def test_challenge(api):
+    from app.db.models import Challenge
+
+    c, db = api
+    db.add(
+        Challenge(
+            id="review",
+            period="daily",
+            action="review",
+            title_en="Review",
+            title_ar="??????",
+            xp=35,
+        )
+    )
+    db.commit()
+    url = "challenges/review/"
+    assert (
+        c.post(url + "progress", json={}).json()["error"]["code"]
+        == "CHALLENGE_NOT_STARTED"
+    )
+    assert c.post(url + "start").json()["data"]["status"] == "in_progress"
+    assert (
+        c.post(
+            url + "progress", json={"text": "Great spot for sunset on the Nile"}
+        ).json()["data"]["status"]
+        == "completed"
+    )
+    assert c.post(url + "claim").json()["data"]["xp_awarded"] == 35
+    assert c.post(url + "claim").json()["error"]["code"] == "ALREADY_CLAIMED"
+    assert c.get("challenges").json()["data"][0]["status"] == "claimed"
