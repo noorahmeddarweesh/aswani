@@ -60,3 +60,33 @@ def test_notifications(api):
     assert c.delete(path).status_code == 204
     assert c.get(path).json()["data"] == []
     assert len(c.get(path, headers=auth("other")).json()["data"]) == 1
+
+
+def test_quiz(api):
+    from app.db.models import Quiz, QuizOption, QuizQuestion
+
+    c, db = api
+    db.add(Quiz(id="history", title_en="History", title_ar="?????"))
+    for i in "123":
+        db.add(
+            QuizQuestion(
+                id=i, quiz_id="history", text_en="?", text_ar="?", correct_option_id=i
+            )
+        )
+        db.add(QuizOption(id=i, question_id=i, text_en="!", text_ar="!"))
+    db.commit()
+    url = "quizzes/history"
+    assert "correct_option_id" not in c.get(url).text
+    answers = [dict(question_id=i, option_id=i) for i in "123"]
+    assert c.post(url + "/check", json=answers[0]).json()["data"]["is_correct"]
+    for invalid in [answers[:1], answers + [answers[0]]]:
+        assert (
+            c.post(url + "/attempts", json=dict(answers=invalid)).json()["error"][
+                "details"
+            ]["answers"]
+            == "INCOMPLETE"
+        )
+    for xp in [60, 0]:
+        result = c.post(url + "/attempts", json=dict(answers=answers)).json()["data"]
+        assert result["xp_awarded"] == xp and result["is_new_best"] == bool(xp)
+    assert c.get("quizzes/summary").json()["data"]["points_earned"] == 60
