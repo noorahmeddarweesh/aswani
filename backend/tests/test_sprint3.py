@@ -122,3 +122,35 @@ def test_challenge(api):
     assert c.post(url + "claim").json()["data"]["xp_awarded"] == 35
     assert c.post(url + "claim").json()["error"]["code"] == "ALREADY_CLAIMED"
     assert c.get("challenges").json()["data"][0]["status"] == "claimed"
+
+
+def test_passport(api):
+    from app.db.models import Stamp
+
+    c, db = api
+    db.add(
+        Stamp(
+            id="philae",
+            category="temples",
+            name_en="Philae",
+            name_ar="????",
+            latitude=24,
+            longitude=32,
+            xp=40,
+            code="SYENU-PHILAE",
+        )
+    )
+    db.commit()
+    url = "passport/stamps/philae/check-in"
+    assert c.post(url, json=dict(method="code", code="SYENU-DEMO")).status_code == 422
+    assert (
+        c.post(url, json=dict(method="gps", latitude=0, longitude=0)).json()["error"][
+            "details"
+        ]["location"]
+        == "TOO_FAR"
+    )
+    proof = dict(method="code", code="SYENU-PHILAE")
+    data = c.post(url, json=proof).json()["data"]
+    assert data["unlocked"][0]["id"] == "first_stamp"
+    assert c.post(url, json=proof).status_code == 409
+    assert c.get("passport").json()["data"]["xp"] == 40

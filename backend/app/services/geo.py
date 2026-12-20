@@ -36,3 +36,18 @@ def verify_proof(
     else:
         raise field_error("method", "INVALID")
     return method
+
+
+from limits import parse
+from limits.storage import MemoryStorage
+from limits.strategies import FixedWindowRateLimiter
+
+from app.core.errors import AppError
+
+_check_ins = FixedWindowRateLimiter(MemoryStorage())
+_limit = parse("10/minute")
+
+
+def limit_check_in(user_id: str):
+    if not _check_ins.hit(_limit, user_id):
+        raise AppError(429, "RATE_LIMITED", "Too many check-in attempts")
