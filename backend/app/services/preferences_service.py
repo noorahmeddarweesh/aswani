@@ -28,6 +28,11 @@ def save_preferences(db: Session, user: Union[User, str], body: PreferencesIn) -
         user = user_obj
 
     data = body.model_dump()
+    # Keep settings and onboarding in sync regardless of which screen saves first.
+    if body.language is not None:
+        user.language = body.language
+    elif user.language is not None:
+        data["language"] = user.language
 
     # Convert null list fields to [] and deduplicate while keeping order
     for key in LIST_FIELDS:

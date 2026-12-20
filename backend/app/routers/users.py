@@ -5,15 +5,18 @@ User profile, preferences, settings, avatar upload, and account deletion endpoin
 """
 from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, File, Response, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user_id, get_db
 from app.core.errors import AppError
 from app.core.responses import ok
+from app.core.validators import normalize_full_name
 from app.db.models import DeletionRequest, User
 from app.schemas.preferences import PreferencesIn
-from app.services import auth_service, preferences_service, storage_service
+from app.services import auth_service, preferences_service, profile_service, storage_service
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -36,9 +39,21 @@ CurrentUser = Annotated[User, Depends(_get_current_user)]
 
 
 class ProfileUpdateIn(BaseModel):
-    full_name: Optional[str] = Field(default=None, max_length=120)
-    bio: Optional[str] = Field(default=None, max_length=500)
-    city: Optional[str] = Field(default=None, max_length=100)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    full_name: Optional[str] = None
+    bio: Optional[str] = Field(default=None, max_length=300)
+    city: Optional[str] = Field(default=None, max_length=80)
+
+    @field_validator("full_name")
+    @classmethod
+    def _validate_full_name(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        try:
+            return normalize_full_name(v)
+        except ValueError:
+            raise ValueError("INVALID_NAME")
 
 
 class SettingsUpdateIn(BaseModel):
@@ -84,16 +99,16 @@ def update_profile(
     if not user:
         raise AppError(401, "UNAUTHORIZED", "User not found.")
 
-    if body.full_name is not None:
-        user.full_name = body.full_name.strip()
-    if body.bio is not None:
-        user.bio = body.bio.strip()
-    if body.city is not None:
-        user.city = body.city.strip()
+    data = body.model_dump(exclude_unset=True)
+    if data.get("full_name") is not None:
+        user.full_name = data["full_name"]
+    if "bio" in data:
+        user.bio = data["bio"] or None
+    if "city" in data:
+        user.city = data["city"] or None
 
     db.commit()
-    db.refresh(user)
-    return ok(auth_service.user_to_dict(user))
+    return ok(profile_service.get_profile(db, user_id))
 
 
 @router.put("/me/avatar")
@@ -117,6 +132,11 @@ def upload_avatar(
     return ok({"avatar": user.avatar})
 
 
+def _effective_language(user: User) -> str:
+    prefs_lang = user.preferences.language if user.preferences else None
+    return user.language or prefs_lang or "en"
+
+
 @router.get("/settings")
 def get_settings(
     user_id: str = Depends(get_current_user_id),
@@ -125,9 +145,8 @@ def get_settings(
     user = db.get(User, user_id)
     if not user:
         raise AppError(401, "UNAUTHORIZED", "User not found.")
-    lang = user.preferences.language if user.preferences and user.preferences.language else "en"
     return ok({
-        "language": lang,
+        "language": _effective_language(user),
         "notifications_enabled": user.notifications_enabled,
     })
 
@@ -146,18 +165,14 @@ def patch_settings(
         user.notifications_enabled = body.notifications_enabled
 
     if body.language is not None:
-        if user.preferences:
+        user.language = body.language
+        if user.preferences is not None:
             user.preferences.language = body.language
-        else:
-            preferences_service.save_preferences(
-                db, user_id, PreferencesIn(language=body.language)  # type: ignore
-            )
 
     db.commit()
     db.refresh(user)
-    lang = user.preferences.language if user.preferences and user.preferences.language else "en"
     return ok({
-        "language": lang,
+        "language": _effective_language(user),
         "notifications_enabled": user.notifications_enabled,
     })
 
@@ -167,7 +182,7 @@ def request_account_deletion(
     user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
-    existing = db.get(DeletionRequest, user_id)
+    existing = db.scalar(select(DeletionRequest.id).where(DeletionRequest.user_id == user_id))
     if existing:
         raise AppError(
             409,
@@ -177,6 +192,16 @@ def request_account_deletion(
 
     db.add(DeletionRequest(user_id=user_id, status="requested"))
     auth_service._revoke_all_sessions(db, user_id)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if not db.scalar(select(DeletionRequest.id).where(DeletionRequest.user_id == user_id)):
+            raise
+        raise AppError(
+            409,
+            "DELETION_ALREADY_REQUESTED",
+            "Account deletion was already requested.",
+        ) from None
 
     return ok({"status": "requested"})
