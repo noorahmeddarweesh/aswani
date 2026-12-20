@@ -107,7 +107,6 @@ def list_achievements(db: Session, user: User) -> list[dict]:
 
 
 def check_achievements(db: Session, user_id: str) -> list[dict]:
-
     db.flush()
     counts = _counts(db, user_id)
     have = set(

@@ -139,7 +139,6 @@ def summary(db: Session, user: User) -> dict:
 
 
 def check_answer(db: Session, user: User, quiz_id: str, body: AnswerCheckIn) -> dict:
-
     _get_quiz(db, quiz_id)
     q = db.get(QuizQuestion, body.question_id)
     if q is None or q.quiz_id != quiz_id:
@@ -157,7 +156,6 @@ def check_answer(db: Session, user: User, quiz_id: str, body: AnswerCheckIn) -> 
 
 
 def create_attempt(db: Session, user: User, quiz_id: str, body: AttemptIn) -> dict:
-
     lock_user(db, user.id)
     _get_quiz(db, quiz_id)
     correct_map = {
@@ -207,7 +205,7 @@ def create_attempt(db: Session, user: User, quiz_id: str, body: AttemptIn) -> di
             "New quiz best!",
             "رقم قياسي جديد!",
             f"You got {correct}/{len(correct_map)} and earned {xp} XP.",
-            f"جبتي {correct} من {len(correct_map)} وكسبتي {xp} XP.",
+            f"الإجابات الصحيحة: {correct} من {len(correct_map)}. حصلت على {xp} نقطة.",
             quiz_id,
         )
 

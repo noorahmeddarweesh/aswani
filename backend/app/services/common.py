@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -20,9 +22,6 @@ def like_pattern(q: str) -> str:
 
 def author_dict(u: User) -> dict:
     return {"id": u.id, "full_name": u.full_name, "avatar": u.avatar}
-
-
-from datetime import datetime, timezone
 
 
 def as_utc(dt: datetime) -> datetime:

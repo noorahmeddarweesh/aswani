@@ -1,7 +1,11 @@
 import hmac
 import math
 
-from app.core.errors import field_error
+from limits import parse
+from limits.storage import MemoryStorage
+from limits.strategies import FixedWindowRateLimiter
+
+from app.core.errors import AppError, field_error
 from app.schemas.gamification import ProofIn
 
 
@@ -37,12 +41,6 @@ def verify_proof(
         raise field_error("method", "INVALID")
     return method
 
-
-from limits import parse
-from limits.storage import MemoryStorage
-from limits.strategies import FixedWindowRateLimiter
-
-from app.core.errors import AppError
 
 _check_ins = FixedWindowRateLimiter(MemoryStorage())
 _limit = parse("10/minute")

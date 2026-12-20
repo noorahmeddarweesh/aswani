@@ -33,7 +33,6 @@ def _start(period: str, now):
 
 
 def _totals(board: str, start):
-
     if board == "explorers":
         stmt = select(
             XpEvent.user_id.label("id"), func.sum(XpEvent.amount).label("v")
@@ -164,7 +163,6 @@ def _level_progress(points: int, thresholds: list[int]) -> float:
 
 
 def detail(db: Session, user: User, board: str, id_: str, period: str) -> dict:
-
     me_id = _my_id(db, board, user)
     if id_ == "me":
         id_ = me_id

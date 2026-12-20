@@ -1,7 +1,7 @@
 """
 app/db/models.py
 ────────────────
-SQLAlchemy 2.0 ORM models for Aswani (Sprint 1 + Sprint 2).
+SQLAlchemy 2.0 ORM models for Aswani through Sprint 3.
 Original 20 tables (AI and Sprint 3 models follow):
   1. users
   2. user_preferences

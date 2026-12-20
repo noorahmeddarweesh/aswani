@@ -1,0 +1,32 @@
+# Sprint 3 backend handoff
+
+[API contract](api-contract/gamification-v0.4.yaml) · [Catalog](../backend/scripts/sprint3.json) · [Flutter integration test](../mobile/test/live_sprint3_test.dart)
+
+## Upgrade an existing Sprint 2 environment
+
+Run commands from `backend`. Verify the target database before running migrations.
+
+1. Run `python -m alembic current`. The expected starting revision is `242667d3c9c9`. Back up the database. The legacy migration graph has overlapping roots that both create places on an empty database. Use an existing reconciled Sprint 2 schema. Never stamp a missing schema to bypass the conflict.
+2. In Supabase Storage create a **private** bucket named `diary-private`. Keep the existing image bucket for other uploads. The backend uses the existing service credentials. Diary links last one hour. Refresh the memory to obtain fresh links. Removed images are deleted after commit, with cleanup failures logged.
+3. Run `python -m alembic upgrade head`. The two revisions create 20 tables and enable RLS. Verify `python -m alembic current` and `python -m alembic heads` both report `c431e3196c12`. The application database role needs server-side access to the protected tables.
+4. Verify that the existing places include `philae`, `elephantine`, `nubian-museum`, and `nubian-village`. Run `python -m scripts.seed_sprint3`. Re-running refreshes catalog rows and preserves user progress and configured check-in codes. The seed includes 6 quizzes, 6 challenges, 12 stamps, 4 gems, 4 milestones and 2 teams. Images use Flutter asset paths.
+5. Provision venue codes in the server-only stamp and gem records. GPS works without codes. Only use `--sample-codes` in disposable environments. The demo override is rejected. Rate limiting is per user per API process across check-ins.
+6. Start FastAPI with `python -m uvicorn main:app`. Run Flutter from `mobile` with `flutter run --dart-define=USE_MOCKS=false --dart-define=BASE_URL=http://127.0.0.1:8000/api` for a local desktop or web client. Use the host address reachable by your device. The default mock setting is unchanged.
+
+## Rules
+
+- Server events create in-app notifications when the user's notifications are enabled. No scheduled jobs or external push delivery are included.
+- Quiz XP is 20 per newly correct answer above the previous best. Passport ranks advance every 400 XP through rank six. Hidden gem check-ins also collect the linked stamp without a second award.
+- Dates use Cairo time. Weekly periods begin Monday. Completed challenges remain claimable after the window closes.
+- Leaderboards use first names and avatars, with the best 50 and the caller's own entry. Team membership is managed in the database.
+- Review pending submissions with `python -m scripts.review_contribution accept ID` or `python -m scripts.review_contribution reject ID`. Each accepted contribution earns 50 reputation points once, including after edits.
+
+## Verification
+
+Use an isolated test database for pytest. Several older tests drop and recreate tables. For example, set `DATABASE_URL` to a fresh disposable SQLite file and disable external service credentials in the test process. Run `python -m pytest`. Test migrations and concurrent claims on PostgreSQL.
+
+For a live client test, point the API at a locally seeded disposable database. Register a fresh test user and set `ASWANI_SPRINT3_TOKEN_FILE` to a local file containing that user's access token. From `mobile` run the following command. It earns rewards, creates and deletes a diary memory and clears the test user's notifications.
+
+```sh
+flutter test --no-pub --dart-define=USE_MOCKS=false --dart-define=BASE_URL=http://127.0.0.1:8000/api test/live_sprint3_test.dart
+```

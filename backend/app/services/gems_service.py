@@ -22,7 +22,6 @@ def _get(db: Session, gem_id: str) -> Gem:
 def _user_gem(
     db: Session, user_id: str, gem_id: str, create: bool = False
 ) -> UserGem | None:
-
     ug = db.get(UserGem, (user_id, gem_id))
     if ug is None and create:
         ug = UserGem(user_id=user_id, gem_id=gem_id, clues_revealed=0)

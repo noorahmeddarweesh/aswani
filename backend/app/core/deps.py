@@ -8,20 +8,22 @@ FastAPI dependency functions shared by all routers.
   optional_user_id    – same but returns None when no token is supplied
   Pagination          – typed query-param bundle (page + limit)
 """
+
 from typing import Annotated, Generator, Optional
-from app.db.models import User
+
 import jwt
 from fastapi import Depends, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.errors import AppError
 from app.core.security import decode_access_token
 from app.core.validators import clamp_page
+from app.db.models import User
 from app.db.session import SessionLocal
 
 # ─── Database ─────────────────────────────────────────────────────────────────
+
 
 def get_db() -> Generator[Session, None, None]:
     """Yield a database session for the duration of one request."""
@@ -40,7 +42,9 @@ _bearer = HTTPBearer(auto_error=False)
 def _extract_user_id(credentials: Optional[HTTPAuthorizationCredentials]) -> str:
     """Decode the JWT and return the user UUID, or raise 401."""
     if credentials is None or credentials.scheme.lower() != "bearer":
-        raise AppError(401, "UNAUTHORIZED", "Missing or malformed Authorization header.")
+        raise AppError(
+            401, "UNAUTHORIZED", "Missing or malformed Authorization header."
+        )
     try:
         payload = decode_access_token(credentials.credentials)
     except jwt.ExpiredSignatureError:
@@ -75,6 +79,7 @@ def optional_user_id(
 
 # ─── Pagination ───────────────────────────────────────────────────────────────
 
+
 class Pagination:
     """
     Typed pagination query parameters.
@@ -84,7 +89,9 @@ class Pagination:
     def __init__(
         self,
         page: int = Query(default=1, ge=1, description="1-based page number"),
-        limit: int = Query(default=20, ge=1, le=50, description="Items per page (max 50)"),
+        limit: int = Query(
+            default=20, ge=1, le=50, description="Items per page (max 50)"
+        ),
     ) -> None:
         self.page, self.limit = clamp_page(page, limit)
 
@@ -93,13 +100,16 @@ class Pagination:
         return (self.page - 1) * self.limit
 
 
-
 DbSession = Annotated[Session, Depends(get_db)]
 
-def get_current_user(db: DbSession, user_id: str = Depends(get_current_user_id)) -> User:
-    user = db.get(User,user_id)
+
+def get_current_user(
+    db: DbSession, user_id: str = Depends(get_current_user_id)
+) -> User:
+    user = db.get(User, user_id)
     if user is None:
-        raise AppError(401,'UNAUTHORIZED','User unavailable')
+        raise AppError(401, "UNAUTHORIZED", "User unavailable")
     return user
+
 
 CurrentUser = Annotated[User, Depends(get_current_user)]

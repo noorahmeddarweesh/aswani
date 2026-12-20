@@ -24,7 +24,6 @@ def _ends_at(ch: Challenge, now):
 
 
 def _state(db: Session, user_id: str, ch: Challenge, now):
-
     done = db.scalar(
         select(UserChallenge)
         .where(
@@ -49,7 +48,6 @@ def _state(db: Session, user_id: str, ch: Challenge, now):
 
 
 def _places(db: Session, challenges: list[Challenge]) -> dict[str, list[dict]]:
-
     ids = [c.id for c in challenges if c.action == "visit"]
     out: dict[str, list[dict]] = {}
     if not ids:
@@ -68,7 +66,6 @@ def _places(db: Session, challenges: list[Challenge]) -> dict[str, list[dict]]:
 
 
 def _dto(ch: Challenge, row: UserChallenge | None, ends, now, places: dict) -> dict:
-
     status = row.status if row else "not_started"
     if status in ("not_started", "in_progress") and ends <= now:
         status = "expired"
@@ -158,7 +155,6 @@ def start(db: Session, user: User, challenge_id: str) -> dict:
 
 
 def _check_proof(db: Session, ch: Challenge, row: UserChallenge, proof: dict, photo):
-
     if ch.action == "visit":
         pid = str(proof.get("place_id") or "").strip()
         if not pid:
@@ -191,7 +187,6 @@ def _check_proof(db: Session, ch: Challenge, row: UserChallenge, proof: dict, ph
 def log_progress(
     db: Session, user: User, challenge_id: str, proof: dict, photo
 ) -> dict:
-
     now = utcnow()
     lock_user(db, user.id)
     ch = _get(db, challenge_id)
@@ -254,7 +249,7 @@ def claim(db: Session, user: User, challenge_id: str) -> dict:
         user.id,
         "reward",
         "Reward claimed",
-        "تم استالم الجايزة",
+        "تم استلام الجائزة",
         f"You earned {xp} XP.",
         f"كسبت {xp} XP.",
         ch.id,

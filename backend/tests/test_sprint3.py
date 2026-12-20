@@ -280,3 +280,141 @@ def test_boards_and_reputation(api):
         ]
         == 50
     )
+
+
+def test_all_sprint3_routes_require_auth():
+    from fastapi.routing import APIRoute
+
+    groups = {
+        "notifications",
+        "quizzes",
+        "challenges",
+        "passport",
+        "gems",
+        "diary",
+        "leaderboard",
+        "local-hero",
+    }
+    routes = [
+        route
+        for route in app.routes
+        if isinstance(route, APIRoute)
+        and route.path.startswith("/api/")
+        and route.path.split("/")[2] in groups
+    ]
+    assert len(routes) == 35
+    with TestClient(app) as client:
+        for route in routes:
+            url = route.path.format(**{key: "test" for key in route.param_convertors})
+            response = client.request(next(iter(route.methods)), url)
+            assert response.status_code == 401, (url, response.text)
+
+
+def test_catalog_reseed_and_team(api):
+    from app.db.models import Place, TeamMember
+    from scripts.seed_sprint3 import seed
+
+    c, db = api
+    for pid in ["philae", "nubian-village", "nubian-museum", "elephantine"]:
+        db.add(Place(id=pid, category="history", name_en=pid, name_ar=pid))
+    db.commit()
+    seed(db, sample_codes=True)
+    seed(db)
+    assert len(c.get("quizzes").json()["data"]) == 6
+    assert len(c.get("challenges").json()["data"]) == 6
+    assert c.get("passport").json()["data"]["total_stamps"] == 12
+    assert c.get("gems/summary").json()["data"]["total"] == 4
+    db.add(TeamMember(user_id="me", team_id="team_nile"))
+    db.commit()
+    url = "challenges/w_visits/"
+    c.post(url + "start")
+    for pid in ["philae", "nubian-village", "elephantine"]:
+        assert c.post(url + "progress", json={"place_id": pid}).status_code == 200
+        if pid == "philae":
+            assert c.post(url + "progress", json={"place_id": pid}).status_code == 422
+    assert c.post(url + "claim").status_code == 200
+    team = c.get("leaderboard?board=teams&period=weekly").json()["data"]["me"]
+    assert team["value"] == 150
+    assert (
+        c.get("local-hero").json()["data"]["milestones"][0]["title_ar"] == "وافد جديد"
+    )
+
+
+def test_private_diary_photos(api, monkeypatch):
+    import httpx
+
+    from app.core.config import settings
+    from app.db.models import DiaryMemory
+    from app.services import storage_service
+
+    c, db = api
+    monkeypatch.setattr(settings, "SUPABASE_URL", "https://storage.example")
+    monkeypatch.setattr(settings, "SUPABASE_SERVICE_ROLE_KEY", "test")
+    calls = []
+
+    def post(url, **kwargs):
+        calls.append(url)
+        assert "diary-private" in url and "/public/" not in url
+        body = {}
+        if "/object/sign/" in url:
+            body = [
+                dict(
+                    path=p,
+                    signedURL="/object/sign/diary-private/"
+                    + p
+                    + "?token="
+                    + str(len(calls)),
+                )
+                for p in kwargs["json"]["paths"]
+            ]
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(storage_service.httpx, "post", post)
+    fields = dict(title="My day", visited_on="2025-01-01", place_name="Aswan")
+    path = "diary/memories"
+    photo = ("p.png", bytes.fromhex("89504e470d0a1a0a") + bytes(32), "image/png")
+    data = c.post(path, data=fields, files={"photos": photo}).json()["data"]
+    url = path + "/" + data["id"]
+    assert "token=" in data["photos"][0]
+    assert "?" not in db.get(DiaryMemory, data["id"]).photos[0]
+    assert c.get(url).json()["data"]["photos"] != data["photos"]
+    assert (
+        c.patch(url, data=dict(fields, keep_photos=data["photos"])).status_code == 200
+    )
+    assert c.get(url, headers=auth("other")).status_code == 404
+    assert len(calls) == 4
+
+
+def test_expired_window_and_late_claim(api):
+    from datetime import timedelta
+
+    from app.db.models import Challenge, UserChallenge, utcnow
+
+    c, db = api
+    past = utcnow() - timedelta(days=2)
+    db.add(
+        Challenge(
+            id="ended",
+            period="daily",
+            action="review",
+            title_en="Event",
+            title_ar="فعالية",
+            xp=30,
+            expires_at=past,
+        )
+    )
+    db.commit()
+    assert (
+        c.post("challenges/ended/start").json()["error"]["code"] == "CHALLENGE_EXPIRED"
+    )
+    db.add(
+        UserChallenge(
+            user_id="me",
+            challenge_id="ended",
+            status="completed",
+            progress=1,
+            ends_at=past,
+        )
+    )
+    db.commit()
+    assert c.post("challenges/ended/claim").json()["data"]["xp_awarded"] == 30

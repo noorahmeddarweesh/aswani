@@ -34,7 +34,6 @@ def stamp_dto(s: Stamp, collected_at) -> dict:
 
 
 def collect_stamp(db: Session, user_id: str, stamp: Stamp, method: str, give_xp: bool):
-
     us = UserStamp(user_id=user_id, stamp_id=stamp.id, method=method)
     db.add(us)
     db.flush()
