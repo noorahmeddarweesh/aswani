@@ -1,9 +1,10 @@
 import 'dart:io';
 
 import 'package:aswani/core/config/env.dart';
+import 'package:aswani/core/network/api_client.dart';
 import 'package:aswani/core/storage/app_bootstrap.dart';
 import 'package:aswani/core/storage/key_value_store.dart';
-import 'package:aswani/features/chatbot/chatbot_providers.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,45 +23,69 @@ void main() {
   });
   tearDownAll(container.dispose);
 
-  test('live chat and history', () async {
-    final chat = container.read(chatDataSourceProvider);
-    final result = await chat.sendMessage(
-      message: 'Briefly welcome me to Aswan. Mention the Nile.',
+  final client = container.read(apiClientProvider);
+  final timeout = Options(receiveTimeout: aiReceiveTimeout);
+
+  Future<Map<String, dynamic>> getData(String path) async {
+    final response = await client.get<Map<String, dynamic>>(
+      '/ai/$path',
+      options: timeout,
     );
-    expect(result.assistantMessage.text, isNotEmpty);
-    final history = await chat.getConversation(result.conversationId);
-    expect(history.messages.last.text, result.assistantMessage.text);
-    expect((await chat.getLatestConversation()).id, result.conversationId);
+    return response.data!['data'] as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> send(String message, {String? intent}) async {
+    final response = await client.post<Map<String, dynamic>>(
+      '/ai/chat',
+      data: {'message': message, 'intent': ?intent},
+      options: timeout,
+    );
+    return response.data!['data'] as Map<String, dynamic>;
+  }
+
+  test('live chat and history', () async {
+    final result = await send('Briefly welcome me to Aswan. Mention the Nile.');
+    final text = result['assistant_message']['text'] as String;
+    expect(text, isNotEmpty);
+    final id = result['conversation_id'] as String;
+    final history = await getData('conversations/$id');
+    expect((history['messages'] as List).last['text'], text);
+    expect((await getData('conversations/latest'))['id'], id);
   });
 
   test('history page with reasons', () async {
-    final api = container.read(recommendationsDataSourceProvider);
-    final page = await api.getRecommendations(interest: 'history', limit: 3);
-    expect(page.data, hasLength(3));
-    expect(page.meta.total, greaterThanOrEqualTo(3));
-    for (final item in page.data) {
-      expect(item.reason, isNotEmpty);
+    final response = await client.get<Map<String, dynamic>>(
+      '/ai/recommendations',
+      queryParameters: {'interest': 'history', 'limit': 3},
+      options: timeout,
+    );
+    final page = response.data!;
+    expect(page['data'], hasLength(3));
+    expect(page['meta']['total'], greaterThanOrEqualTo(3));
+    for (final item in page['data'] as List) {
+      expect(item['reason'] as String, isNotEmpty);
     }
   });
 
   test('plan a day with mapped stops and save it', () async {
-    final chat = container.read(chatDataSourceProvider);
-    final result = await chat.sendMessage(
-      message: 'Plan one day in Aswan.',
-      intent: 'plan_day',
-    );
-    final id = result.assistantMessage.attachments.first.itineraryId;
-    final api = container.read(itinerariesDataSourceProvider);
-    final trip = await api.getItinerary(id);
-    expect(trip.days.single.stops.length, greaterThanOrEqualTo(3));
-    for (final stop in trip.days.single.stops) {
-      expect(stop.placeId, isNotEmpty);
-      expect(stop.latitude, inInclusiveRange(-90, 90));
-      expect(stop.longitude, inInclusiveRange(-180, 180));
+    final result = await send('Plan one day in Aswan.', intent: 'plan_day');
+    final attachments = result['assistant_message']['attachments'] as List;
+    final id = attachments.first['itinerary_id'] as String;
+    final trip = await getData('itineraries/$id');
+    final stops = (trip['days'] as List).single['stops'] as List;
+    expect(stops.length, greaterThanOrEqualTo(3));
+    for (final stop in stops) {
+      expect(stop['place_id'] as String, isNotEmpty);
+      expect(stop['latitude'], inInclusiveRange(-90, 90));
+      expect(stop['longitude'], inInclusiveRange(-180, 180));
     }
-    await api.setSaved(id, saved: true);
-    expect((await api.getItinerary(id)).isSaved, isTrue);
-    await api.setSaved(id, saved: false);
-    expect((await api.getItinerary(id)).isSaved, isFalse);
+    final savePath = '/ai/itineraries/$id/save';
+    await client.post<void>(savePath);
+    try {
+      expect((await getData('itineraries/$id'))['is_saved'], isTrue);
+    } finally {
+      await client.delete<void>(savePath);
+    }
+    expect((await getData('itineraries/$id'))['is_saved'], isFalse);
   });
 }
