@@ -6,6 +6,7 @@ Business logic for user place contributions and editing submissions.
 from __future__ import annotations
 
 from typing import Optional
+from fastapi import UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -13,6 +14,8 @@ from app.core.errors import AppError
 from app.core.security import utcnow
 from app.core.validators import normalize_phone
 from app.db.models import Contribution
+from app.schemas.common import dedupe
+from app.services import storage_service
 
 VALID_CATEGORIES = {
     "restaurant", "cafe", "entertainment", "maintenance", "clinic", "other"
@@ -43,7 +46,7 @@ def create_contribution(
     description: str,
     address: str,
     contact_number: Optional[str],
-    photos: list[str],
+    photos: list[UploadFile],
 ) -> dict:
     if category not in VALID_CATEGORIES:
         raise AppError(
@@ -65,6 +68,9 @@ def create_contribution(
                 {"contact_number": "INVALID_PHONE"},
             )
 
+    items = storage_service.read_images(photos, field="photos", max_files=6)
+    photo_urls = storage_service.upload_images(items, folder="contributions") if items else []
+
     contrib = Contribution(
         user_id=user_id,
         category=category,
@@ -72,7 +78,7 @@ def create_contribution(
         description=description.strip(),
         address=address.strip(),
         contact_number=norm_contact,
-        photos=photos,
+        photos=photo_urls,
         status="pending",
         points_awarded=0,
     )
@@ -128,7 +134,7 @@ def update_contribution(
     address: str,
     contact_number: Optional[str],
     keep_photos: list[str],
-    new_photos: list[str],
+    new_photos: list[UploadFile],
 ) -> dict:
     contrib = db.get(Contribution, contribution_id)
     if not contrib:
@@ -145,9 +151,15 @@ def update_contribution(
             {"category": "INVALID_CATEGORY"},
         )
 
-    all_photos = [p for p in keep_photos if p] + new_photos
-    if len(all_photos) > 6:
-        raise AppError(422, "TOO_MANY_PHOTOS", "Maximum 6 photos allowed.")
+    keep = dedupe([p for p in keep_photos if p])
+    existing_photos = set(contrib.photos or [])
+    if any(u not in existing_photos for u in keep):
+        raise AppError(
+            422,
+            "VALIDATION_ERROR",
+            "keep_photos contains a URL that does not belong to this contribution.",
+            {"keep_photos": "INVALID"},
+        )
 
     norm_contact = None
     if contact_number and contact_number.strip():
@@ -160,6 +172,11 @@ def update_contribution(
                 "Invalid Egyptian contact number",
                 {"contact_number": "INVALID_PHONE"},
             )
+
+    items = storage_service.read_images(new_photos, field="photos", max_files=6 - len(keep))
+    new_urls = storage_service.upload_images(items, folder="contributions") if items else []
+
+    all_photos = keep + new_urls
 
     contrib.category = category
     contrib.name = name.strip()
