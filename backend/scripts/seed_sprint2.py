@@ -6,7 +6,7 @@ duplicating its records or hardcoding any passwords/secrets.
 
 Ensures:
   • All 4 CultureThemes have proper `sort_order` (1..4).
-  • Exactly ONE Story has `is_featured=True`, and 3 Stories have `selected_rank` (1..3).
+  • One featured story and selected ranks 1..3 when enough stories exist.
   • 5th Community Highlight (`other` / "More") is present alongside the 4 in `seed.py`.
   • 2 additional Guides (`khaled-omar`, `sara-nabil`) so 4 Guides are available.
 
@@ -165,32 +165,37 @@ def seed() -> None:
                 )
         db.flush()
 
-        # 3. Guarantee exactly ONE featured story
-        featured_stories = db.scalars(
-            select(Story).where(Story.is_featured.is_(True))
-        ).all()
-        if not featured_stories:
-            candidate = db.get(Story, "s_homes") or db.scalar(select(Story).limit(1))
-            if candidate:
-                candidate.is_featured = True
-                candidate.selected_rank = None
+        # Preserve existing editorial choices and fill only empty demo slots.
+        featured = db.scalar(select(Story).where(Story.is_featured.is_(True)))
+        if featured is None:
+            featured = db.get(Story, "s_homes") or db.scalar(
+                select(Story).order_by(Story.id).limit(1)
+            )
+            if featured:
+                featured.is_featured = True
+                featured.selected_rank = None
+                db.flush()
 
-        # 4. Guarantee 3 stories have selected_rank 1..3
-        ranked_count = 0
+        ranks = set(db.scalars(select(Story.selected_rank).where(Story.selected_rank.is_not(None))))
         for rank, story_id in enumerate(SELECTED_STORY_IDS, start=1):
-            s = db.get(Story, story_id)
-            if s and not s.is_featured:
-                s.selected_rank = rank
-                ranked_count += 1
+            if rank in ranks:
+                continue
+            story = db.get(Story, story_id)
+            if story and not story.is_featured and story.selected_rank is None:
+                story.selected_rank = rank
+                ranks.add(rank)
 
-        if ranked_count < 3:
-            fallback_stories = db.scalars(
+        missing = [rank for rank in range(1, 4) if rank not in ranks]
+        if missing:
+            db.flush()
+            fallback = db.scalars(
                 select(Story)
                 .where(Story.is_featured.is_(False), Story.selected_rank.is_(None))
-                .limit(3 - ranked_count)
-            ).all()
-            for idx, s in enumerate(fallback_stories, start=ranked_count + 1):
-                s.selected_rank = idx
+                .order_by(Story.id)
+                .limit(len(missing))
+            )
+            for rank, story in zip(missing, fallback):
+                story.selected_rank = rank
 
         # 5. Ensure 5th highlight ('other') exists
         for en, ar, cat, order in EXTRA_HIGHLIGHTS:

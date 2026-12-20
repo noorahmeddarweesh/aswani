@@ -6,14 +6,17 @@
 
 Run commands from `backend`. Verify the target database before running migrations.
 
-1. Run `python -m alembic current`. The expected starting revision is `242667d3c9c9`. Back up the database. The legacy migration graph has overlapping roots that both create places on an empty database. Use an existing reconciled Sprint 2 schema. Never stamp a missing schema to bypass the conflict.
+1. Run `python -m alembic current`. Supported starting points include Sprint 2 (`242667d3c9c9`), Sprint 3 RLS (`c431e3196c12`) and user language (`4c8f2b1e9a01`). Back up the database. The legacy migration graph has overlapping roots that both create places on an empty database. Use an existing reconciled Sprint 2 schema. Never stamp a missing schema to bypass the conflict.
 2. In Supabase Storage create a **private** bucket named `diary-private`. Keep the existing image bucket for other uploads. The backend uses the existing service credentials. Diary links last one hour. Refresh the memory to obtain fresh links. Removed images are deleted after commit, with cleanup failures logged.
-3. Run `python -m alembic upgrade head`. The two revisions create 20 tables and enable RLS. Verify `python -m alembic current` and `python -m alembic heads` both report `c431e3196c12`. The application database role needs server-side access to the protected tables.
-4. Verify that the existing places include `philae`, `elephantine`, `nubian-museum`, and `nubian-village`. Run `python -m scripts.seed_sprint3`. Re-running refreshes catalog rows and preserves user progress and configured check-in codes. The seed includes 6 quizzes, 6 challenges, 12 stamps, 4 gems, 4 milestones and 2 teams. Images use Flutter asset paths.
+3. Run `python -m alembic upgrade head`. Alembic applies the missing revisions for the 20 Sprint 3 tables, RLS and the optional user language column, then joins both revision histories. Verify `python -m alembic current` and `python -m alembic heads` both report `2f2e5a441583`. The application database role needs server-side access to the protected tables.
+4. For demo environments, run `python -m scripts.seed_sprint2` after loading the original demo data to add guides, a highlight and ranked stories. Verify that the existing places include `philae`, `elephantine`, `nubian-museum`, and `nubian-village`. Run `python -m scripts.seed_sprint3`. Re-running refreshes catalog rows and preserves user progress and configured check-in codes. The seed includes 6 quizzes, 6 challenges, 12 stamps, 4 gems, 4 milestones and 2 teams. Images use Flutter asset paths.
 5. Provision venue codes in the server-only stamp and gem records. GPS works without codes. Only use `--sample-codes` in disposable environments. The demo override is rejected. Rate limiting is per user per API process across check-ins.
 6. Start FastAPI with `python -m uvicorn main:app`. Run Flutter from `mobile` with `flutter run --dart-define=USE_MOCKS=false --dart-define=BASE_URL=http://127.0.0.1:8000/api` for a local desktop or web client. Use the host address reachable by your device. The default mock setting is unchanged.
 
 ## Rules
+
+- Language defaults to English. Saving a language in settings does not complete onboarding.
+- Check-ins accept top-level latitude and longitude or a nested location object containing both. Mixing the two formats returns 422.
 
 - Server events create in-app notifications when the user's notifications are enabled. No scheduled jobs or external push delivery are included.
 - Quiz XP is 20 per newly correct answer above the previous best. Passport ranks advance every 400 XP through rank six. Hidden gem check-ins also collect the linked stamp without a second award.
