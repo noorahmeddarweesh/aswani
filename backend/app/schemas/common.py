@@ -11,6 +11,10 @@ ReportReason = Literal[
 PostCategory = Literal["local_experience", "nubian", "nile", "food", "other"]
 ContributionCategory = Literal["restaurant", "cafe", "entertainment", "maintenance", "clinic", "other"]
 Theme = Literal["nubian_heritage", "ancient_history", "traditions", "arts_crafts"]
+StampCategory = Literal["temples", "museums", "islands", "local_experiences", "hidden_places"]
+LeaderBoard = Literal["explorers", "contributors", "teams"]
+LeaderPeriod = Literal["weekly", "monthly", "all_time"]
+MemoryTag = Literal["nile", "culture", "history", "slow_moments"]
 
 
 def dedupe(items: list | None) -> list:

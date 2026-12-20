@@ -38,11 +38,13 @@ from sqlalchemy import (
     Boolean,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
     String,
     Text,
+    UniqueConstraint,
     true,
 )
 from sqlalchemy import func, text
@@ -469,3 +471,273 @@ class DeletionRequest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     user: Mapped["User"] = relationship(back_populates="deletion_request")
+
+
+# ===================== Sprint 3 (Contract v0.4) =====================
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    __table_args__ = (Index("ix_notifications_user_created", "user_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    type: Mapped[str] = mapped_column(String(20))
+    title_en: Mapped[str] = mapped_column(String(200))
+    title_ar: Mapped[str] = mapped_column(String(200))
+    body_en: Mapped[str] = mapped_column(String(500))
+    body_ar: Mapped[str] = mapped_column(String(500))
+    ref_id: Mapped[Optional[str]] = mapped_column(String(64))
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class XpEvent(Base):  # XP ledger (D1): single source of truth
+    __tablename__ = "xp_events"
+    __table_args__ = (UniqueConstraint("user_id", "source", "ref_id", name="uq_xp_once"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(20))  # quiz | challenge | stamp | gem
+    ref_id: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class ReputationEvent(Base):  # Reputation points: accepted contributions/reports only (D10/D17)
+    __tablename__ = "reputation_events"
+    __table_args__ = (UniqueConstraint("user_id", "source", "ref_id", name="uq_reputation_once"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(20))  # contribution | place_report
+    ref_id: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class Quiz(Base):
+    __tablename__ = "quizzes"
+
+    id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    title_en: Mapped[str] = mapped_column(String(100))
+    title_ar: Mapped[str] = mapped_column(String(100))
+    subtitle_en: Mapped[str] = mapped_column(String(200), default="")
+    subtitle_ar: Mapped[str] = mapped_column(String(200), default="")
+    image: Mapped[str] = mapped_column(String(500), default="")
+    minutes: Mapped[int] = mapped_column(Integer, default=2)
+    difficulty: Mapped[str] = mapped_column(String(10), default="easy")  # easy | medium | hard
+    is_featured: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class QuizQuestion(Base):
+    __tablename__ = "quiz_questions"
+
+    id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    quiz_id: Mapped[str] = mapped_column(ForeignKey("quizzes.id", ondelete="CASCADE"), index=True)
+    text_en: Mapped[str] = mapped_column(String(300))
+    text_ar: Mapped[str] = mapped_column(String(300))
+    correct_option_id: Mapped[str] = mapped_column(String(40))  # never sent in GET
+    explanation_en: Mapped[str] = mapped_column(String(500), default="")
+    explanation_ar: Mapped[str] = mapped_column(String(500), default="")
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class QuizOption(Base):
+    __tablename__ = "quiz_options"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    question_id: Mapped[str] = mapped_column(ForeignKey("quiz_questions.id", ondelete="CASCADE"), index=True)
+    text_en: Mapped[str] = mapped_column(String(200))
+    text_ar: Mapped[str] = mapped_column(String(200))
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class QuizAttempt(Base):
+    __tablename__ = "quiz_attempts"
+    __table_args__ = (Index("ix_quiz_attempts_user_quiz", "user_id", "quiz_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    quiz_id: Mapped[str] = mapped_column(ForeignKey("quizzes.id", ondelete="CASCADE"))
+    correct: Mapped[int] = mapped_column(Integer)
+    total: Mapped[int] = mapped_column(Integer)
+    xp_awarded: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class Challenge(Base):
+    __tablename__ = "challenges"
+
+    id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    period: Mapped[str] = mapped_column(String(10))  # daily | weekly
+    action: Mapped[str] = mapped_column(String(10))  # visit | photo | review | other
+    title_en: Mapped[str] = mapped_column(String(100))
+    title_ar: Mapped[str] = mapped_column(String(100))
+    description_en: Mapped[str] = mapped_column(String(300), default="")
+    description_ar: Mapped[str] = mapped_column(String(300), default="")
+    xp: Mapped[int] = mapped_column(Integer)
+    target: Mapped[int] = mapped_column(Integer, default=1)
+    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class ChallengePlace(Base):
+    __tablename__ = "challenge_places"
+
+    challenge_id: Mapped[str] = mapped_column(ForeignKey("challenges.id", ondelete="CASCADE"), primary_key=True)
+    place_id: Mapped[str] = mapped_column(ForeignKey("places.id", ondelete="CASCADE"), primary_key=True)
+
+
+class UserChallenge(Base):
+    __tablename__ = "user_challenges"
+    __table_args__ = (UniqueConstraint("user_id", "challenge_id", "ends_at", name="uq_user_challenge_window"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    challenge_id: Mapped[str] = mapped_column(ForeignKey("challenges.id", ondelete="CASCADE"))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    progress: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(12), default="in_progress")  # in_progress | completed | claimed
+    proofs: Mapped[list] = mapped_column(JsonType, default=list)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    claimed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class Stamp(Base):
+    __tablename__ = "stamps"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    category: Mapped[str] = mapped_column(String(20), index=True)
+    name_en: Mapped[str] = mapped_column(String(100))
+    name_ar: Mapped[str] = mapped_column(String(100))
+    location_en: Mapped[str] = mapped_column(String(200), default="")
+    location_ar: Mapped[str] = mapped_column(String(200), default="")
+    about_en: Mapped[str] = mapped_column(Text, default="")
+    about_ar: Mapped[str] = mapped_column(Text, default="")
+    label: Mapped[str] = mapped_column(String(40), default="")
+    image: Mapped[str] = mapped_column(String(500), default="")
+    xp: Mapped[int] = mapped_column(Integer, default=0)
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    radius_m: Mapped[float] = mapped_column(Float, default=300)
+    code: Mapped[Optional[str]] = mapped_column(String(40))  # secret: never sent to client
+    gem_id: Mapped[Optional[str]] = mapped_column(String(40), unique=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class UserStamp(Base):
+    __tablename__ = "user_stamps"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    stamp_id: Mapped[str] = mapped_column(ForeignKey("stamps.id", ondelete="CASCADE"), primary_key=True)
+    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    method: Mapped[str] = mapped_column(String(10), default="gps")  # gps | code | gem
+
+
+class UserAchievement(Base):
+    __tablename__ = "user_achievements"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    achievement_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    unlocked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Gem(Base):
+    __tablename__ = "gems"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    category: Mapped[str] = mapped_column(String(20))  # hidden_nature | nubian_corners | local_food | quiet_nile
+    teaser_title_en: Mapped[str] = mapped_column(String(200))
+    teaser_title_ar: Mapped[str] = mapped_column(String(200))
+    teaser_body_en: Mapped[str] = mapped_column(Text, default="")
+    teaser_body_ar: Mapped[str] = mapped_column(Text, default="")
+    hunt_title_en: Mapped[str] = mapped_column(String(200))
+    hunt_title_ar: Mapped[str] = mapped_column(String(200))
+    tag_en: Mapped[str] = mapped_column(String(60), default="")
+    tag_ar: Mapped[str] = mapped_column(String(60), default="")
+    image: Mapped[str] = mapped_column(String(500), default="")
+    xp: Mapped[int] = mapped_column(Integer, default=0)
+    is_featured: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    # Destination (sent only after reveal)
+    dest_name_en: Mapped[str] = mapped_column(String(200))
+    dest_name_ar: Mapped[str] = mapped_column(String(200))
+    dest_kind_en: Mapped[str] = mapped_column(String(100), default="")
+    dest_kind_ar: Mapped[str] = mapped_column(String(100), default="")
+    difficulty: Mapped[str] = mapped_column(String(10), default="easy")  # easy | moderate | hard
+    area_en: Mapped[str] = mapped_column(String(200), default="")
+    area_ar: Mapped[str] = mapped_column(String(200), default="")
+    story_en: Mapped[str] = mapped_column(Text, default="")
+    story_ar: Mapped[str] = mapped_column(Text, default="")
+    map_label_en: Mapped[str] = mapped_column(String(200), default="")
+    map_label_ar: Mapped[str] = mapped_column(String(200), default="")
+    highlights: Mapped[list] = mapped_column(JsonType, default=list)
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    radius_m: Mapped[float] = mapped_column(Float, default=400)
+    code: Mapped[Optional[str]] = mapped_column(String(40))  # secret
+
+
+class GemClue(Base):
+    __tablename__ = "gem_clues"
+    __table_args__ = (UniqueConstraint("gem_id", "position", name="uq_gem_clue_position"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    gem_id: Mapped[str] = mapped_column(ForeignKey("gems.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)  # 1, 2, 3...
+    text_en: Mapped[str] = mapped_column(Text)
+    text_ar: Mapped[str] = mapped_column(Text)
+
+
+class UserGem(Base):
+    __tablename__ = "user_gems"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    gem_id: Mapped[str] = mapped_column(ForeignKey("gems.id", ondelete="CASCADE"), primary_key=True)
+    clues_revealed: Mapped[int] = mapped_column(Integer, default=0)
+    revealed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    discovered_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class DiaryMemory(Base):
+    __tablename__ = "diary_memories"
+    __table_args__ = (Index("ix_diary_user_visited", "user_id", "visited_on"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(String(80))
+    story: Mapped[str] = mapped_column(String(2000), default="")
+    place_name: Mapped[str] = mapped_column(String(80))
+    visited_on: Mapped[dt_date] = mapped_column(Date)
+    tags: Mapped[list] = mapped_column(JsonType, default=list)
+    photos: Mapped[list] = mapped_column(JsonType, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class Team(Base):  # D9
+    __tablename__ = "teams"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    name: Mapped[str] = mapped_column(String(100))
+    avatar: Mapped[Optional[str]] = mapped_column(String(500))
+
+
+class TeamMember(Base):
+    __tablename__ = "team_members"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    team_id: Mapped[str] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), index=True)
+
+
+class HeroMilestone(Base):
+    __tablename__ = "hero_milestones"
+
+    id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    title_en: Mapped[str] = mapped_column(String(100))
+    title_ar: Mapped[str] = mapped_column(String(100))
+    points: Mapped[int] = mapped_column(Integer)

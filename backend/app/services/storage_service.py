@@ -114,3 +114,24 @@ def _upload_one(data: bytes, mime: str, folder: str) -> str:
 def upload_images(items: list[tuple[bytes, str]], folder: str) -> list[str]:
     """Upload multiple validated images and return full public URLs."""
     return [_upload_one(data, mime, folder) for data, mime in items]
+
+
+def delete_images(urls: list[str]) -> None:
+    """Best-effort delete of stored images by public URL; logs and continues on HTTP failure."""
+    if not settings.SUPABASE_URL or not settings.SUPABASE_SERVICE_ROLE_KEY:
+        return
+    prefix = f"{settings.SUPABASE_URL}/storage/v1/object/public/{settings.SUPABASE_STORAGE_BUCKET}/"
+    paths = [u[len(prefix):] for u in urls if u.startswith(prefix)]
+    if not paths:
+        return
+    key = settings.SUPABASE_SERVICE_ROLE_KEY
+    try:
+        httpx.request(
+            "DELETE",
+            f"{settings.SUPABASE_URL}/storage/v1/object/{settings.SUPABASE_STORAGE_BUCKET}",
+            json={"prefixes": paths},
+            headers={"Authorization": f"Bearer {key}", "apikey": key},
+            timeout=20.0,
+        )
+    except httpx.HTTPError:
+        logger.warning("storage delete failed for %d files", len(paths))
