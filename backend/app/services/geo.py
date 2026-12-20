@@ -22,9 +22,14 @@ def verify_proof(
 ) -> str:
     method = (proof.method or "").strip().lower()
     if method == "gps":
-        if proof.latitude is None or proof.longitude is None:
+        latitude, longitude = proof.latitude, proof.longitude
+        if proof.location is not None:
+            if latitude is not None or longitude is not None:
+                raise field_error("location", "INVALID")
+            latitude, longitude = proof.location.latitude, proof.location.longitude
+        if latitude is None or longitude is None:
             raise field_error("location", "REQUIRED")
-        if distance_m(proof.latitude, proof.longitude, lat, lon) > radius_m:
+        if distance_m(latitude, longitude, lat, lon) > radius_m:
             raise field_error("location", "TOO_FAR")
     elif method == "code":
         given = (proof.code or "").strip().upper()

@@ -15,6 +15,10 @@ def test_cairo_boundaries():
 
 
 def test_proofs():
+    nested = ProofIn.model_validate(
+        {"method": "gps", "location": {"latitude": 24, "longitude": 32}}
+    )
+    assert verify_proof(nested, 24, 32, 100, None) == "gps"
     assert (
         verify_proof(
             ProofIn(method="gps", latitude=24, longitude=32, accuracy_m=5),
@@ -26,6 +30,8 @@ def test_proofs():
         == "gps"
     )
     for proof in [
+        nested.model_copy(update={"latitude": 0, "longitude": 0}),
+        ProofIn.model_validate({"method": "gps", "location": {"latitude": 0, "longitude": 0}}),
         ProofIn(method="code", code="SYENU-DEMO"),
         ProofIn(method="gps", latitude=0, longitude=0),
     ]:
