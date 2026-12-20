@@ -41,7 +41,7 @@ def accept_contribution(db: Session, contribution_id: str) -> None:
         c.user_id,
         "contribution",
         "Contribution accepted",
-        "?? ???? ???????",
+        "تم قبول مساهمتك",
         f"{c.name} was accepted. +{points} Reputation Points.",
         f"تم قبول {c.name}. +{points} نقطة سمعة.",
         c.id,
@@ -58,9 +58,9 @@ def reject_contribution(db: Session, contribution_id: str) -> None:
         c.user_id,
         "contribution",
         "Contribution reviewed",
-        "تمت ?????? ???????",
+        "تمت مراجعة مساهمتك",
         f"{c.name} was not accepted this time.",
-        f"لم يتم قبول {c.name} ??? ?????.",
+        f"لم يتم قبول {c.name} هذه المرة.",
         c.id,
     )
     db.commit()

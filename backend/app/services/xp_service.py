@@ -6,12 +6,12 @@ from sqlalchemy.orm import Session
 from app.db.models import User, XpEvent, new_id, utcnow
 
 RANKS = [
-    (0, "Newcomer", "???? ????"),
-    (400, "Wanderer", "??????"),
-    (800, "Pathfinder", "?????? ??????"),
-    (1200, "Nile Explorer", "?????? ?????"),
-    (1600, "Aswan Insider", "???? ??????"),
-    (2000, "SYENU Legend", "?????? SYENU"),
+    (0, "Newcomer", "وافد جديد"),
+    (400, "Wanderer", "متجوّل"),
+    (800, "Pathfinder", "مستكشف الدروب"),
+    (1200, "Nile Explorer", "مستكشف النيل"),
+    (1600, "Aswan Insider", "عارف بأسوان"),
+    (2000, "SYENU Legend", "أسطورة SYENU"),
 ]
 
 

@@ -47,7 +47,7 @@ def api():
 def test_notifications(api):
     c, db = api
     for uid in ["me", "me", "other"]:
-        notify(db, uid, "reward", "Title", "?????", "Body", "??")
+        notify(db, uid, "reward", "Title", "عنوان", "Body", "نص")
     db.commit()
     path = "notifications"
     page = c.get(path + "?limit=1").json()
@@ -66,7 +66,7 @@ def test_quiz(api):
     from app.db.models import Quiz, QuizOption, QuizQuestion
 
     c, db = api
-    db.add(Quiz(id="history", title_en="History", title_ar="?????"))
+    db.add(Quiz(id="history", title_en="History", title_ar="تاريخ"))
     for i in "123":
         db.add(
             QuizQuestion(
@@ -102,7 +102,7 @@ def test_challenge(api):
             period="daily",
             action="review",
             title_en="Review",
-            title_ar="??????",
+            title_ar="مراجعة",
             xp=35,
         )
     )
@@ -133,7 +133,7 @@ def test_passport(api):
             id="philae",
             category="temples",
             name_en="Philae",
-            name_ar="????",
+            name_ar="فيلة",
             latitude=24,
             longitude=32,
             xp=40,
@@ -169,7 +169,7 @@ def test_gem(api):
             hunt_title_en="?",
             hunt_title_ar="?",
             dest_name_en="Secret",
-            dest_name_ar="??",
+            dest_name_ar="سر",
             latitude=24,
             longitude=32,
             xp=90,
@@ -181,14 +181,14 @@ def test_gem(api):
             category="hidden_places",
             gem_id="island",
             name_en="Secret",
-            name_ar="??",
+            name_ar="سر",
             latitude=24,
             longitude=32,
             xp=90,
         )
     )
     for i in range(1, 4):
-        db.add(GemClue(gem_id="island", position=i, text_en="clue", text_ar="????"))
+        db.add(GemClue(gem_id="island", position=i, text_en="clue", text_ar="دليل"))
     db.commit()
     path = "gems/island"
     proof = dict(method="gps", latitude=24, longitude=32)

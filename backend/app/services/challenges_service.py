@@ -222,7 +222,7 @@ def log_progress(
             user.id,
             "challenge",
             "Challenge completed!",
-            "خلصت ??????!",
+            "أكملت التحدي!",
             f"Claim your {ch.xp} XP reward.",
             f"استلم جايزتك {ch.xp} XP.",
             ch.id,

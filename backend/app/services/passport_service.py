@@ -113,9 +113,9 @@ def check_in(db: Session, user: User, stamp_id: str, proof: ProofIn) -> dict:
         user.id,
         "reward",
         f"Stamp collected: {s.name_en}",
-        f"??? ????: {s.name_ar}",
+        f"ختم جديد: {s.name_ar}",
         f"You earned {xp} XP.",
-        f"???? ??? {xp} ????.",
+        f"حصلت على {xp} نقطة.",
         s.id,
     )
     db.commit()

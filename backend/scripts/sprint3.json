@@ -1,0 +1,1092 @@
+{
+  "quizzes": [
+    {
+      "id": "nile_history",
+      "title_en": "Between the Nile & history",
+      "title_ar": "بين النيل والتاريخ",
+      "subtitle_en": "Two minutes to discover something new",
+      "subtitle_ar": "دقيقتان لتكتشف شيئًا جديدًا",
+      "image": "assets/images/places/philae_temple.jpg",
+      "minutes": 2,
+      "difficulty": "medium",
+      "is_featured": true,
+      "questions": [
+        {
+          "id": "nh1",
+          "text_en": "What did the ancient Greeks call Aswan?",
+          "text_ar": "ماذا أطلق الإغريق القدماء على أسوان؟",
+          "options": [
+            {
+              "id": "nh1_a",
+              "text_en": "Syene",
+              "text_ar": "سيين"
+            },
+            {
+              "id": "nh1_b",
+              "text_en": "Memphis",
+              "text_ar": "ممفيس"
+            },
+            {
+              "id": "nh1_c",
+              "text_en": "Thebes",
+              "text_ar": "طيبة"
+            },
+            {
+              "id": "nh1_d",
+              "text_en": "Alexandria",
+              "text_ar": "الإسكندرية"
+            }
+          ],
+          "correct_option_id": "nh1_a",
+          "explanation_en": "The Greeks called the town Syene; the name SYENU comes from it.",
+          "explanation_ar": "سمّى الإغريق المدينة «سيين»، ومنها جاء اسم SYENU."
+        },
+        {
+          "id": "nh2",
+          "text_en": "What did the Nilometer on Elephantine Island measure?",
+          "text_ar": "ماذا كان يقيس مقياس النيل في جزيرة الفنتين؟",
+          "options": [
+            {
+              "id": "nh2_a",
+              "text_en": "The temperature",
+              "text_ar": "درجة الحرارة"
+            },
+            {
+              "id": "nh2_b",
+              "text_en": "The Nile's water level",
+              "text_ar": "منسوب مياه النيل"
+            },
+            {
+              "id": "nh2_c",
+              "text_en": "The time of day",
+              "text_ar": "الوقت"
+            },
+            {
+              "id": "nh2_d",
+              "text_en": "The distance to Cairo",
+              "text_ar": "المسافة إلى القاهرة"
+            }
+          ],
+          "correct_option_id": "nh2_b",
+          "explanation_en": "Its steps showed how high the flood rose, which helped predict the harvest.",
+          "explanation_ar": "كانت درجاته تُظهر ارتفاع الفيضان، فيساعد ذلك على توقّع المحصول."
+        },
+        {
+          "id": "nh3",
+          "text_en": "Elephantine's ancient name, Abu, is linked to which trade?",
+          "text_ar": "يرتبط اسم الفنتين القديم «آبو» بأي تجارة؟",
+          "options": [
+            {
+              "id": "nh3_a",
+              "text_en": "Silk",
+              "text_ar": "الحرير"
+            },
+            {
+              "id": "nh3_b",
+              "text_en": "Coffee",
+              "text_ar": "البن"
+            },
+            {
+              "id": "nh3_c",
+              "text_en": "Ivory",
+              "text_ar": "العاج"
+            },
+            {
+              "id": "nh3_d",
+              "text_en": "Tea",
+              "text_ar": "الشاي"
+            }
+          ],
+          "correct_option_id": "nh3_c",
+          "explanation_en": "Abu means elephant: the island was a market for ivory from the south.",
+          "explanation_ar": "«آبو» تعني الفيل، فقد كانت الجزيرة سوقًا للعاج القادم من الجنوب."
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "title_en": "History of Aswan",
+      "title_ar": "تاريخ أسوان",
+      "subtitle_en": "A city at the crossroads of stories",
+      "subtitle_ar": "مدينة عند ملتقى الحكايات",
+      "image": "assets/images/onboarding/onboarding_temple.jpg",
+      "minutes": 2,
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "hi1",
+          "text_en": "Which river is Aswan on?",
+          "text_ar": "على أي نهر تقع أسوان؟",
+          "options": [
+            {
+              "id": "hi1_a",
+              "text_en": "Nile",
+              "text_ar": "النيل"
+            },
+            {
+              "id": "hi1_b",
+              "text_en": "Amazon",
+              "text_ar": "الأمازون"
+            },
+            {
+              "id": "hi1_c",
+              "text_en": "Danube",
+              "text_ar": "الدانوب"
+            },
+            {
+              "id": "hi1_d",
+              "text_en": "Seine",
+              "text_ar": "السين"
+            }
+          ],
+          "correct_option_id": "hi1_a",
+          "explanation_en": "Aswan lies on the Nile in southern Egypt.",
+          "explanation_ar": "تقع أسوان على نهر النيل في جنوب مصر."
+        },
+        {
+          "id": "hi2",
+          "text_en": "Where in Egypt is Aswan?",
+          "text_ar": "أين تقع أسوان في مصر؟",
+          "options": [
+            {
+              "id": "hi2_a",
+              "text_en": "North",
+              "text_ar": "الشمال"
+            },
+            {
+              "id": "hi2_b",
+              "text_en": "South",
+              "text_ar": "الجنوب"
+            },
+            {
+              "id": "hi2_c",
+              "text_en": "Mediterranean coast",
+              "text_ar": "ساحل البحر المتوسط"
+            },
+            {
+              "id": "hi2_d",
+              "text_en": "Sinai",
+              "text_ar": "سيناء"
+            }
+          ],
+          "correct_option_id": "hi2_b",
+          "explanation_en": "Aswan is in southern Egypt, in Upper Egypt.",
+          "explanation_ar": "تقع أسوان في جنوب مصر، في صعيد مصر."
+        },
+        {
+          "id": "hi3",
+          "text_en": "What stone are Aswan's ancient quarries known for?",
+          "text_ar": "بأي حجر تشتهر محاجر أسوان القديمة؟",
+          "options": [
+            {
+              "id": "hi3_a",
+              "text_en": "Marble",
+              "text_ar": "الرخام"
+            },
+            {
+              "id": "hi3_b",
+              "text_en": "Basalt",
+              "text_ar": "البازلت"
+            },
+            {
+              "id": "hi3_c",
+              "text_en": "Chalk",
+              "text_ar": "الطباشير"
+            },
+            {
+              "id": "hi3_d",
+              "text_en": "Granite",
+              "text_ar": "الجرانيت"
+            }
+          ],
+          "correct_option_id": "hi3_d",
+          "explanation_en": "Aswan's granite quarries include the site of the Unfinished Obelisk.",
+          "explanation_ar": "من محاجر الجرانيت في أسوان موقع المسلة الناقصة."
+        }
+      ]
+    },
+    {
+      "id": "nubian",
+      "title_en": "Nubian Culture",
+      "title_ar": "الثقافة النوبية",
+      "subtitle_en": "Living heritage along the Nile",
+      "subtitle_ar": "تراث حيّ على ضفاف النيل",
+      "image": "assets/images/places/nubian_village.jpg",
+      "minutes": 2,
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "nu1",
+          "text_en": "Nubian village houses near Aswan are known for…",
+          "text_ar": "تشتهر بيوت القرى النوبية قرب أسوان بـ…",
+          "options": [
+            {
+              "id": "nu1_a",
+              "text_en": "Bright colours and patterns",
+              "text_ar": "الألوان الزاهية والنقوش"
+            },
+            {
+              "id": "nu1_b",
+              "text_en": "Glass walls",
+              "text_ar": "الجدران الزجاجية"
+            },
+            {
+              "id": "nu1_c",
+              "text_en": "Being only grey",
+              "text_ar": "اللون الرمادي فقط"
+            },
+            {
+              "id": "nu1_d",
+              "text_en": "Tall towers",
+              "text_ar": "الأبراج العالية"
+            }
+          ],
+          "correct_option_id": "nu1_a",
+          "explanation_en": "Painted walls, domes and patterns welcome visitors in villages such as Gharb Soheil.",
+          "explanation_ar": "الجدران الملونة والقباب والنقوش ترحّب بالزائرين في قرى مثل غرب سهيل."
+        },
+        {
+          "id": "nu2",
+          "text_en": "Which museum in Aswan tells the story of Nubia?",
+          "text_ar": "أي متحف في أسوان يروي حكاية النوبة؟",
+          "options": [
+            {
+              "id": "nu2_a",
+              "text_en": "The Louvre",
+              "text_ar": "اللوفر"
+            },
+            {
+              "id": "nu2_b",
+              "text_en": "The Nubian Museum",
+              "text_ar": "متحف النوبة"
+            },
+            {
+              "id": "nu2_c",
+              "text_en": "The British Museum",
+              "text_ar": "المتحف البريطاني"
+            },
+            {
+              "id": "nu2_d",
+              "text_en": "The Met",
+              "text_ar": "متحف المتروبوليتان"
+            }
+          ],
+          "correct_option_id": "nu2_b",
+          "explanation_en": "The Nubian Museum opened in Aswan in 1997.",
+          "explanation_ar": "افتُتح متحف النوبة في أسوان عام 1997."
+        },
+        {
+          "id": "nu3",
+          "text_en": "Many Nubian families had to move when which project was built?",
+          "text_ar": "اضطرت عائلات نوبية كثيرة للرحيل عند بناء أي مشروع؟",
+          "options": [
+            {
+              "id": "nu3_a",
+              "text_en": "The Suez Canal",
+              "text_ar": "قناة السويس"
+            },
+            {
+              "id": "nu3_b",
+              "text_en": "The Cairo Metro",
+              "text_ar": "مترو القاهرة"
+            },
+            {
+              "id": "nu3_c",
+              "text_en": "The Aswan High Dam",
+              "text_ar": "السد العالي"
+            },
+            {
+              "id": "nu3_d",
+              "text_en": "The Pyramids",
+              "text_ar": "الأهرامات"
+            }
+          ],
+          "correct_option_id": "nu3_c",
+          "explanation_en": "The High Dam, built in the 1960s, formed Lake Nasser, which flooded much of old Nubia.",
+          "explanation_ar": "كوّن السد العالي، الذي بُني في الستينيات، بحيرة ناصر التي غمرت جزءًا كبيرًا من النوبة القديمة."
+        }
+      ]
+    },
+    {
+      "id": "landmarks",
+      "title_en": "Famous Landmarks",
+      "title_ar": "معالم شهيرة",
+      "subtitle_en": "Get to know Aswan's destinations",
+      "subtitle_ar": "تعرّف إلى وجهات أسوان",
+      "image": "assets/images/onboarding/onboarding_philae.jpg",
+      "minutes": 2,
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "la1",
+          "text_en": "Philae Temple was moved to which island?",
+          "text_ar": "إلى أي جزيرة نُقل معبد فيلة؟",
+          "options": [
+            {
+              "id": "la1_a",
+              "text_en": "Elephantine",
+              "text_ar": "الفنتين"
+            },
+            {
+              "id": "la1_b",
+              "text_en": "Agilkia",
+              "text_ar": "أجيليكا"
+            },
+            {
+              "id": "la1_c",
+              "text_en": "Sehel",
+              "text_ar": "سهيل"
+            },
+            {
+              "id": "la1_d",
+              "text_en": "Kitchener's Island",
+              "text_ar": "جزيرة النباتات"
+            }
+          ],
+          "correct_option_id": "la1_b",
+          "explanation_en": "A UNESCO campaign moved it to Agilkia to save it from the rising water.",
+          "explanation_ar": "نقلته حملة لليونسكو إلى جزيرة أجيليكا لإنقاذه من ارتفاع المياه."
+        },
+        {
+          "id": "la2",
+          "text_en": "Which pharaoh built the great temples of Abu Simbel?",
+          "text_ar": "أي فرعون بنى معابد أبو سمبل الكبرى؟",
+          "options": [
+            {
+              "id": "la2_a",
+              "text_en": "Tutankhamun",
+              "text_ar": "توت عنخ آمون"
+            },
+            {
+              "id": "la2_b",
+              "text_en": "Khufu",
+              "text_ar": "خوفو"
+            },
+            {
+              "id": "la2_c",
+              "text_en": "Akhenaten",
+              "text_ar": "أخناتون"
+            },
+            {
+              "id": "la2_d",
+              "text_en": "Ramesses II",
+              "text_ar": "رمسيس الثاني"
+            }
+          ],
+          "correct_option_id": "la2_d",
+          "explanation_en": "Ramesses II built them; they were also moved in the 1960s.",
+          "explanation_ar": "بناها رمسيس الثاني، ونُقلت هي الأخرى في الستينيات."
+        },
+        {
+          "id": "la3",
+          "text_en": "Where does the Unfinished Obelisk lie?",
+          "text_ar": "أين توجد المسلة الناقصة؟",
+          "options": [
+            {
+              "id": "la3_a",
+              "text_en": "In an ancient granite quarry",
+              "text_ar": "في محجر جرانيت قديم"
+            },
+            {
+              "id": "la3_b",
+              "text_en": "In a temple courtyard",
+              "text_ar": "في فناء معبد"
+            },
+            {
+              "id": "la3_c",
+              "text_en": "On the Nile riverbed",
+              "text_ar": "في قاع النيل"
+            },
+            {
+              "id": "la3_d",
+              "text_en": "In a museum hall",
+              "text_ar": "في قاعة متحف"
+            }
+          ],
+          "correct_option_id": "la3_a",
+          "explanation_en": "It cracked while being carved, so it was left in the quarry.",
+          "explanation_ar": "تشققت أثناء نحتها، فتُركت في المحجر."
+        }
+      ]
+    },
+    {
+      "id": "nature",
+      "title_en": "The Nile & nature",
+      "title_ar": "النيل والطبيعة",
+      "subtitle_en": "Islands, sails and desert light",
+      "subtitle_ar": "جزر وأشرعة وضوء الصحراء",
+      "image": "assets/images/onboarding/onboarding_nile.jpg",
+      "minutes": 2,
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "na1",
+          "text_en": "Which sailing boat is a classic sight on the Nile at Aswan?",
+          "text_ar": "أي مركب شراعي من المشاهد المعتادة على النيل في أسوان؟",
+          "options": [
+            {
+              "id": "na1_a",
+              "text_en": "The gondola",
+              "text_ar": "الجندول"
+            },
+            {
+              "id": "na1_b",
+              "text_en": "The felucca",
+              "text_ar": "الفلوكة"
+            },
+            {
+              "id": "na1_c",
+              "text_en": "The junk",
+              "text_ar": "الجنك"
+            },
+            {
+              "id": "na1_d",
+              "text_en": "The kayak",
+              "text_ar": "الكاياك"
+            }
+          ],
+          "correct_option_id": "na1_b",
+          "explanation_en": "Feluccas, with their triangular sails, still carry visitors between the islands.",
+          "explanation_ar": "ما زالت الفلوكة بشراعها المثلث تنقل الزائرين بين الجزر."
+        },
+        {
+          "id": "na2",
+          "text_en": "Kitchener's Island is best known for its…",
+          "text_ar": "تشتهر جزيرة النباتات بـ…",
+          "options": [
+            {
+              "id": "na2_a",
+              "text_en": "Botanical garden",
+              "text_ar": "حديقتها النباتية"
+            },
+            {
+              "id": "na2_b",
+              "text_en": "Car factory",
+              "text_ar": "مصنع السيارات"
+            },
+            {
+              "id": "na2_c",
+              "text_en": "Ski slope",
+              "text_ar": "منحدر التزلج"
+            },
+            {
+              "id": "na2_d",
+              "text_en": "Airport",
+              "text_ar": "المطار"
+            }
+          ],
+          "correct_option_id": "na2_a",
+          "explanation_en": "The island is a botanical garden with plants from many countries.",
+          "explanation_ar": "الجزيرة حديقة نباتية فيها نباتات من بلاد كثيرة."
+        },
+        {
+          "id": "na3",
+          "text_en": "What is Aswan's climate like most of the year?",
+          "text_ar": "كيف هو مناخ أسوان معظم أيام السنة؟",
+          "options": [
+            {
+              "id": "na3_a",
+              "text_en": "Rainy",
+              "text_ar": "ممطر"
+            },
+            {
+              "id": "na3_b",
+              "text_en": "Snowy",
+              "text_ar": "ثلجي"
+            },
+            {
+              "id": "na3_c",
+              "text_en": "Hot and dry",
+              "text_ar": "حار وجاف"
+            },
+            {
+              "id": "na3_d",
+              "text_en": "Humid and tropical",
+              "text_ar": "رطب واستوائي"
+            }
+          ],
+          "correct_option_id": "na3_c",
+          "explanation_en": "Aswan is one of the sunniest and driest places on Earth.",
+          "explanation_ar": "أسوان من أكثر الأماكن شمسًا وجفافًا في العالم."
+        }
+      ]
+    },
+    {
+      "id": "local_life",
+      "title_en": "Local life & respect",
+      "title_ar": "الحياة المحلية والاحترام",
+      "subtitle_en": "Small habits that open doors",
+      "subtitle_ar": "عادات بسيطة تفتح الأبواب",
+      "image": "assets/images/onboarding/onboarding_market.jpg",
+      "minutes": 2,
+      "difficulty": "easy",
+      "questions": [
+        {
+          "id": "lo1",
+          "text_en": "Before taking a photo of someone in a village, you should…",
+          "text_ar": "قبل تصوير شخص في القرية، عليك أن…",
+          "options": [
+            {
+              "id": "lo1_a",
+              "text_en": "Ask them first",
+              "text_ar": "تستأذنه أولًا"
+            },
+            {
+              "id": "lo1_b",
+              "text_en": "Use a strong flash",
+              "text_ar": "تستخدم فلاشًا قويًا"
+            },
+            {
+              "id": "lo1_c",
+              "text_en": "Photograph quickly",
+              "text_ar": "تصوّر بسرعة"
+            },
+            {
+              "id": "lo1_d",
+              "text_en": "Hide the camera",
+              "text_ar": "تخفي الكاميرا"
+            }
+          ],
+          "correct_option_id": "lo1_a",
+          "explanation_en": "Asking first is respectful, and most people will gladly say yes.",
+          "explanation_ar": "الاستئذان احترام، ومعظم الناس يوافقون بكل سرور."
+        },
+        {
+          "id": "lo2",
+          "text_en": "When visiting a mosque, it is polite to…",
+          "text_ar": "عند زيارة مسجد، من اللائق أن…",
+          "options": [
+            {
+              "id": "lo2_a",
+              "text_en": "Keep your shoes on",
+              "text_ar": "تبقي حذاءك"
+            },
+            {
+              "id": "lo2_b",
+              "text_en": "Dress modestly and take off your shoes",
+              "text_ar": "ترتدي ملابس محتشمة وتخلع حذاءك"
+            },
+            {
+              "id": "lo2_c",
+              "text_en": "Visit during prayer with a tour",
+              "text_ar": "تزوره أثناء الصلاة مع مجموعة سياحية"
+            },
+            {
+              "id": "lo2_d",
+              "text_en": "Eat inside",
+              "text_ar": "تأكل بداخله"
+            }
+          ],
+          "correct_option_id": "lo2_b",
+          "explanation_en": "Modest clothes and no shoes inside show respect for the place.",
+          "explanation_ar": "الملابس المحتشمة وخلع الحذاء يُظهران الاحترام للمكان."
+        },
+        {
+          "id": "lo3",
+          "text_en": "Which drink are visitors often offered as a welcome?",
+          "text_ar": "أي مشروب يُقدَّم غالبًا للزائرين ترحيبًا بهم؟",
+          "options": [
+            {
+              "id": "lo3_a",
+              "text_en": "Hot chocolate",
+              "text_ar": "الشوكولاتة الساخنة"
+            },
+            {
+              "id": "lo3_b",
+              "text_en": "Iced coffee",
+              "text_ar": "القهوة المثلجة"
+            },
+            {
+              "id": "lo3_c",
+              "text_en": "Tea or karkadeh (hibiscus)",
+              "text_ar": "الشاي أو الكركديه"
+            },
+            {
+              "id": "lo3_d",
+              "text_en": "Lemonade only",
+              "text_ar": "الليمون فقط"
+            }
+          ],
+          "correct_option_id": "lo3_c",
+          "explanation_en": "Tea and karkadeh, hot or cold, are common ways to welcome a guest.",
+          "explanation_ar": "الشاي والكركديه، ساخنًا أو باردًا، من طرق الترحيب المعتادة بالضيف."
+        }
+      ]
+    }
+  ],
+  "stamps": [
+    {
+      "id": "philae",
+      "category": "temples",
+      "name_en": "Philae Temple",
+      "name_ar": "معبد فيلة",
+      "location_en": "Agilkia Island, Aswan",
+      "location_ar": "جزيرة أجيليكا، أسوان",
+      "about_en": "The temple of Isis, moved stone by stone to save it from the Nile.",
+      "about_ar": "معبد إيزيس، نُقل حجرًا حجرًا لينجو من مياه النيل.",
+      "label": "PHILAE",
+      "image": "assets/images/places/philae_temple.jpg",
+      "xp": 80,
+      "latitude": 24.0255,
+      "longitude": 32.8844,
+      "radius_m": 300
+    },
+    {
+      "id": "kom_ombo",
+      "category": "temples",
+      "name_en": "Kom Ombo Temple",
+      "name_ar": "معبد كوم أمبو",
+      "location_en": "Kom Ombo, Aswan",
+      "location_ar": "كوم أمبو، أسوان",
+      "about_en": "A double temple on the Nile, for Sobek and for Horus.",
+      "about_ar": "معبد مزدوج على النيل، لسوبك وحورس.",
+      "label": "KOM OMBO",
+      "image": "assets/images/onboarding/onboarding_temple.jpg",
+      "xp": 80,
+      "latitude": 24.4521,
+      "longitude": 32.9284,
+      "radius_m": 300
+    },
+    {
+      "id": "nubian_museum",
+      "category": "museums",
+      "name_en": "Nubian Museum",
+      "name_ar": "متحف النوبة",
+      "location_en": "Abtal El Tahrir St, Aswan",
+      "location_ar": "شارع أبطال التحرير، أسوان",
+      "about_en": "Thousands of years of Nubian life, from the land under the lake.",
+      "about_ar": "آلاف السنين من حياة النوبة، من الأرض التي غمرتها البحيرة.",
+      "label": "NUBIA",
+      "image": "assets/images/places/nubian_museum.jpg",
+      "xp": 60,
+      "latitude": 24.0796,
+      "longitude": 32.8888,
+      "radius_m": 300
+    },
+    {
+      "id": "elephantine",
+      "category": "islands",
+      "name_en": "Elephantine Island",
+      "name_ar": "جزيرة إلفنتين",
+      "location_en": "The Nile, Aswan",
+      "location_ar": "النيل، أسوان",
+      "about_en": "Aswan began here: ruins, a Nilometer and Nubian homes.",
+      "about_ar": "هنا بدأت أسوان: آثار ومقياس للنيل وبيوت نوبية.",
+      "label": "ELEPHANTINE",
+      "image": "assets/images/places/elephantine_island.jpg",
+      "xp": 60,
+      "latitude": 24.0877,
+      "longitude": 32.8866,
+      "radius_m": 300
+    },
+    {
+      "id": "kitchener",
+      "category": "islands",
+      "name_en": "Kitchener's Island",
+      "name_ar": "جزيرة النباتات",
+      "location_en": "The Nile, Aswan",
+      "location_ar": "النيل، أسوان",
+      "about_en": "A botanical garden in the middle of the river.",
+      "about_ar": "حديقة نباتات في قلب النهر.",
+      "label": "BOTANICAL",
+      "image": "assets/images/onboarding/onboarding_nile.jpg",
+      "xp": 60,
+      "latitude": 24.094,
+      "longitude": 32.8848,
+      "radius_m": 300
+    },
+    {
+      "id": "gharb_soheil",
+      "category": "local_experiences",
+      "name_en": "Gharb Soheil",
+      "name_ar": "غرب سهيل",
+      "location_en": "West bank, Aswan",
+      "location_ar": "البر الغربي، أسوان",
+      "about_en": "A Nubian village of painted homes and open doors.",
+      "about_ar": "قرية نوبية ببيوت ملوّنة وأبواب مفتوحة.",
+      "label": "NUBIAN VILLAGE",
+      "image": "assets/images/places/nubian_village.jpg",
+      "xp": 70,
+      "latitude": 24.1335,
+      "longitude": 32.871,
+      "radius_m": 300
+    },
+    {
+      "id": "felucca",
+      "category": "local_experiences",
+      "name_en": "Felucca at sunset",
+      "name_ar": "فلوكة وقت الغروب",
+      "location_en": "Aswan Corniche",
+      "location_ar": "كورنيش أسوان",
+      "about_en": "The slowest, best way to see the Nile.",
+      "about_ar": "أبطأ وأجمل طريقة لترى النيل.",
+      "label": "FELUCCA",
+      "image": "assets/images/home/home_hero_nile.jpg",
+      "xp": 50,
+      "latitude": 24.0889,
+      "longitude": 32.897,
+      "radius_m": 300
+    },
+    {
+      "id": "souq",
+      "category": "local_experiences",
+      "name_en": "Aswan Souq",
+      "name_ar": "سوق أسوان",
+      "location_en": "El Souq St, Aswan",
+      "location_ar": "شارع السوق، أسوان",
+      "about_en": "Spices, hibiscus and baskets in the old market street.",
+      "about_ar": "توابل وكركديه وسلال في شارع السوق القديم.",
+      "label": "SOUQ",
+      "image": "assets/images/onboarding/onboarding_market.jpg",
+      "xp": 50,
+      "latitude": 24.0921,
+      "longitude": 32.8992,
+      "radius_m": 300
+    },
+    {
+      "id": "gem_quiet_island",
+      "category": "hidden_places",
+      "name_en": "A Quiet Island View",
+      "name_ar": "إطلالة هادئة على الجزيرة",
+      "location_en": "Aswan",
+      "location_ar": "أسوان",
+      "about_en": "A place you found by following the clues.",
+      "about_ar": "مكان وصلت إليه باتباع الأدلة.",
+      "label": "QUIET ISLAND",
+      "image": "assets/images/places/elephantine_island.jpg",
+      "xp": 90,
+      "latitude": 24.0872,
+      "longitude": 32.8895,
+      "radius_m": 300,
+      "gem_id": "quiet_island"
+    },
+    {
+      "id": "gem_river_garden",
+      "category": "hidden_places",
+      "name_en": "The Island Garden Path",
+      "name_ar": "ممشى حديقة الجزيرة",
+      "location_en": "Aswan",
+      "location_ar": "أسوان",
+      "about_en": "A place you found by following the clues.",
+      "about_ar": "مكان وصلت إليه باتباع الأدلة.",
+      "label": "GARDEN PATH",
+      "image": "assets/images/onboarding/onboarding_nile.jpg",
+      "xp": 90,
+      "latitude": 24.094,
+      "longitude": 32.8848,
+      "radius_m": 300,
+      "gem_id": "river_garden"
+    },
+    {
+      "id": "gem_blue_door",
+      "category": "hidden_places",
+      "name_en": "A Painted Nubian Courtyard",
+      "name_ar": "فناء نوبي ملوّن",
+      "location_en": "Aswan",
+      "location_ar": "أسوان",
+      "about_en": "A place you found by following the clues.",
+      "about_ar": "مكان وصلت إليه باتباع الأدلة.",
+      "label": "BLUE DOOR",
+      "image": "assets/images/places/nubian_village.jpg",
+      "xp": 90,
+      "latitude": 24.1335,
+      "longitude": 32.871,
+      "radius_m": 300,
+      "gem_id": "blue_door"
+    },
+    {
+      "id": "gem_hibiscus_corner",
+      "category": "hidden_places",
+      "name_en": "The Hibiscus Corner",
+      "name_ar": "ركن الكركديه",
+      "location_en": "Aswan",
+      "location_ar": "أسوان",
+      "about_en": "A place you found by following the clues.",
+      "about_ar": "مكان وصلت إليه باتباع الأدلة.",
+      "label": "HIBISCUS",
+      "image": "assets/images/onboarding/onboarding_market.jpg",
+      "xp": 90,
+      "latitude": 24.0921,
+      "longitude": 32.8992,
+      "radius_m": 300,
+      "gem_id": "hibiscus_corner"
+    }
+  ],
+  "gems": [
+    {
+      "id": "quiet_island",
+      "category": "quiet_nile",
+      "teaser_title_en": "Where islands whisper to the Nile",
+      "teaser_title_ar": "حيث تهمس الجزر للنيل",
+      "teaser_body_en": "Away from the bustle, palms meet the water. Reveal the clues before uncovering the destination.",
+      "teaser_body_ar": "بعيدًا عن الزحام، يلتقي النخيل بالماء. اكشف الأدلة قبل أن تعرف الوجهة.",
+      "hunt_title_en": "Follow the quiet of the water",
+      "hunt_title_ar": "اتبع هدوء الماء",
+      "tag_en": "Nile edge",
+      "tag_ar": "حافة النيل",
+      "image": "assets/images/places/elephantine_island.jpg",
+      "xp": 90,
+      "clues": [
+        [
+          "Look for where the city grows quiet and palms meet the water.",
+          "ابحث عن المكان الذي تهدأ فيه المدينة ويلتقي فيه النخيل بالماء."
+        ],
+        [
+          "It sits along a local stretch of the Nile; ask about access before you set out.",
+          "يقع على امتداد محلي للنيل؛ اسأل عن الوصول إليه قبل أن تنطلق."
+        ],
+        [
+          "From there you see an island across calm water.",
+          "من هناك ترى جزيرة عبر مياه هادئة."
+        ]
+      ],
+      "is_featured": true,
+      "dest_name_en": "A Quiet Island View",
+      "dest_name_ar": "إطلالة هادئة على الجزيرة",
+      "dest_kind_en": "Quiet Nile spot",
+      "dest_kind_ar": "ركن هادئ على النيل",
+      "difficulty": "moderate",
+      "area_en": "Nile bank facing Elephantine, Aswan",
+      "area_ar": "ضفة النيل المقابلة لإلفنتين، أسوان",
+      "story_en": "A bench under palms where locals come at sunset. Ask before you go: access and the best time change with the season.",
+      "story_ar": "مقعد تحت النخيل يأتيه أهل المدينة وقت الغروب. اسأل قبل أن تذهب: الوصول وأفضل وقت يتغيران مع الموسم.",
+      "map_label_en": "Elephantine area · approximate",
+      "map_label_ar": "منطقة إلفنتين · تقريبي",
+      "highlights": [
+        "nile_view",
+        "local_tip",
+        "check_access"
+      ],
+      "latitude": 24.0872,
+      "longitude": 32.8895,
+      "radius_m": 400
+    },
+    {
+      "id": "river_garden",
+      "category": "hidden_nature",
+      "teaser_title_en": "A garden the river keeps",
+      "teaser_title_ar": "حديقة يحرسها النهر",
+      "teaser_body_en": "Shade, birdsong and trees from far away, all on the water.",
+      "teaser_body_ar": "ظلال وتغريد طيور وأشجار من بلاد بعيدة، كلها فوق الماء.",
+      "hunt_title_en": "Follow the shade",
+      "hunt_title_ar": "اتبع الظل",
+      "tag_en": "Green island",
+      "tag_ar": "جزيرة خضراء",
+      "image": "assets/images/onboarding/onboarding_nile.jpg",
+      "xp": 70,
+      "clues": [
+        [
+          "You can only reach it by boat.",
+          "لا تصل إليه إلا بالمركب."
+        ],
+        [
+          "A British officer once planted it.",
+          "زرعه ضابط بريطاني ذات يوم."
+        ],
+        [
+          "Look for the tallest palms in the middle of the river.",
+          "ابحث عن أطول نخيل في وسط النهر."
+        ]
+      ],
+      "is_featured": false,
+      "dest_name_en": "The Island Garden Path",
+      "dest_name_ar": "ممشى حديقة الجزيرة",
+      "dest_kind_en": "Hidden nature",
+      "dest_kind_ar": "طبيعة مخفية",
+      "difficulty": "easy",
+      "area_en": "Kitchener's Island, Aswan",
+      "area_ar": "جزيرة النباتات، أسوان",
+      "story_en": "A quiet path at the far end of the island, under old trees.",
+      "story_ar": "ممشى هادئ في آخر الجزيرة، تحت أشجار قديمة.",
+      "map_label_en": "Botanical island · approximate",
+      "map_label_ar": "جزيرة النباتات · تقريبي",
+      "highlights": [
+        "quiet_place",
+        "photo_spot",
+        "nile_view"
+      ],
+      "latitude": 24.094,
+      "longitude": 32.8848,
+      "radius_m": 400
+    },
+    {
+      "id": "blue_door",
+      "category": "nubian_corners",
+      "teaser_title_en": "Colors behind the blue door",
+      "teaser_title_ar": "ألوان خلف الباب الأزرق",
+      "teaser_body_en": "A courtyard where every wall tells a story.",
+      "teaser_body_ar": "فناء يحكي كل جدار فيه حكاية.",
+      "hunt_title_en": "Follow the painted walls",
+      "hunt_title_ar": "اتبع الجدران الملوّنة",
+      "tag_en": "Nubian corner",
+      "tag_ar": "ركن نوبي",
+      "image": "assets/images/places/nubian_village.jpg",
+      "xp": 80,
+      "clues": [
+        [
+          "Cross to the west bank of the Nile.",
+          "اعبر إلى البر الغربي للنيل."
+        ],
+        [
+          "Walk past the domes until the walls turn blue and yellow.",
+          "امشِ بعد القباب حتى تصير الجدران زرقاء وصفراء."
+        ],
+        [
+          "The door is open to guests; knock and say hello.",
+          "الباب مفتوح للضيوف؛ اطرق وألقِ التحية."
+        ]
+      ],
+      "is_featured": false,
+      "dest_name_en": "A Painted Nubian Courtyard",
+      "dest_name_ar": "فناء نوبي ملوّن",
+      "dest_kind_en": "Nubian corner",
+      "dest_kind_ar": "ركن نوبي",
+      "difficulty": "moderate",
+      "area_en": "Gharb Soheil, Aswan",
+      "area_ar": "غرب سهيل، أسوان",
+      "story_en": "A family courtyard open to visitors, with tea and hand-painted walls. Be a good guest.",
+      "story_ar": "فناء عائلي مفتوح للزوار، فيه شاي وجدران مرسومة باليد. كن ضيفًا لطيفًا.",
+      "map_label_en": "Gharb Soheil · approximate",
+      "map_label_ar": "غرب سهيل · تقريبي",
+      "highlights": [
+        "local_tip",
+        "photo_spot",
+        "check_access"
+      ],
+      "latitude": 24.1335,
+      "longitude": 32.871,
+      "radius_m": 500
+    },
+    {
+      "id": "hibiscus_corner",
+      "category": "local_food",
+      "teaser_title_en": "Where the souq smells of hibiscus",
+      "teaser_title_ar": "حيث يفوح السوق برائحة الكركديه",
+      "teaser_body_en": "A small stall the locals never skip.",
+      "teaser_body_ar": "كشك صغير لا يتجاوزه أهل المدينة أبدًا.",
+      "hunt_title_en": "Follow the red cups",
+      "hunt_title_ar": "اتبع الأكواب الحمراء",
+      "tag_en": "Local taste",
+      "tag_ar": "طعم محلي",
+      "image": "assets/images/onboarding/onboarding_market.jpg",
+      "xp": 60,
+      "clues": [
+        [
+          "Start at the north end of the old market street.",
+          "ابدأ من الطرف الشمالي لشارع السوق القديم."
+        ],
+        [
+          "Look for sacks of dried red flowers.",
+          "ابحث عن أجولة الزهور الحمراء المجففة."
+        ],
+        [
+          "Ask for it cold, with a little sugar.",
+          "اطلبه باردًا، بقليل من السكر."
+        ]
+      ],
+      "is_featured": false,
+      "dest_name_en": "The Hibiscus Corner",
+      "dest_name_ar": "ركن الكركديه",
+      "dest_kind_en": "Local taste",
+      "dest_kind_ar": "طعم محلي",
+      "difficulty": "easy",
+      "area_en": "El Souq St, Aswan",
+      "area_ar": "شارع السوق، أسوان",
+      "story_en": "Cold karkadeh and a chat with the seller.",
+      "story_ar": "كركديه بارد ودردشة مع البائع.",
+      "map_label_en": "Aswan souq · approximate",
+      "map_label_ar": "سوق أسوان · تقريبي",
+      "highlights": [
+        "local_taste",
+        "local_tip"
+      ],
+      "latitude": 24.0921,
+      "longitude": 32.8992,
+      "radius_m": 300
+    }
+  ],
+  "challenges": [
+    {
+      "id": "d_visit",
+      "period": "daily",
+      "action": "visit",
+      "title_en": "Visit a new place",
+      "title_ar": "زُر مكانًا جديدًا",
+      "description_en": "Log a visit to a place you have not been to before.",
+      "description_ar": "سجّل زيارة لمكان لم تزره من قبل.",
+      "xp": 40,
+      "target": 1,
+      "places": [
+        "philae",
+        "nubian-museum",
+        "elephantine",
+        "nubian-village"
+      ]
+    },
+    {
+      "id": "d_photo",
+      "period": "daily",
+      "action": "photo",
+      "title_en": "A photo of Aswan",
+      "title_ar": "صورة من أسوان",
+      "description_en": "Add one photo you took in Aswan today.",
+      "description_ar": "أضف صورة واحدة التقطتها في أسوان اليوم.",
+      "xp": 50,
+      "target": 1,
+      "places": []
+    },
+    {
+      "id": "d_review",
+      "period": "daily",
+      "action": "review",
+      "title_en": "A review that helps explorers",
+      "title_ar": "مراجعة تفيد المستكشفين",
+      "description_en": "Write a useful review of at least 20 characters.",
+      "description_ar": "اكتب مراجعة مفيدة من 20 حرفًا على الأقل.",
+      "xp": 60,
+      "target": 1,
+      "places": []
+    },
+    {
+      "id": "w_visits",
+      "period": "weekly",
+      "action": "visit",
+      "title_en": "Three places in one week",
+      "title_ar": "ثلاثة أماكن في أسبوع",
+      "description_en": "Visit three different places in Aswan this week.",
+      "description_ar": "زُر ثلاثة أماكن مختلفة في أسوان هذا الأسبوع.",
+      "xp": 150,
+      "target": 3,
+      "places": [
+        "philae",
+        "nubian-museum",
+        "elephantine",
+        "nubian-village"
+      ]
+    },
+    {
+      "id": "w_photos",
+      "period": "weekly",
+      "action": "photo",
+      "title_en": "Two views of the Nile",
+      "title_ar": "منظران للنيل",
+      "description_en": "Add two photos of the Nile from different places.",
+      "description_ar": "أضف صورتين للنيل من مكانين مختلفين.",
+      "xp": 100,
+      "target": 2,
+      "places": []
+    },
+    {
+      "id": "w_review",
+      "period": "weekly",
+      "action": "review",
+      "title_en": "Thank a local place",
+      "title_ar": "اشكر مكانًا محليًا",
+      "description_en": "Write a review of a café, shop or guide you liked this week.",
+      "description_ar": "اكتب مراجعة لمقهى أو متجر أو مرشد أعجبك هذا الأسبوع.",
+      "xp": 80,
+      "target": 1,
+      "places": []
+    }
+  ]
+}
