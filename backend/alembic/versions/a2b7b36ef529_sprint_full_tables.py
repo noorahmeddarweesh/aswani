@@ -1,7 +1,7 @@
 """sprint_full_tables
 
 Revision ID: a2b7b36ef529
-Revises: 
+Revises: 12886796a605
 Create Date: 2026-11-21 21:15:44.924199
 
 """
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = 'a2b7b36ef529'
-down_revision: Union[str, None] = None
+down_revision: Union[str, None] = '12886796a605'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -37,31 +37,12 @@ def upgrade() -> None:
     sa.Column('sort_order', sa.Integer(), server_default='0', nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_table('places',
-    sa.Column('id', sa.String(length=64), nullable=False),
-    sa.Column('category', sa.String(length=20), nullable=False),
-    sa.Column('name_en', sa.String(length=200), nullable=False),
-    sa.Column('name_ar', sa.String(length=200), nullable=False),
-    sa.Column('label_en', sa.String(length=200), server_default='', nullable=False),
-    sa.Column('label_ar', sa.String(length=200), server_default='', nullable=False),
-    sa.Column('tagline_en', sa.String(length=300), server_default='', nullable=False),
-    sa.Column('tagline_ar', sa.String(length=300), server_default='', nullable=False),
-    sa.Column('city_en', sa.String(length=100), server_default='Aswan', nullable=False),
-    sa.Column('city_ar', sa.String(length=100), server_default='أسوان', nullable=False),
-    sa.Column('image', sa.String(length=500), server_default='', nullable=False),
-    sa.Column('is_curated', sa.Boolean(), server_default='false', nullable=False),
-    sa.Column('is_editors_pick', sa.Boolean(), server_default='false', nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('location_en', sa.String(length=200), server_default='', nullable=False),
-    sa.Column('location_ar', sa.String(length=200), server_default='', nullable=False),
-    sa.Column('about_en', sa.Text(), server_default='', nullable=False),
-    sa.Column('about_ar', sa.Text(), server_default='', nullable=False),
-    sa.Column('images', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=True),
-    sa.Column('facts', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=True),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_index(op.f('ix_places_category'), 'places', ['category'], unique=False)
-    op.create_index(op.f('ix_places_is_curated'), 'places', ['is_curated'], unique=False)
+    op.add_column('places', sa.Column('location_en', sa.String(length=200), server_default='', nullable=False))
+    op.add_column('places', sa.Column('location_ar', sa.String(length=200), server_default='', nullable=False))
+    op.add_column('places', sa.Column('about_en', sa.Text(), server_default='', nullable=False))
+    op.add_column('places', sa.Column('about_ar', sa.Text(), server_default='', nullable=False))
+    op.add_column('places', sa.Column('images', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=True))
+    op.add_column('places', sa.Column('facts', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=True))
     op.create_table('stories',
     sa.Column('id', sa.String(length=64), nullable=False),
     sa.Column('theme', sa.String(length=30), nullable=False),
@@ -81,27 +62,10 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_stories_created_at'), 'stories', ['created_at'], unique=False)
     op.create_index(op.f('ix_stories_theme'), 'stories', ['theme'], unique=False)
-    op.create_table('users',
-    sa.Column('id', sa.String(length=36), nullable=False),
-    sa.Column('full_name', sa.String(length=120), nullable=False),
-    sa.Column('identifier', sa.String(length=255), nullable=False),
-    sa.Column('password_hash', sa.String(length=255), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('avatar', sa.String(length=500), nullable=True),
-    sa.Column('city', sa.String(length=100), nullable=True),
-    sa.Column('bio', sa.String(length=500), nullable=True),
-    sa.Column('notifications_enabled', sa.Boolean(), server_default='true', nullable=False),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_index(op.f('ix_users_identifier'), 'users', ['identifier'], unique=True)
-    op.create_table('bookmarks',
-    sa.Column('user_id', sa.String(length=36), nullable=False),
-    sa.Column('place_id', sa.String(length=64), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['place_id'], ['places.id'], ondelete='CASCADE'),
-    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('user_id', 'place_id')
-    )
+    op.add_column('users', sa.Column('avatar', sa.String(length=500), nullable=True))
+    op.add_column('users', sa.Column('city', sa.String(length=100), nullable=True))
+    op.add_column('users', sa.Column('bio', sa.String(length=500), nullable=True))
+    op.add_column('users', sa.Column('notifications_enabled', sa.Boolean(), server_default='true', nullable=False))
     op.create_table('contributions',
     sa.Column('id', sa.String(length=36), nullable=False),
     sa.Column('user_id', sa.String(length=36), nullable=False),
@@ -161,18 +125,6 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_table('password_reset_codes',
-    sa.Column('id', sa.String(length=36), nullable=False),
-    sa.Column('user_id', sa.String(length=36), nullable=False),
-    sa.Column('code_hash', sa.String(length=64), nullable=False),
-    sa.Column('expires_at', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('used_at', sa.DateTime(timezone=True), nullable=True),
-    sa.Column('attempts', sa.Integer(), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_index(op.f('ix_password_reset_codes_user_id'), 'password_reset_codes', ['user_id'], unique=False)
     op.create_table('place_reports',
     sa.Column('id', sa.String(length=36), nullable=False),
     sa.Column('user_id', sa.String(length=36), nullable=False),
@@ -206,18 +158,6 @@ def upgrade() -> None:
     op.create_index('ix_posts_category_created', 'posts', ['category', 'created_at'], unique=False)
     op.create_index(op.f('ix_posts_created_at'), 'posts', ['created_at'], unique=False)
     op.create_index(op.f('ix_posts_user_id'), 'posts', ['user_id'], unique=False)
-    op.create_table('refresh_tokens',
-    sa.Column('id', sa.String(length=36), nullable=False),
-    sa.Column('user_id', sa.String(length=36), nullable=False),
-    sa.Column('token_hash', sa.String(length=64), nullable=False),
-    sa.Column('expires_at', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('revoked_at', sa.DateTime(timezone=True), nullable=True),
-    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_index(op.f('ix_refresh_tokens_token_hash'), 'refresh_tokens', ['token_hash'], unique=True)
-    op.create_index(op.f('ix_refresh_tokens_user_id'), 'refresh_tokens', ['user_id'], unique=False)
     op.create_table('story_saves',
     sa.Column('user_id', sa.String(length=36), nullable=False),
     sa.Column('story_id', sa.String(length=64), nullable=False),
@@ -225,20 +165,6 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['story_id'], ['stories.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('user_id', 'story_id')
-    )
-    op.create_table('user_preferences',
-    sa.Column('user_id', sa.String(length=36), nullable=False),
-    sa.Column('persona', sa.String(length=20), nullable=True),
-    sa.Column('purpose', sa.String(length=20), nullable=True),
-    sa.Column('stay_length', sa.String(length=20), nullable=True),
-    sa.Column('companions', sa.String(length=20), nullable=True),
-    sa.Column('language', sa.String(length=5), nullable=True),
-    sa.Column('interests', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=False),
-    sa.Column('travel_styles', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=False),
-    sa.Column('needs', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=False),
-    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('user_id')
     )
     op.create_table('comments',
     sa.Column('id', sa.String(length=36), nullable=False),
@@ -305,11 +231,7 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_comments_user_id'), table_name='comments')
     op.drop_index(op.f('ix_comments_post_id'), table_name='comments')
     op.drop_table('comments')
-    op.drop_table('user_preferences')
     op.drop_table('story_saves')
-    op.drop_index(op.f('ix_refresh_tokens_user_id'), table_name='refresh_tokens')
-    op.drop_index(op.f('ix_refresh_tokens_token_hash'), table_name='refresh_tokens')
-    op.drop_table('refresh_tokens')
     op.drop_index(op.f('ix_posts_user_id'), table_name='posts')
     op.drop_index(op.f('ix_posts_created_at'), table_name='posts')
     op.drop_index('ix_posts_category_created', table_name='posts')
@@ -318,23 +240,25 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_place_reports_place_id'), table_name='place_reports')
     op.drop_index(op.f('ix_place_reports_created_at'), table_name='place_reports')
     op.drop_table('place_reports')
-    op.drop_index(op.f('ix_password_reset_codes_user_id'), table_name='password_reset_codes')
-    op.drop_table('password_reset_codes')
     op.drop_table('guides')
     op.drop_table('guide_applications')
     op.drop_table('deletion_requests')
     op.drop_index(op.f('ix_contributions_user_id'), table_name='contributions')
     op.drop_index(op.f('ix_contributions_created_at'), table_name='contributions')
     op.drop_table('contributions')
-    op.drop_table('bookmarks')
-    op.drop_index(op.f('ix_users_identifier'), table_name='users')
-    op.drop_table('users')
+    op.drop_column('users', 'notifications_enabled')
+    op.drop_column('users', 'bio')
+    op.drop_column('users', 'city')
+    op.drop_column('users', 'avatar')
     op.drop_index(op.f('ix_stories_theme'), table_name='stories')
     op.drop_index(op.f('ix_stories_created_at'), table_name='stories')
     op.drop_table('stories')
-    op.drop_index(op.f('ix_places_is_curated'), table_name='places')
-    op.drop_index(op.f('ix_places_category'), table_name='places')
-    op.drop_table('places')
+    op.drop_column('places', 'facts')
+    op.drop_column('places', 'images')
+    op.drop_column('places', 'about_ar')
+    op.drop_column('places', 'about_en')
+    op.drop_column('places', 'location_ar')
+    op.drop_column('places', 'location_en')
     op.drop_table('highlights')
     op.drop_table('culture_themes')
     # ### end Alembic commands ###

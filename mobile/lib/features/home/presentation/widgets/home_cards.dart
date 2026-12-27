@@ -113,6 +113,97 @@ class HomeHeroCard extends StatelessWidget {
   }
 }
 
+/// Smart Syenu entry card below the Home hero.
+class SmartSyenuHomeCard extends StatelessWidget {
+  const SmartSyenuHomeCard({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppRadii.lgAll,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: context.palette.surfaceMuted,
+          borderRadius: AppRadii.lgAll,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: context.colors.primary,
+                    borderRadius: AppRadii.lgAll,
+                  ),
+                  child: Icon(
+                    LucideIcons.sparkles,
+                    color: context.colors.onPrimary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.smartSyenuHeroTitle,
+                        style: context.text.titleLarge,
+                      ),
+                      Text(
+                        l10n.smartSyenuHeroSubtitle,
+                        style: context.text.bodyMedium?.copyWith(
+                          color: context.palette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: AppRadii.lgAll,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    LucideIcons.send,
+                    size: 20,
+                    color: context.palette.textSecondary,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.smartSyenuPromptHint,
+                      style: context.text.bodyMedium?.copyWith(
+                        color: context.palette.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Square category button with a label under it.
 class CategoryTile extends StatelessWidget {
   const CategoryTile({

@@ -21,7 +21,7 @@ def upgrade() -> None:
     )
     op.add_column(
         "guides",
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
     )
     op.add_column("stories", sa.Column("selected_rank", sa.Integer(), nullable=True))
     op.create_index(
@@ -29,6 +29,7 @@ def upgrade() -> None:
         "stories",
         ["is_featured"],
         unique=True,
+        sqlite_where=sa.text("is_featured = 1"),
         postgresql_where=sa.text("is_featured"),
     )
 

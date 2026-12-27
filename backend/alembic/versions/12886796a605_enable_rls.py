@@ -23,10 +23,14 @@ TABLES = [
 
 
 def upgrade() -> None:
+    if op.get_bind().dialect.name != "postgresql":
+        return
     for table in TABLES:
         op.execute(f'ALTER TABLE public."{table}" ENABLE ROW LEVEL SECURITY')
 
 
 def downgrade() -> None:
+    if op.get_bind().dialect.name != "postgresql":
+        return
     for table in TABLES:
         op.execute(f'ALTER TABLE public."{table}" DISABLE ROW LEVEL SECURITY')

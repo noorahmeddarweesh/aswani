@@ -7,6 +7,7 @@ import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/challenges/challenges_routes.dart';
+import '../../features/chatbot/chatbot_routes.dart';
 import '../../features/community/community_routes.dart';
 import '../../features/contributions/contributions_routes.dart';
 import '../../features/culture/culture_routes.dart';
@@ -142,6 +143,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ...travelDiaryNavRoutes,
           ...leaderboardNavRoutes,
           ...localHeroNavRoutes,
+          ...chatbotNavRoutes,
         ],
       ),
       ...communityRootRoutes,

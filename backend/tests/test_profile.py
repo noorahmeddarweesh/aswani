@@ -71,6 +71,21 @@ def _register() -> tuple[dict, str, str]:
     )
 
 
+def test_preferences_preserve_legacy_language():
+    from app.db.models import UserPreferences
+
+    headers, _, user_id = _register()
+    with SessionLocal() as db:
+        db.add(UserPreferences(user_id=user_id, language="ar"))
+        db.commit()
+
+    result = client.put("/api/users/preferences", headers=headers, json={"persona": "visitor"})
+    assert result.is_success, result.text
+    for path in ("preferences", "settings"):
+        response = client.get(f"/api/users/{path}", headers=headers)
+        assert response.json()["data"]["language"] == "ar"
+
+
 def test_profile_get_and_patch_me():
     headers, _, _ = _register()
 

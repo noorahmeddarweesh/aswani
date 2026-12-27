@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/responsive/window_size.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../contributions/contributions_routes.dart';
+import '../../../chatbot/chatbot_routes.dart';
 import '../../../culture/culture_routes.dart';
 import '../../../notifications/notifications_routes.dart';
 import '../../../notifications/presentation/viewmodels/notifications_view_model.dart';
@@ -220,6 +221,13 @@ class HomeScreen extends ConsumerWidget {
                   padding: AppSpacing.screenPadding,
                   child: HomeHeroCard(
                     onSearch: () => context.go(AppRoutes.explore),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Padding(
+                  padding: AppSpacing.screenPadding,
+                  child: SmartSyenuHomeCard(
+                    onTap: () => context.push(ChatbotRoutes.landing),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),

@@ -10,6 +10,13 @@ abstract final class ErrorCodes {
   static const String invalidCode = 'INVALID_CODE';
   static const String unauthorized = 'UNAUTHORIZED';
   static const String placeNotFound = 'PLACE_NOT_FOUND';
+  static const String tooManyRequests = 'TOO_MANY_REQUESTS';
+  static const String aiUnavailable = 'AI_UNAVAILABLE';
+  static const String itineraryNotFound = 'ITINERARY_NOT_FOUND';
+  static const String stopAlreadyInPlan = 'STOP_ALREADY_IN_PLAN';
+  static const String noAlternativeAvailable = 'NO_ALTERNATIVE_AVAILABLE';
+  static const String aiTimeout = 'AI_TIMEOUT';
+  static const String conversationNotFound = 'CONVERSATION_NOT_FOUND';
 
   // Sprint 2 (contract v0.2)
   static const String guideNotFound = 'GUIDE_NOT_FOUND';

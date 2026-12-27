@@ -1,24 +1,7 @@
-# AI guide
+# Smart Syenu
 
-**Status:** placeholder, not implemented yet.
-**Planned for:** Sprint 3 or later.
-**Owner:** _(add your name when you take this feature)_
+The Home card opens `/ai`. The feature supports interest-based recommendations, conversation history, chat, and itinerary editing with directions in Google Maps.
 
-Conversational AI guide and custom itinerary generation (Gemini, called through the backend).
+Run the backend and import the recommendation workbook as described in [the setup guide](../../../../docs/sprint3.md). The Flutter app uses the real API by default. Pass `--dart-define=USE_MOCKS=true` for an offline demo.
 
-## Where things go
-
-| Folder | Put here |
-| --- | --- |
-| `data/models/` | DTOs exactly like the API contract (`chatbot_*_dto.dart`) |
-| `data/datasources/` | `chatbot_remote_datasource.dart` (dio) and `chatbot_mock_datasource.dart` |
-| `data/mappers/` | DTO to Entity conversion, one place only |
-| `data/repositories/` | `chatbot_repository_impl.dart` |
-| `domain/entities/` | Clean app models (camelCase, immutable) |
-| `domain/repositories/` | Abstract `ChatbotRepository`: the interface the UI depends on |
-| `presentation/screens/` | One file per screen |
-| `presentation/widgets/` | Widgets used only by this feature |
-| `presentation/viewmodels/` | One Riverpod Notifier per screen |
-
-Delete the `.gitkeep` file in a folder when you add the first real file to it.
-Read `docs/ARCHITECTURE.md` before starting.
+To exercise the API with the app's data sources, set `ASWANI_TEST_TOKEN_FILE` to a disposable account's access-token file and run `flutter test --dart-define=BASE_URL=http://127.0.0.1:8000/api test/live_ai_test.dart` from `mobile`. The tests create conversations and an itinerary and may incur Gemini usage.

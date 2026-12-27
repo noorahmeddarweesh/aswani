@@ -2,6 +2,7 @@ import 'package:aswani/core/config/app_settings.dart';
 import 'package:aswani/core/router/app_router.dart';
 import 'package:aswani/core/session/session_controller.dart';
 import 'package:aswani/features/home/presentation/screens/home_screen.dart';
+import 'package:aswani/features/home/presentation/widgets/home_cards.dart';
 import 'package:aswani/shared/widgets/app_shell.dart';
 import 'package:aswani/shared/widgets/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,20 @@ Future<(ProviderContainer, GoRouter)> _home(WidgetTester tester) async {
 Finder _tab(String label) => find.bySemanticsLabel(label);
 
 void main() {
+  testWidgets('Home opens Smart Syenu and history suggestions', (tester) async {
+    await _home(tester);
+    final card = find.byType(SmartSyenuHomeCard);
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.text('Smart Syenu'), findsWidgets);
+    final interest = find.text('History & heritage');
+    await tester.ensureVisible(interest);
+    await tester.tap(interest);
+    await tester.pumpAndSettle();
+    expect(find.text('Suggestions'), findsOneWidget);
+  });
+
   testWidgets('bar: Home, Explore, +, Community, Profile', (tester) async {
     await _home(tester);
     for (final label in ['Home', 'Explore', 'Community', 'Profile']) {

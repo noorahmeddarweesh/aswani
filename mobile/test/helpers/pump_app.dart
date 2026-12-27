@@ -5,6 +5,10 @@ import 'package:aswani/core/location/location_service.dart';
 import 'package:aswani/core/config/retry_policy.dart';
 import 'package:aswani/features/challenges/challenges_providers.dart';
 import 'package:aswani/features/challenges/data/datasources/challenges_mock_datasource.dart';
+import 'package:aswani/features/chatbot/chatbot_providers.dart';
+import 'package:aswani/features/chatbot/data/datasources/chat_mock_datasource.dart';
+import 'package:aswani/features/chatbot/data/datasources/itineraries_mock_datasource.dart';
+import 'package:aswani/features/chatbot/data/datasources/recommendations_mock_datasource.dart';
 import 'package:aswani/features/community/community_providers.dart';
 import 'package:aswani/features/community/data/datasources/community_mock_datasource.dart';
 import 'package:aswani/features/contributions/contributions_providers.dart';
@@ -66,6 +70,15 @@ List<Override> fastMocks({
   ),
   placesDataSourceProvider.overrideWithValue(
     PlacesMockDataSource(delay: Duration.zero),
+  ),
+  chatDataSourceProvider.overrideWithValue(
+    ChatMockDataSource(delay: Duration.zero),
+  ),
+  recommendationsDataSourceProvider.overrideWithValue(
+    RecommendationsMockDataSource(delay: Duration.zero),
+  ),
+  itinerariesDataSourceProvider.overrideWithValue(
+    ItinerariesMockDataSource(delay: Duration.zero),
   ),
   communityDataSourceProvider.overrideWithValue(
     CommunityMockDataSource(delay: Duration.zero),

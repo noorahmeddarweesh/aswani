@@ -10,10 +10,7 @@ import 'package:flutter/foundation.dart';
 /// Only the dependency-injection providers read [useMocks]; nothing else in
 /// the app may branch on it.
 abstract final class Env {
-  static const bool useMocks = bool.fromEnvironment(
-    'USE_MOCKS',
-    defaultValue: true,
-  );
+  static const bool useMocks = bool.fromEnvironment('USE_MOCKS');
 
   static const String _definedBaseUrl = String.fromEnvironment('BASE_URL');
 
@@ -21,7 +18,9 @@ abstract final class Env {
   /// On Android emulator, 10.0.2.2 maps to the host machine's localhost.
   static String get baseUrl {
     if (_definedBaseUrl.isNotEmpty) return _definedBaseUrl;
-    return kIsWeb ? 'http://localhost:8000/api' : 'http://10.0.2.2:8000/api';
+    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? 'http://10.0.2.2:8000/api'
+        : 'http://localhost:8000/api';
   }
 
   static const String mapboxToken = String.fromEnvironment('MAPBOX_TOKEN');
