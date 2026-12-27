@@ -49,7 +49,7 @@ def _generate(
     if settings.GEMINI_FALLBACK_MODEL and settings.GEMINI_FALLBACK_MODEL not in models:
         models.append(settings.GEMINI_FALLBACK_MODEL)
     if prefer_lite:
-        # Short structured recommendation lists can use the lower latency model.
+        # Prefer the lower latency model for chat and recommendation lists.
         models.sort(key=lambda model: "flash-lite" not in model)
     for index, model in enumerate(models):
         remaining = deadline - time.monotonic()
@@ -315,7 +315,7 @@ def chat_with_ai(
     )
 
     try:
-        text = _generate([system_prompt, context_block, history_text])
+        text = _generate([system_prompt, context_block, history_text], prefer_lite=True)
         result = json.loads(text)
         if not isinstance(result, dict):
             raise AppError(503, "AI_UNAVAILABLE", "Invalid chat response.")

@@ -112,11 +112,11 @@ def chat(
     )
 
     # Avoid holding a database write lock while waiting for Gemini.
-    db.add(convo)
-    db.flush()
+    if not conversation_id:
+        db.add(convo)
+        db.flush()
+    # Flush both messages together once the response is ready.
     user_msg = Message(conversation_id=convo.id, role="user", text=message_text)
-    db.add(user_msg)
-    db.flush()
 
     # Process AI response
     attachments = []
@@ -141,7 +141,7 @@ def chat(
         attachments=attachments,
         suggested_replies=suggested_replies,
     )
-    db.add(assistant_msg)
+    db.add_all([user_msg, assistant_msg])
 
     convo.updated_at = utcnow()
     db.commit()

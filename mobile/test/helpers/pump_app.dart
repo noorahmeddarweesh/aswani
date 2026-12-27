@@ -55,6 +55,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// source (e.g. one that fails), since a provider can only be overridden
 /// once.
 List<Override> fastMocks({
+  Duration chatDelay = Duration.zero,
   Stream<bool>? network,
   PlaceDetailsDataSource? placeDetails,
   ContributionsDataSource? contributions,
@@ -72,7 +73,7 @@ List<Override> fastMocks({
     PlacesMockDataSource(delay: Duration.zero),
   ),
   chatDataSourceProvider.overrideWithValue(
-    ChatMockDataSource(delay: Duration.zero),
+    ChatMockDataSource(delay: chatDelay),
   ),
   recommendationsDataSourceProvider.overrideWithValue(
     RecommendationsMockDataSource(delay: Duration.zero),

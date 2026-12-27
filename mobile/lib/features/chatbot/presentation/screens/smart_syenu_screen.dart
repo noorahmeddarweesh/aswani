@@ -162,6 +162,8 @@ class _SmartSyenuScreenState extends ConsumerState<SmartSyenuScreen> {
   void _openPrompt() {
     final text = _promptController.text.trim();
     if (text.isEmpty) return;
+    _promptController.clear();
+    FocusScope.of(context).unfocus();
     context.push(ChatbotRoutes.chat(initialMessage: text));
   }
 }

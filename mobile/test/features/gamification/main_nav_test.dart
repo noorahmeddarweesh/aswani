@@ -12,8 +12,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_app.dart';
 
-Future<(ProviderContainer, GoRouter)> _home(WidgetTester tester) async {
-  final container = await pumpApp(tester);
+Future<(ProviderContainer, GoRouter)> _home(
+  WidgetTester tester, {
+  Duration chatDelay = Duration.zero,
+}) async {
+  final container = await pumpApp(
+    tester,
+    mocks: fastMocks(chatDelay: chatDelay),
+  );
   container
       .read(sessionProvider.notifier)
       .signedIn(
@@ -32,6 +38,49 @@ Future<(ProviderContainer, GoRouter)> _home(WidgetTester tester) async {
 Finder _tab(String label) => find.bySemanticsLabel(label);
 
 void main() {
+  testWidgets('chat shows pending messages and preserves a new draft', (
+    tester,
+  ) async {
+    const delay = Duration(seconds: 10);
+    final (_, router) = await _home(tester, chatDelay: delay);
+    router.go('/ai');
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'First question');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+    expect(find.text('First question'), findsOneWidget);
+    expect(find.text('Thinking...'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.pump(delay);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(field, 'Second question');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('Second question'), findsOneWidget);
+    expect(find.text('Thinking...'), findsOneWidget);
+    await tester.enterText(field, 'Next draft');
+    await tester.pump(delay);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, 'Next draft');
+    expect(find.text('Second question'), findsOneWidget);
+    expect(find.text('Thinking...'), findsNothing);
+
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.pump(delay);
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+  });
+
   testWidgets('Home opens Smart Syenu and history suggestions', (tester) async {
     await _home(tester);
     final card = find.byType(SmartSyenuHomeCard);

@@ -163,6 +163,20 @@ def test_recommendations_prefer_configured_lite_model(monkeypatch):
     ]
 
 
+def test_chat_uses_lite_first_and_falls_back(monkeypatch):
+    generate = Mock(side_effect=[TimeoutError(), SimpleNamespace(text='{"type":"chat","text":"Hi"}')])
+    monkeypatch.setattr(ai, "_get_client", lambda: SimpleNamespace(
+        models=SimpleNamespace(generate_content=generate)))
+    monkeypatch.setattr(ai.settings, "GEMINI_API_KEY", "test")
+    monkeypatch.setattr(ai.settings, "GEMINI_MODEL", "primary")
+    monkeypatch.setattr(ai.settings, "GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite")
+    reply = ai.chat_with_ai([{"role": "user", "text": "Hello"}], "[]", "{}")
+    assert reply["text"] == "Hi"
+    assert [call.kwargs["model"] for call in generate.call_args_list] == [
+        "gemini-3.1-flash-lite", "primary"
+    ]
+
+
 def test_fallback_shares_timeout(monkeypatch):
     generate = Mock(side_effect=[TimeoutError(), SimpleNamespace(text="{}")])
     monkeypatch.setattr(ai, "_get_client", lambda: SimpleNamespace(

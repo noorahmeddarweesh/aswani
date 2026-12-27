@@ -83,12 +83,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     children: [
                       for (final message in value.messages) ...[
                         ChatMessageBubble(message: message),
-                        if (message == value.latestAssistant &&
+                        if (!value.isLoading &&
+                            value.errorCode == null &&
+                            message == value.latestAssistant &&
                             message.suggestedReplies.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.sm),
                           SuggestedReplyChips(
                             replies: message.suggestedReplies,
                             onReply: (reply) async {
+                              FocusScope.of(context).unfocus();
                               final error = await vm.sendMessage(
                                 reply.label,
                                 itineraryId: value.lastItineraryId,
@@ -98,6 +101,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             },
                           ),
                         ],
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      if (value.outgoing case final message?) ...[
+                        ChatMessageBubble(message: message),
                         const SizedBox(height: AppSpacing.md),
                       ],
                       if (value.isLoading) ...[
@@ -154,15 +161,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _send(BuildContext context, ChatViewModel vm) async {
     final message = _controller.text.trim();
-    if (message.isEmpty) return;
+    if (message.isEmpty || !vm.canSend) return;
+    _controller.clear();
+    setState(() => _hasText = false);
+    FocusScope.of(context).unfocus();
     final error = await vm.sendMessage(message);
-    if (!context.mounted) return;
-    if (error == null) {
-      _controller.clear();
-      setState(() => _hasText = false);
-    } else {
-      _showError(context, error);
-    }
+    if (context.mounted && error != null) _showError(context, error);
   }
 
   void _showError(BuildContext context, String code) {

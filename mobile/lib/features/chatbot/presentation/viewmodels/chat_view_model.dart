@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/result/result.dart';
@@ -9,6 +11,7 @@ class ChatState {
     this.messages = const [],
     this.conversationId,
     this.isLoading = false,
+    this.outgoing,
     this.errorCode,
     this.failedMessage,
     this.failedIntent,
@@ -18,6 +21,7 @@ class ChatState {
   final List<ChatMessage> messages;
   final String? conversationId;
   final bool isLoading;
+  final ChatMessage? outgoing;
   final String? errorCode;
   final String? failedMessage;
   final String? failedIntent;
@@ -27,6 +31,7 @@ class ChatState {
     List<ChatMessage>? messages,
     String? conversationId,
     bool? isLoading,
+    ChatMessage? outgoing,
     String? errorCode,
     bool clearError = false,
     String? failedMessage,
@@ -36,6 +41,7 @@ class ChatState {
     messages: messages ?? this.messages,
     conversationId: conversationId ?? this.conversationId,
     isLoading: isLoading ?? this.isLoading,
+    outgoing: outgoing ?? this.outgoing,
     errorCode: clearError ? null : (errorCode ?? this.errorCode),
     failedMessage: failedMessage ?? this.failedMessage,
     failedIntent: failedIntent ?? this.failedIntent,
@@ -78,8 +84,14 @@ class ChatViewModel extends AsyncNotifier<ChatState> {
         Error(:final failure) => throw failure,
       };
     }
-    if (initialMessage != null) {
-      return _send(state, initialMessage!, intent: intent);
+    final prompt = initialMessage?.trim();
+    if (prompt != null && prompt.isNotEmpty) {
+      // Publish the conversation before starting the first network request.
+      unawaited(
+        Future<void>(() async {
+          if (ref.mounted) await sendMessage(prompt, intent: intent);
+        }),
+      );
     }
     return state;
   }
@@ -116,18 +128,31 @@ class ChatViewModel extends AsyncNotifier<ChatState> {
     };
   }
 
+  bool get canSend => state.value?.isLoading == false;
+
   Future<String?> sendMessage(
     String message, {
     String? intent,
     String? itineraryId,
   }) async {
     final current = state.value;
-    if (current == null || current.isLoading) return null;
-    state = AsyncValue.data(
-      current.copyWith(isLoading: true, clearError: true),
+    if (current == null || current.isLoading || message.trim().isEmpty) {
+      return null;
+    }
+    // Keep the local bubble separate from persisted history. A retry replaces it.
+    final pending = current.copyWith(
+      isLoading: true,
+      clearError: true,
+      outgoing: ChatMessage(
+        id: 'pending',
+        role: ChatMessageRole.user,
+        text: message,
+        createdAt: DateTime.now().toUtc().toIso8601String(),
+      ),
     );
+    state = AsyncValue.data(pending);
     final next = await _send(
-      current,
+      pending,
       message,
       intent: intent,
       itineraryId: itineraryId,
