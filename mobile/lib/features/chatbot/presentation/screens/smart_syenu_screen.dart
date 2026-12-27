@@ -204,7 +204,9 @@ class _HeroPrompt extends StatelessWidget {
                 Text(
                   l10n.smartSyenuHeroSubtitle,
                   style: context.text.bodyMedium?.copyWith(
-                    color: context.palette.onBrandSurface.withValues(alpha: 0.88),
+                    color: context.palette.onBrandSurface.withValues(
+                      alpha: 0.88,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
