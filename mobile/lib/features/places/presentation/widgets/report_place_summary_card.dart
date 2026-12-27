@@ -17,6 +17,7 @@ class ReportPlaceSummaryCard extends StatelessWidget {
     final strings = PlacesStrings.of(context);
     final lang = Localizations.localeOf(context).languageCode;
 
+    final place = this.place;
     final name = place?.name(lang) ?? '';
     final location = place?.location(lang) ?? '';
     final imagePath = place?.imagePath ?? '';
@@ -34,8 +35,13 @@ class ReportPlaceSummaryCard extends StatelessWidget {
             child: SizedBox(
               width: 48,
               height: 48,
-              child: imagePath.isNotEmpty
-                  ? AppImage(imagePath, fit: BoxFit.cover)
+              child: place != null
+                  ? AppImage(
+                      imagePath,
+                      placeName: place.nameEn,
+                      placeId: place.id,
+                      fit: BoxFit.cover,
+                    )
                   : Container(color: context.palette.surfaceMuted),
             ),
           ),

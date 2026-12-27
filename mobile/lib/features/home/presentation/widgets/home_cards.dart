@@ -20,7 +20,7 @@ class HomeHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     return ClipRRect(
       borderRadius: AppRadii.xlAll,
       child: Stack(
@@ -293,7 +293,12 @@ class CuratedPlaceCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    AppImage(place.imagePath, borderRadius: AppRadii.lgAll),
+                    AppImage(
+                      place.imagePath,
+                      placeName: place.nameEn,
+                      placeId: place.id,
+                      borderRadius: AppRadii.lgAll,
+                    ),
                     PositionedDirectional(
                       top: AppSpacing.xs,
                       end: AppSpacing.xs,
@@ -359,7 +364,7 @@ class StoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     // Grows with the text (large system font sizes), never shorter than 200.
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 200),

@@ -4,7 +4,11 @@ app/routers/places.py
 Places exploration, search, curated highlights, and detailed place views.
 """
 from typing import Literal, Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request, Response
+from app.core.config import settings
+from app.core.deps import get_current_user_id
+from app.core.limiter import limiter
+from app.services import place_photos
 from sqlalchemy.orm import Session
 
 from app.core.deps import Pagination, get_db, optional_user_id
@@ -37,6 +41,20 @@ def curated(
 ):
     items = places_service.curated(db, user_id)
     return ok(items)
+
+
+@router.get("/photos/catalog")
+def photos_catalog():
+    return ok({"photos": place_photos.catalog(),
+               "venue_lookup": bool(settings.GOOGLE_PLACES_API_KEY)})
+
+
+@router.get("/{place_id}/photo")
+@limiter.limit("30/minute")
+def photo(request: Request, response: Response, place_id: str,
+          user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return ok({"photo": place_photos.venue_photo(db, place_id)})
 
 
 @router.get("/{place_id}")

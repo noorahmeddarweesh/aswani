@@ -266,7 +266,7 @@ class _EditorsPickCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = Localizations.localeOf(context).languageCode;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     // Grows with the text (large system font sizes), never shorter than 210.
     return GestureDetector(
       onTap: () => context.push(PlacesRoutes.place(place.id)),
@@ -276,7 +276,13 @@ class _EditorsPickCard extends StatelessWidget {
           borderRadius: AppRadii.xlAll,
           child: Stack(
             children: [
-              Positioned.fill(child: AppImage(place.imagePath)),
+              Positioned.fill(
+                child: AppImage(
+                  place.imagePath,
+                  placeName: place.nameEn,
+                  placeId: place.id,
+                ),
+              ),
               const Positioned.fill(child: PhotoScrim(strength: 0.8)),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),

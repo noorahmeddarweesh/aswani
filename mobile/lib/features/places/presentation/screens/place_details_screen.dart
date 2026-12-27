@@ -2,6 +2,7 @@ import 'package:aswani/core/errors/failure.dart';
 import 'package:aswani/shared/extensions/context_x.dart';
 import 'package:aswani/shared/widgets/bookmark_icon.dart';
 import 'package:aswani/shared/widgets/motion.dart';
+import 'package:aswani/shared/widgets/place_photo.dart';
 import 'package:aswani/shared/widgets/state_views.dart';
 import 'package:aswani/shared/utils/share.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -106,6 +107,8 @@ class PlaceDetailsScreen extends ConsumerWidget {
               PlaceHeroCarousel(
                 images: place.images,
                 fallbackImage: place.imagePath,
+                placeName: place.nameEn,
+                placeId: place.id,
                 isBookmarked: place.isBookmarked,
                 showOverlay: false,
               ),
@@ -157,6 +160,7 @@ class PlaceDetailsScreen extends ConsumerWidget {
                             place.name(lang),
                             style: context.text.headlineLarge,
                           ),
+                          PlacePhotoSource(name: place.nameEn, id: place.id),
                           const SizedBox(height: 8),
 
                           // Location Row (MapPin icon + text)

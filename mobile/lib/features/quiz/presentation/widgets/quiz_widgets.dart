@@ -76,7 +76,7 @@ class FeaturedQuizCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     return PressableScale(
       child: Semantics(
         button: true,

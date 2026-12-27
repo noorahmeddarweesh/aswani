@@ -19,6 +19,8 @@ class PlaceHeroCarousel extends StatefulWidget {
     super.key,
     required this.images,
     required this.fallbackImage,
+    this.placeId,
+    this.placeName,
     required this.isBookmarked,
     this.showOverlay = true,
     this.onBackTap,
@@ -29,6 +31,8 @@ class PlaceHeroCarousel extends StatefulWidget {
 
   final List<String> images;
   final String fallbackImage;
+  final String? placeId;
+  final String? placeName;
   final bool isBookmarked;
   final bool showOverlay;
   final VoidCallback? onBackTap;
@@ -46,9 +50,17 @@ class _PlaceHeroCarouselState extends State<PlaceHeroCarousel> {
 
   List<String> get _effectiveImages {
     if (widget.images.isNotEmpty) {
-      return widget.images.take(6).toList();
+      final originals = widget.images
+          .where(
+            (path) =>
+                !path.contains('images.unsplash.com') &&
+                !path.contains('picsum.photos'),
+          )
+          .take(6)
+          .toList();
+      if (originals.isNotEmpty) return originals;
     }
-    if (widget.fallbackImage.isNotEmpty) {
+    if (widget.fallbackImage.isNotEmpty || widget.placeName != null) {
       return [widget.fallbackImage];
     }
     return const [];
@@ -119,7 +131,12 @@ class _PlaceHeroCarouselState extends State<PlaceHeroCarousel> {
               },
               itemBuilder: (context, index) {
                 return SizedBox.expand(
-                  child: AppImage(effectiveImages[index], fit: BoxFit.cover),
+                  child: AppImage(
+                    effectiveImages[index],
+                    placeName: index == 0 ? widget.placeName : null,
+                    placeId: widget.placeId,
+                    fit: BoxFit.cover,
+                  ),
                 );
               },
             )

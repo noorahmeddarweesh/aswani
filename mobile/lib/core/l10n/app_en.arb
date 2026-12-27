@@ -1445,6 +1445,7 @@
   "settingsAccount": "ACCOUNT",
   "settingsAppPreferences": "APP PREFERENCES",
   "settingsChangePassword": "Change password",
+  "settingsDarkMode": "Dark mode",
   "settingsDeleteAccount": "Delete account",
   "settingsDeleteConfirm": "Request deletion",
   "settingsDeleteMessage": "This will request deletion of your data. It cannot be undone once completed.",

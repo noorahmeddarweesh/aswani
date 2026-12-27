@@ -24,7 +24,7 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
 
     return Scaffold(
       backgroundColor: context.palette.brandSurface,
@@ -145,7 +145,7 @@ class _LanguageChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     return Material(
       color: onPhoto.withValues(alpha: 0.18),
       shape: StadiumBorder(

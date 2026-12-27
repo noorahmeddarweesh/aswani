@@ -234,12 +234,9 @@ class MainNavFrame extends ConsumerWidget {
         resizeToAvoidBottomInset: false,
         body: page,
         floatingActionButton: plus,
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            border: Border(top: border),
-          ),
+        floatingActionButtonLocation: const _DiscoveryDock(),
+        bottomNavigationBar: CustomPaint(
+          painter: _BarPainter(context.colors.surface, border.color),
           child: SafeArea(
             top: false,
             // Labels grow with the system text size, but only up to 1.3x so
@@ -269,6 +266,53 @@ class MainNavFrame extends ConsumerWidget {
   }
 }
 
+class _DiscoveryDock extends FloatingActionButtonLocation {
+  const _DiscoveryDock();
+  static const inset = 8.0;
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry geometry) =>
+      FloatingActionButtonLocation.centerDocked.getOffset(geometry) +
+      const Offset(0, inset);
+}
+
+class _BarPainter extends CustomPainter {
+  const _BarPainter(this.surface, this.edge);
+  final Color surface;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width / 2;
+    // A 34 px radius leaves six pixels of space around the button.
+    const y = _DiscoveryDock.inset;
+    final rim = Path()
+      ..moveTo(0, 0)
+      ..lineTo(x - 52, 0)
+      ..cubicTo(x - 40, 0, x - 36, 0, x - 34, y + 4)
+      ..cubicTo(x - 32, y + 22, x - 19, y + 34, x, y + 34)
+      ..cubicTo(x + 19, y + 34, x + 32, y + 22, x + 34, y + 4)
+      ..cubicTo(x + 36, 0, x + 40, 0, x + 52, 0)
+      ..lineTo(size.width, 0);
+    final bar = Path.from(rim)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(bar, Paint()..color = surface);
+    canvas.drawPath(
+      rim,
+      Paint()
+        ..color = edge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) =>
+      old.surface != surface || old.edge != edge;
+}
+
 /// The navy "+" in the middle of the bar; turns into "x" while the menu is
 /// open.
 class _PlusButton extends StatelessWidget {
@@ -292,13 +336,12 @@ class _PlusButton extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onPressed,
             child: Container(
-              width: 60,
-              height: 60,
+              width: 56,
+              height: 56,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: context.colors.primary,
-                borderRadius: AppRadii.lgAll,
-                border: Border.all(color: context.colors.surface, width: 6),
+                shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
                     color: context.colors.primary.withValues(alpha: 0.22),
@@ -315,7 +358,9 @@ class _PlusButton extends StatelessWidget {
                 curve: AppMotion.standard,
                 child: Icon(
                   LucideIcons.plus,
-                  color: context.palette.accentGold,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? context.colors.onPrimary
+                      : context.palette.accentGold,
                   size: 26,
                 ),
               ),

@@ -167,7 +167,7 @@ class OnboardingHero extends StatelessWidget {
             bottomLeft: Radius.circular(28),
             bottomRight: Radius.circular(28),
           );
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
 
     return Container(
       decoration: BoxDecoration(

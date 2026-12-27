@@ -105,7 +105,7 @@ class _Dots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.colors.onPrimary;
+    final color = context.palette.onBrandSurface;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

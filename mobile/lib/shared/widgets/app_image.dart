@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../extensions/context_x.dart';
+import 'place_photo.dart';
 
 /// Shows an image from `assets/images/`. When the file is not there yet,
 /// draws a branded placeholder instead, so screens can be built and reviewed
@@ -17,12 +18,16 @@ class AppImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.borderRadius,
     this.semanticLabel,
+    this.placeName,
+    this.placeId,
   });
 
   final String path;
   final BoxFit fit;
   final BorderRadius? borderRadius;
   final String? semanticLabel;
+  final String? placeName;
+  final String? placeId;
 
   /// Images bundled with the app, read once at startup by [preload].
   /// Null (tests) means "unknown": try to load and fall back on error.
@@ -41,6 +46,22 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (placeName case final String name) {
+      final matched = PlacePhoto(
+        name: name,
+        id: placeId,
+        fit: fit,
+        fallback:
+            path.isEmpty ||
+                path.contains('images.unsplash.com') ||
+                path.contains('picsum.photos')
+            ? const _ImagePlaceholder()
+            : AppImage(path, fit: fit, semanticLabel: semanticLabel),
+      );
+      return borderRadius == null
+          ? matched
+          : ClipRRect(borderRadius: borderRadius!, child: matched);
+    }
     // A photo just picked on this phone (before upload): a file path on
     // mobile, a `blob:` URL on the web.
     final picked =
@@ -144,9 +165,9 @@ class PhotoScrim extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          stops: const [0.25, 1],
+          stops: const [0, 1],
           colors: [
-            dark.withValues(alpha: 0),
+            dark.withValues(alpha: strength * 0.42),
             dark.withValues(alpha: strength),
           ],
         ),

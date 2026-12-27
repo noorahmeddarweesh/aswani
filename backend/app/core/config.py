@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     RESET_CODE_MAX_ATTEMPTS: int = 5
 
     # ── AI / Gemini ─────────────────────────────────────────────────────────
+    GOOGLE_PLACES_API_KEY: str = ""
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.8-flash"
     GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"

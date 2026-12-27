@@ -35,7 +35,12 @@ class PlaceListTile extends StatelessWidget {
             SizedBox(
               width: 90,
               height: 84,
-              child: AppImage(place.imagePath, borderRadius: AppRadii.lgAll),
+              child: AppImage(
+                place.imagePath,
+                placeName: place.nameEn,
+                placeId: place.id,
+                borderRadius: AppRadii.lgAll,
+              ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

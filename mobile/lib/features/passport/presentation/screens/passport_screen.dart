@@ -189,7 +189,7 @@ class _PassportCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final palette = context.palette;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     final lang = Localizations.localeOf(context).languageCode;
     final session = ref.watch(sessionProvider);
     final percent = (summary.progress * 100).round();

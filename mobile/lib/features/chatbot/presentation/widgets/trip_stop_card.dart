@@ -83,7 +83,12 @@ class TripStopCard extends StatelessWidget {
                   SizedBox(
                     width: 92,
                     height: 92,
-                    child: AppImage(stop.image, borderRadius: AppRadii.mdAll),
+                    child: AppImage(
+                      stop.image,
+                      placeName: stop.name,
+                      placeId: stop.placeId,
+                      borderRadius: AppRadii.mdAll,
+                    ),
                   ),
                 ],
               ),

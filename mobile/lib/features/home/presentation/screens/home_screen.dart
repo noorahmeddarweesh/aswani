@@ -79,7 +79,12 @@ class HomeScreen extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: SizedBox.square(
                   dimension: 48,
-                  child: AppImage(p.imagePath, borderRadius: AppRadii.mdAll),
+                  child: AppImage(
+                    p.imagePath,
+                    placeName: p.nameEn,
+                    placeId: p.id,
+                    borderRadius: AppRadii.mdAll,
+                  ),
                 ),
                 title: Text(p.name(lang)),
                 subtitle: Text(p.city(lang)),

@@ -125,7 +125,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     final t = totals;
     return Stack(
       clipBehavior: Clip.none,

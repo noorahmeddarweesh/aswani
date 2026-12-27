@@ -152,7 +152,11 @@ class _Destination extends ConsumerWidget {
       photo: Stack(
         fit: StackFit.expand,
         children: [
-          AppImage(gem.image, semanticLabel: d.name(lang)),
+          AppImage(
+            gem.image,
+            placeName: d.name('en'),
+            semanticLabel: d.name(lang),
+          ),
           PositionedDirectional(
             end: AppSpacing.md,
             bottom: PhotoSheetPage.overlap + AppSpacing.md,

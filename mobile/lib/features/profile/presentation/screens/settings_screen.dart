@@ -119,6 +119,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final palette = context.palette;
     // The language shows at once from the phone; the rest from the server.
     final language = ref.watch(localeProvider).languageCode;
+    final dark = ref.watch(themeModeProvider) == ThemeMode.dark;
+    void setDark(bool enabled) => ref
+        .read(themeModeProvider.notifier)
+        .setMode(enabled ? ThemeMode.dark : ThemeMode.light);
     final settings = ref.watch(settingsProvider);
     final notifications = settings.value?.notificationsEnabled;
 
@@ -202,6 +206,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   SettingsTile(
+                    icon: LucideIcons.moon,
+                    title: l10n.settingsDarkMode,
+                    onTap: () => setDark(!dark),
+                    trailing: Switch(
+                      key: const ValueKey('darkMode'),
+                      activeTrackColor: palette.link,
+                      value: dark,
+                      onChanged: setDark,
+                    ),
+                  ),
+                  SettingsTile(
                     icon: LucideIcons.bell,
                     title: l10n.settingsNotifications,
                     onTap: notifications == null
@@ -213,6 +228,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Switch(
+                            key: const ValueKey('notifications'),
                             activeTrackColor: palette.link,
                             value: notifications,
                             onChanged: _setNotifications,

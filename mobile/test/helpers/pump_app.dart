@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:aswani/app.dart';
+import 'package:aswani/shared/widgets/place_photo.dart';
 import 'package:aswani/core/location/location_service.dart';
 import 'package:aswani/core/config/retry_policy.dart';
 import 'package:aswani/features/challenges/challenges_providers.dart';
@@ -62,6 +63,7 @@ List<Override> fastMocks({
   NotificationsDataSource? notifications,
   LocationService location = const UnsupportedLocationService(),
 }) => [
+  photoCatalogProvider.overrideWith((ref) async => PhotoCatalog([], false)),
   isOnlineProvider.overrideWith((ref) => network ?? Stream.value(true)),
   authDataSourceProvider.overrideWithValue(
     AuthMockDataSource(delay: Duration.zero),

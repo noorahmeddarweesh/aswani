@@ -879,6 +879,7 @@
   "settingsAccount": "الحساب",
   "settingsAppPreferences": "تفضيلات التطبيق",
   "settingsChangePassword": "تغيير كلمة المرور",
+  "settingsDarkMode": "الوضع الداكن",
   "settingsDeleteAccount": "حذف الحساب",
   "settingsDeleteConfirm": "طلب الحذف",
   "settingsDeleteMessage": "سيتم إرسال طلب لحذف بياناتك، ولا يمكن التراجع عنه بعد إتمامه.",

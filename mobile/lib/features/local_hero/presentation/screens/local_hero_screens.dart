@@ -112,7 +112,7 @@ class LocalHeroScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     final criteria = [
       l10n.heroCriteriaInfo,
       l10n.heroCriteriaPhotos,

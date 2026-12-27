@@ -120,7 +120,11 @@ class _Body extends ConsumerWidget {
     }
 
     return PhotoSheetPage(
-      photo: AppImage(stamp.image, semanticLabel: stamp.name(lang)),
+      photo: AppImage(
+        stamp.image,
+        placeName: stamp.name('en'),
+        semanticLabel: stamp.name(lang),
+      ),
       child: MaxWidthBox(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(

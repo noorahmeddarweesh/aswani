@@ -220,7 +220,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
-    final onPhoto = context.colors.onPrimary;
+    final onPhoto = context.palette.onBrandSurface;
     final g = featured.gem;
     const shape = BorderRadiusDirectional.only(
       topStart: Radius.circular(72),

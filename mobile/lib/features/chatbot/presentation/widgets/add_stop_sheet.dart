@@ -66,6 +66,8 @@ class AddStopSheet extends ConsumerWidget {
                                         height: 72,
                                         child: AppImage(
                                           place.imagePath,
+                                          placeName: place.nameEn,
+                                          placeId: place.id,
                                           borderRadius: AppRadii.mdAll,
                                         ),
                                       ),

@@ -38,7 +38,11 @@ class SuggestionCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                AppImage(place.imagePath),
+                AppImage(
+                  place.imagePath,
+                  placeName: place.nameEn,
+                  placeId: place.id,
+                ),
                 Positioned(
                   left: AppSpacing.md,
                   top: AppSpacing.md,

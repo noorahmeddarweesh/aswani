@@ -154,7 +154,7 @@ class StampPostcard extends StatelessWidget {
                         if (secret)
                           ColoredBox(color: palette.selectedTint)
                         else
-                          AppImage(stamp.image),
+                          AppImage(stamp.image, placeName: stamp.name('en')),
                         PositionedDirectional(
                           start: 0,
                           end: 0,
@@ -242,7 +242,11 @@ class RecentStampTile extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       onTap: onTap,
-      leading: AppImage(stamp.image, borderRadius: AppRadii.mdAll).sized(56),
+      leading: AppImage(
+        stamp.image,
+        placeName: stamp.name('en'),
+        borderRadius: AppRadii.mdAll,
+      ).sized(56),
       title: Text(stamp.name(lang)),
       subtitle: Text(
         context.l10n.stampCollectedOn(formatDay(context, stamp.collectedAt!)),

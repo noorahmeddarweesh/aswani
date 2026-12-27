@@ -109,10 +109,25 @@ void main() {
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(mock.lastSettingsPatch, {'language': 'ar'});
 
-    await tester.tap(find.byType(Switch));
+    final notifications = find.byKey(const ValueKey('notifications'));
+    await tester.ensureVisible(notifications);
+    await tester.tap(notifications);
     await tester.pumpAndSettle();
     expect(mock.lastSettingsPatch, {'notifications_enabled': false});
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<Switch>(notifications).value, isFalse);
+  });
+
+  testWidgets('dark mode switches immediately in settings', (tester) async {
+    final (container, _) = await _open(tester, '/profile/settings');
+    final toggle = find.byKey(const ValueKey('darkMode'));
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(container.read(themeModeProvider), ThemeMode.dark);
+    expect(Theme.of(tester.element(toggle)).brightness, Brightness.dark);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(container.read(themeModeProvider), ThemeMode.light);
   });
 
   testWidgets('log out asks first, then goes to Welcome', (tester) async {
