@@ -15,7 +15,6 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.db.models import (
-    Bookmark,
     Conversation,
     Itinerary,
     ItineraryStop,
@@ -25,7 +24,7 @@ from app.db.models import (
     UserPreferences,
     utcnow,
 )
-from app.services import ai_service
+from app.services import ai_service, recommendation_ranking as ranking
 from app.services.places_service import place_to_dict
 
 logger = logging.getLogger(__name__)
@@ -44,47 +43,33 @@ def get_recommendations(
 ) -> tuple[list[dict], int]:
     prefs = db.get(UserPreferences, user_id)
 
-    candidates, total = ai_service.candidate_page(db, interest, q, prefs, page, limit)
-    if not candidates:
+    candidates, saved = ranking.ranked_candidates(db, user_id, prefs, interest, q)
+    total = len(candidates)
+    start = (page - 1) * limit
+    if start >= total:
         return [], total
 
-    rankings = ai_service.rank_recommendations(candidates, prefs, language, count=len(candidates))
-    rec_map = {c.id: c for c in candidates}
-    # Ignore unknown/duplicate IDs and retain candidates omitted by the model.
+    # Only the strongest candidates go to Gemini. Keep the locally ranked tail
+    # available for discovery without increasing inference cost on deeper pages.
     reasons = {}
-    for item in rankings:
-        if isinstance(item, dict) and isinstance(item.get("rec_id"), str):
-            if item["rec_id"] in rec_map and isinstance(item.get("reason"), str):
-                reasons.setdefault(item["rec_id"], item["reason"])
-    for rec in candidates:
-        reasons.setdefault(rec.id, rec.place_name)
-
-    bookmarked_ids = _bookmarked_place_ids(db, user_id, [
-        c.place_id for c in candidates if c.place_id
-    ])
+    if start < ranking.SHORTLIST:
+        top = candidates[:ranking.SHORTLIST]
+        reasons = ranking.rerank(user_id, top, prefs, language, interest, q)
+        by_id = {rec.id: rec for rec in top}
+        candidates[:len(top)] = [by_id[rid] for rid in reasons] + [
+            rec for rec in top if rec.id not in reasons
+        ]
 
     results = []
-    for rec_id, reason in reasons.items():
-        rec = rec_map[rec_id]
-        place_dict = place_to_dict(rec.place, rec.place_id in bookmarked_ids)
+    for rec in candidates[start:start + limit]:
+        place = place_to_dict(rec.place, rec.place_id in saved)
         results.append({
-            "place": place_dict,
-            "location_label": rec.address or (place_dict.get("city_ar") if language == "ar" else place_dict.get("city_en", "Aswan")),
-            "reason": reason,
+            "place": place,
+            "location_label": rec.address or place["city_ar" if language == "ar" else "city_en"],
+            "reason": reasons.get(rec.id) or ranking.local_reason(rec, prefs, language, interest),
+            "reason_source": "gemini" if rec.id in reasons else "local",
         })
-
     return results, total
-
-
-def _bookmarked_place_ids(db: Session, user_id: str, place_ids: list[str]) -> set[str]:
-    if not place_ids:
-        return set()
-    rows = db.scalars(
-        select(Bookmark.place_id).where(
-            Bookmark.user_id == user_id, Bookmark.place_id.in_(place_ids)
-        )
-    ).all()
-    return set(rows)
 
 
 def chat(

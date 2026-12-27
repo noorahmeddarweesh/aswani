@@ -44,6 +44,15 @@ void main() {
     await tester.tap(interest);
     await tester.pumpAndSettle();
     expect(find.text('Suggestions'), findsOneWidget);
+    final search = find.byType(TextField);
+    await tester.enterText(search, 'no match');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('No suggestions for this interest yet.'), findsOneWidget);
+    await tester.enterText(search, 'Philae');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('Philae Temple'), findsOneWidget);
   });
 
   testWidgets('bar: Home, Explore, +, Community, Profile', (tester) async {

@@ -20,11 +20,13 @@ class RecommendationItem {
     required this.place,
     required this.locationLabel,
     required this.reason,
+    this.reasonSource,
   });
 
   final Place place;
   final String locationLabel;
   final String reason;
+  final String? reasonSource;
 }
 
 class RecommendationPage {

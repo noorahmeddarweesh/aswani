@@ -7,5 +7,6 @@ extension RecommendationMapper on RecommendationItemDto {
     place: place.toEntity(),
     locationLabel: locationLabel,
     reason: reason,
+    reasonSource: reasonSource,
   );
 }

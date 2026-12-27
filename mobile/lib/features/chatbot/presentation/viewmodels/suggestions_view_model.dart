@@ -19,7 +19,9 @@ class SuggestionsState {
 }
 
 class SuggestionsViewModel extends AsyncNotifier<SuggestionsState> {
-  SuggestionsViewModel(this._interest);
+  SuggestionsViewModel(this._interest, this._query);
+
+  final String _query;
 
   final String _interest;
   bool _loadingMore = false;
@@ -31,7 +33,10 @@ class SuggestionsViewModel extends AsyncNotifier<SuggestionsState> {
     final result = await ref
         .read(recommendationsRepositoryProvider)
         .getRecommendations(
-          interest: RecommendationInterest.fromWire(_interest),
+          query: _query.isEmpty ? null : _query,
+          interest: _interest.isEmpty
+              ? null
+              : RecommendationInterest.fromWire(_interest),
           page: page,
           limit: 10,
         );
@@ -61,7 +66,10 @@ class SuggestionsViewModel extends AsyncNotifier<SuggestionsState> {
     final result = await ref
         .read(recommendationsRepositoryProvider)
         .getRecommendations(
-          interest: RecommendationInterest.fromWire(_interest),
+          query: _query.isEmpty ? null : _query,
+          interest: _interest.isEmpty
+              ? null
+              : RecommendationInterest.fromWire(_interest),
           page: current.page.page + 1,
           limit: current.page.limit,
         );
@@ -114,6 +122,7 @@ class SuggestionsViewModel extends AsyncNotifier<SuggestionsState> {
                         place: value,
                         locationLabel: recommendation.locationLabel,
                         reason: recommendation.reason,
+                        reasonSource: recommendation.reasonSource,
                       )
                     : recommendation,
             ],

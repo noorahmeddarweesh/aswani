@@ -17,7 +17,7 @@ enum Interest {
 
 enum TravelStyle { calm, adventurous, cultural, social, hidden, mix }
 
-enum Companions { solo, friends, family, partner, group, mayChange }
+enum Companions { solo, friends, family, partner, group, mayChange, kids }
 
 enum Need {
   findingPlaces,
@@ -26,6 +26,7 @@ enum Need {
   localGuides,
   activities,
   localServices,
+  wheelchair,
 }
 
 /// Everything the user chose in the 8 personalisation steps. Any answer may

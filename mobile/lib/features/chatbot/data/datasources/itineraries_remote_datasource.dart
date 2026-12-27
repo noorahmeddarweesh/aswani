@@ -9,8 +9,7 @@ class ItinerariesRemoteDataSource implements ItinerariesDataSource {
 
   final Dio _client;
 
-  Options get _longRequest =>
-      Options(receiveTimeout: aiReceiveTimeout);
+  Options get _longRequest => Options(receiveTimeout: aiReceiveTimeout);
 
   @override
   Future<ItineraryDto> getItinerary(String id) => apiCall(() async {

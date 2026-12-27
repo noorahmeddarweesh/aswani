@@ -103,6 +103,13 @@ class SuggestionCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
+                if (item.reasonSource != null)
+                  Text(
+                    item.reasonSource == 'gemini'
+                        ? context.l10n.suggestionsAi
+                        : context.l10n.suggestionsLocal,
+                    style: context.text.bodySmall,
+                  ),
                 Text(item.reason, style: context.text.bodyMedium),
                 const SizedBox(height: AppSpacing.md),
                 Row(

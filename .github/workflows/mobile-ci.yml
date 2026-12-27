@@ -2,10 +2,10 @@ name: Mobile CI
 
 on:
   pull_request:
-    branches: [main, "Sprint-*"]
+    branches: [main, "Sprint-*", "sprint_*"]
     paths: ["mobile/**", ".github/workflows/mobile-ci.yml"]
   push:
-    branches: [main, "Sprint-*"]
+    branches: [main, "Sprint-*", "sprint_*"]
     paths: ["mobile/**", ".github/workflows/mobile-ci.yml"]
 
 defaults:

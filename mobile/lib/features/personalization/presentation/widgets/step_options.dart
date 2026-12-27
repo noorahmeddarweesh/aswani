@@ -185,6 +185,11 @@ extension PersonalizationOptions on AppLocalizations {
       title: withFamilyTitle,
       subtitle: withFamilySubtitle,
     ),
+    Companions.kids => (
+      icon: LucideIcons.users,
+      title: withKidsTitle,
+      subtitle: withKidsSubtitle,
+    ),
     Companions.partner => (
       icon: LucideIcons.heart,
       title: withPartnerTitle,
@@ -227,6 +232,11 @@ extension PersonalizationOptions on AppLocalizations {
       icon: LucideIcons.calendar,
       title: needActivitiesTitle,
       subtitle: needActivitiesSubtitle,
+    ),
+    Need.wheelchair => (
+      icon: LucideIcons.accessibility,
+      title: needWheelchairTitle,
+      subtitle: needWheelchairSubtitle,
     ),
     Need.localServices => (
       icon: LucideIcons.settings,

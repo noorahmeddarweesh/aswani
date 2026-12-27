@@ -19,7 +19,7 @@ class RecommendationsRemoteDataSource implements RecommendationsDataSource {
     final response = await _client.get<Map<String, dynamic>>(
       '/ai/recommendations',
       queryParameters: {
-        'interest': interest,
+        if (interest.isNotEmpty) 'interest': interest,
         'q': ?query,
         'page': page,
         'limit': limit,

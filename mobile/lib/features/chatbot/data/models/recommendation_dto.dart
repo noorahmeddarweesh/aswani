@@ -5,6 +5,7 @@ class RecommendationItemDto {
     required this.place,
     required this.locationLabel,
     required this.reason,
+    this.reasonSource,
   });
 
   factory RecommendationItemDto.fromJson(Map<String, dynamic> json) =>
@@ -12,11 +13,13 @@ class RecommendationItemDto {
         place: PlaceDto.fromJson(json['place'] as Map<String, dynamic>),
         locationLabel: json['location_label'] as String,
         reason: json['reason'] as String,
+        reasonSource: json['reason_source'] as String?,
       );
 
   final PlaceDto place;
   final String locationLabel;
   final String reason;
+  final String? reasonSource;
 }
 
 class RecommendationMetaDto {

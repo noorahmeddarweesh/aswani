@@ -13,12 +13,13 @@ from typing import Optional
 
 from google import genai
 from google.genai import errors, types
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import settings
 from app.core.errors import AppError
 from app.db.models import (
+    Place,
     PlaceRecommendationData,
     UserPreferences,
 )
@@ -39,12 +40,17 @@ def _get_client() -> genai.Client:
     return _client
 
 
-def _generate(prompt_parts: list[str], *, temperature: float = 0.7) -> str:
+def _generate(
+    prompt_parts: list[str], *, temperature: float = 0.7, prefer_lite: bool = False,
+) -> str:
     client = _get_client()
     deadline = time.monotonic() + settings.AI_REQUEST_TIMEOUT
     models = [settings.GEMINI_MODEL]
     if settings.GEMINI_FALLBACK_MODEL and settings.GEMINI_FALLBACK_MODEL not in models:
         models.append(settings.GEMINI_FALLBACK_MODEL)
+    if prefer_lite:
+        # Short structured recommendation lists can use the lower latency model.
+        models.sort(key=lambda model: "flash-lite" not in model)
     for index, model in enumerate(models):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -84,11 +90,16 @@ def _generate(prompt_parts: list[str], *, temperature: float = 0.7) -> str:
 
 INTEREST_TO_CATEGORIES = {
     "history": ["Landmark", "Cultural Landmark", "Historical Landmark"],
-    "nubian": ["Island", "Landmark", "Restaurant", "Cafe"],
+    "nubian": ["Island", "Landmark", "Restaurant", "Cafe", "Cultural Landmark", "Museum"],
     "nature": ["Island", "Landmark"],
     "food": ["Restaurant", "Cafe"],
     "activities": ["Island", "Landmark", "Tourist Attraction"],
 }
+
+ACTIVITY_TAGS = (
+    "boat", "sailing", "felucca", "cruise", "hiking", "walking", "tour",
+    "sightseeing", "birds", "wildlife", "shopping", "photography", "kayaking",
+)
 
 INTEREST_TO_FLAGS = {
     "history": {"historical": True},
@@ -96,8 +107,7 @@ INTEREST_TO_FLAGS = {
 }
 
 
-def _build_candidate_query(
-    db: Session,
+def build_candidate_query(
     interest: Optional[str],
     q: Optional[str],
     user_prefs: Optional[UserPreferences],
@@ -114,32 +124,41 @@ def _build_candidate_query(
     if flags.get("nature"):
         stmt = stmt.where(PlaceRecommendationData.nature.is_(True))
 
+    rec = PlaceRecommendationData
+    tags = cast(rec.tags, String)
+    if interest == "nubian":
+        stmt = stmt.where(or_(
+            rec.place.has(Place.category == "nubian"),
+            *(field.ilike(f"%{word}%") for field in (rec.place_name, tags)
+              for word in ("nubian", "نوبى", "نوبي", "النوبة")),
+        ))
+    if interest == "activities":
+        stmt = stmt.where(or_(
+            rec.category == "Tourist Attraction",
+            *(tags.ilike(f'%"{tag}"%') for tag in ACTIVITY_TAGS),
+        ))
     if q and q.strip():
-        like = f"%{q.strip()}%"
-        stmt = stmt.where(PlaceRecommendationData.place_name.ilike(like))
+        term = q.strip()
+        stmt = stmt.where(or_(
+            rec.place_name.icontains(term, autoescape=True),
+            rec.place.has(or_(Place.name_en.icontains(term, autoescape=True),
+                              Place.name_ar.icontains(term, autoescape=True))),
+        ))
 
     if user_prefs:
-        if user_prefs.persona == "student":
+        if user_prefs.purpose == "studying":
             stmt = stmt.where(PlaceRecommendationData.suitable_for_students.is_(True))
         if user_prefs.companions == "family":
             stmt = stmt.where(PlaceRecommendationData.suitable_for_family.is_(True))
         if user_prefs.companions == "kids":
             stmt = stmt.where(PlaceRecommendationData.suitable_for_kids.is_(True))
         if user_prefs.needs and "wheelchair" in user_prefs.needs:
-            stmt = stmt.where(PlaceRecommendationData.wheelchair_accessible != "No")
+            stmt = stmt.where(PlaceRecommendationData.wheelchair_accessible == "Yes")
 
     return stmt.where(
         PlaceRecommendationData.local_recommendation.is_(True),
         PlaceRecommendationData.place_id.isnot(None),
     )
-
-
-def candidate_page(db, interest, q, user_prefs, page, limit):
-    stmt = _build_candidate_query(db, interest, q, user_prefs)
-    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
-    # Stable page membership even if Gemini ranks the page differently on retry.
-    stmt = stmt.order_by(PlaceRecommendationData.id).offset((page - 1) * limit).limit(limit)
-    return list(db.scalars(stmt)), total
 
 
 def get_candidates(
@@ -149,7 +168,7 @@ def get_candidates(
     user_prefs: Optional[UserPreferences] = None,
     limit: int = 50,
 ) -> list[PlaceRecommendationData]:
-    stmt = _build_candidate_query(db, interest, q, user_prefs)
+    stmt = build_candidate_query(interest, q, user_prefs)
     stmt = stmt.where(
         PlaceRecommendationData.latitude.isnot(None),
         PlaceRecommendationData.longitude.isnot(None),
@@ -175,7 +194,8 @@ def candidates_to_context(candidates: list[PlaceRecommendationData]) -> str:
             "best_time": c.best_visit_time,
             "crowd": c.crowd_level,
             "indoor_outdoor": c.indoor_outdoor,
-            "tags": (c.tags or [])[:4],
+            "tags": c.tags or [],
+            "wheelchair": c.wheelchair_accessible,
             "photography": c.photography_rating,
             "historical": c.historical,
             "nature": c.nature,
@@ -202,6 +222,8 @@ def prefs_to_context(prefs: Optional[UserPreferences]) -> str:
 # ── LLM calls ───────────────────────────────────────────────────────────────
 
 RECOMMEND_SYSTEM_PROMPT = """You are SYENU, the intelligent guide to Aswan, Egypt.
+Selected interest: {interest}. Candidates are already ordered by local preference and visit signals.
+Prioritize the selected interest and preserve this order for equally good matches.
 Given a list of candidate places and the user's preferences, rank the best places
 and write a one-line reason for each in {language}.
 
@@ -210,7 +232,7 @@ Rules:
 - rec_id is the id from the candidates list.
 - reason is one sentence in {language} explaining why this place fits the user.
 - Use ONLY information from the provided data. Never invent facts.
-- Return at most {count} items, ranked best first.
+- Return all {count} items once each, ranked best first.
 """
 
 CHAT_SYSTEM_PROMPT = """You are SYENU, the friendly and knowledgeable AI guide to Aswan, Egypt.
@@ -242,36 +264,27 @@ def rank_recommendations(
     candidates: list[PlaceRecommendationData],
     user_prefs: Optional[UserPreferences],
     language: str = "en",
-    count: int = 10,
+    interest: Optional[str] = None,
 ) -> list[dict]:
     if not candidates:
         return []
-
     if not settings.GEMINI_API_KEY:
-        return [
-            {"rec_id": c.id, "reason": c.place_name}
-            for c in candidates[:count]
-        ]
-
-    prompt = RECOMMEND_SYSTEM_PROMPT.format(language=language, count=count)
-    user_msg = (
-        f"User preferences:\n{prefs_to_context(user_prefs)}\n\n"
-        f"Candidate places:\n{candidates_to_context(candidates)}\n\n"
-        f"Rank the top {count} places."
-    )
-
-    try:
-        text = _generate([prompt, user_msg])
-        result = json.loads(text)
-        if isinstance(result, list):
-            return result[:count]
+        logger.warning("Recommendations using local scoring: Gemini key missing")
         return []
-    except Exception as e:
-        logger.warning("Gemini recommendation call failed: %s", e)
-        return [
-            {"rec_id": c.id, "reason": c.place_name}
-            for c in candidates[:count]
-        ]
+
+    prompt = RECOMMEND_SYSTEM_PROMPT.format(
+        language=language, count=len(candidates), interest=interest or "general discovery",
+    )
+    try:
+        result = json.loads(_generate([
+            prompt, prefs_to_context(user_prefs), candidates_to_context(candidates),
+        ], temperature=0, prefer_lite=True))
+        if isinstance(result, list):
+            return result
+        logger.warning("Gemini recommendation response was not a list")
+    except (AppError, ValueError, TypeError) as exc:
+        logger.warning("Gemini ranking unavailable (%s)", type(exc).__name__)
+    return []
 
 
 def chat_with_ai(

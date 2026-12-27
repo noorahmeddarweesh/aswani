@@ -12,7 +12,6 @@ import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_image.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/state_views.dart';
-import '../../../home/presentation/viewmodels/home_view_model.dart';
 import '../../../home/presentation/widgets/home_cards.dart';
 import '../../../places/places_routes.dart';
 import '../../chatbot_providers.dart';
@@ -38,13 +37,15 @@ class _SmartSyenuScreenState extends ConsumerState<SmartSyenuScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final latest = ref.watch(latestConversationProvider);
-    final curated = ref.watch(homeViewModelProvider);
+    final picks = suggestionsProvider(('', ''));
+    final curated = ref.watch(picks);
 
     final interests = [
       (LucideIcons.landmark, l10n.smartSyenuHistory, 'history'),
       (LucideIcons.waves, l10n.smartSyenuNature, 'nature'),
       (LucideIcons.palette, l10n.smartSyenuNubian, 'nubian'),
       (LucideIcons.compass, l10n.smartSyenuActivities, 'activities'),
+      (LucideIcons.utensils, l10n.interestFood, 'food'),
     ];
 
     return Scaffold(
@@ -96,25 +97,26 @@ class _SmartSyenuScreenState extends ConsumerState<SmartSyenuScreen> {
               SizedBox(
                 height: 214,
                 child: switch (curated) {
+                  AsyncData(:final value) when value.page.items.isEmpty =>
+                    EmptyState(message: l10n.suggestionsEmpty),
                   AsyncData(:final value) => ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    itemCount: value.length,
+                    itemCount: value.page.items.length,
                     separatorBuilder: (_, _) =>
                         const SizedBox(width: AppSpacing.md),
                     itemBuilder: (_, index) {
-                      final place = value[index];
+                      final place = value.page.items[index].place;
                       return CuratedPlaceCard(
                         place: place,
                         onTap: () => context.push(PlacesRoutes.place(place.id)),
-                        onBookmark: () => ref
-                            .read(homeViewModelProvider.notifier)
-                            .toggleBookmark(place.id),
+                        onBookmark: () =>
+                            ref.read(picks.notifier).toggleBookmark(place.id),
                       );
                     },
                   ),
                   AsyncError() => ErrorState(
                     message: l10n.errorUnknown,
-                    onRetry: () => ref.invalidate(homeViewModelProvider),
+                    onRetry: () => ref.invalidate(picks),
                   ),
                   _ => const Row(
                     children: [

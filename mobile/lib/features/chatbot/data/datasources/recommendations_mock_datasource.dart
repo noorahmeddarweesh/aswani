@@ -93,7 +93,7 @@ class RecommendationsMockDataSource implements RecommendationsDataSource {
 
     final q = query?.trim().toLowerCase();
     final filtered = _seed.where((entry) {
-      if (entry['interest'] != interest) return false;
+      if (interest.isNotEmpty && entry['interest'] != interest) return false;
       if (q == null || q.isEmpty) return true;
       final place = entry['place'] as Map<String, dynamic>;
       final searchable = [

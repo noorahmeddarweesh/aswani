@@ -26,7 +26,7 @@ Interest = Literal[
 ]
 TravelStyle = Literal["calm", "adventurous", "cultural", "social", "hidden", "mix"]
 Companions = Literal[
-    "solo", "friends", "family", "partner", "group", "may_change"
+    "solo", "friends", "family", "partner", "group", "may_change", "kids"
 ]
 Need = Literal[
     "finding_places",
@@ -35,6 +35,7 @@ Need = Literal[
     "local_guides",
     "activities",
     "local_services",
+    "wheelchair",
 ]
 Language = Literal["ar", "en"]
 
@@ -51,5 +52,5 @@ class PreferencesIn(BaseModel):
     interests: Optional[list[Interest]] = Field(default=None, max_length=8)
     travel_styles: Optional[list[TravelStyle]] = Field(default=None, max_length=6)
     companions: Optional[Companions] = None
-    needs: Optional[list[Need]] = Field(default=None, max_length=6)
+    needs: Optional[list[Need]] = Field(default=None, max_length=7)
     language: Optional[Language] = None

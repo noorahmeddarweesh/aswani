@@ -37,16 +37,9 @@ final recommendationsRepositoryProvider = Provider<RecommendationsRepository>(
   ),
 );
 
-final suggestionsProvider =
-    Provider.family<
-      AsyncNotifierProvider<SuggestionsViewModel, SuggestionsState>,
-      String
-    >(
-      (ref, interest) =>
-          AsyncNotifierProvider.autoDispose<
-            SuggestionsViewModel,
-            SuggestionsState
-          >(() => SuggestionsViewModel(interest)),
+final suggestionsProvider = AsyncNotifierProvider.autoDispose
+    .family<SuggestionsViewModel, SuggestionsState, (String, String)>(
+      (args) => SuggestionsViewModel(args.$1, args.$2),
     );
 
 final itinerariesDataSourceProvider = Provider<ItinerariesDataSource>(

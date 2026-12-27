@@ -16,15 +16,35 @@ import '../../chatbot_routes.dart';
 import '../../domain/entities/recommendation.dart';
 import '../widgets/suggestion_card.dart';
 
-class SuggestionsScreen extends ConsumerWidget {
+class SuggestionsScreen extends ConsumerStatefulWidget {
   const SuggestionsScreen({super.key, required this.interest});
 
   final String interest;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SuggestionsScreen> createState() => _SuggestionsScreenState();
+}
+
+class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _submit(String value) {
+    FocusScope.of(context).unfocus();
+    setState(() => _query = value.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final interest = widget.interest;
     final l10n = context.l10n;
-    final provider = ref.watch(suggestionsProvider(interest));
+    final provider = suggestionsProvider((interest, _query));
     final async = ref.watch(provider);
     final vm = ref.read(provider.notifier);
     final interestLabel = _interestLabel(
@@ -37,100 +57,142 @@ class SuggestionsScreen extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: MaxWidthBox(
-          child: switch (async) {
-            AsyncData(:final value) => RefreshIndicator(
-              onRefresh: vm.retry,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screen,
-                  AppSpacing.lg,
-                  AppSpacing.screen,
-                  AppSpacing.xxl,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screen,
                 ),
-                children: [
-                  Text(
-                    l10n.suggestionsSubtitle(interestLabel),
-                    style: context.text.titleMedium,
+                child: TextField(
+                  controller: _search,
+                  maxLength: 200,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: _submit,
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: l10n.suggestionsSearchHint,
+                    prefixIcon: IconButton(
+                      tooltip: l10n.suggestionsSearchHint,
+                      icon: const Icon(LucideIcons.search),
+                      onPressed: () => _submit(_search.text),
+                    ),
+                    suffixIcon: IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .deleteButtonTooltip,
+                      icon: const Icon(LucideIcons.x),
+                      onPressed: () {
+                        _search.clear();
+                        _submit('');
+                      },
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final selected =
-                          await showModalBottomSheet<RecommendationInterest>(
-                            context: context,
-                            builder: (sheet) => SafeArea(
-                              child: ListView(
-                                shrinkWrap: true,
-                                children: [
-                                  for (final option
-                                      in RecommendationInterest.values)
-                                    ListTile(
-                                      title: Text(
-                                        _interestLabel(context, option),
-                                      ),
-                                      selected: option.name == interest,
-                                      onTap: () => Navigator.pop(sheet, option),
+                ),
+              ),
+              Expanded(
+                child: switch (async) {
+                  AsyncData(:final value) => RefreshIndicator(
+                    onRefresh: vm.retry,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.screen,
+                        AppSpacing.lg,
+                        AppSpacing.screen,
+                        AppSpacing.xxl,
+                      ),
+                      children: [
+                        Text(
+                          l10n.suggestionsSubtitle(interestLabel),
+                          style: context.text.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final selected =
+                                await showModalBottomSheet<
+                                  RecommendationInterest
+                                >(
+                                  context: context,
+                                  builder: (sheet) => SafeArea(
+                                    child: ListView(
+                                      shrinkWrap: true,
+                                      children: [
+                                        for (final option
+                                            in RecommendationInterest.values)
+                                          ListTile(
+                                            title: Text(
+                                              _interestLabel(context, option),
+                                            ),
+                                            selected: option.name == interest,
+                                            onTap: () =>
+                                                Navigator.pop(sheet, option),
+                                          ),
+                                      ],
                                     ),
-                                ],
+                                  ),
+                                );
+                            if (context.mounted &&
+                                selected != null &&
+                                selected.name != interest) {
+                              context.pushReplacement(
+                                ChatbotRoutes.suggestions(selected.name),
+                              );
+                            }
+                          },
+                          icon: const Icon(LucideIcons.slidersHorizontal),
+                          label: Text(l10n.suggestionsCustomizeSearch),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        if (value.page.items.isEmpty)
+                          EmptyState(message: l10n.suggestionsEmpty)
+                        else
+                          for (final item in value.page.items) ...[
+                            SuggestionCard(
+                              item: item,
+                              onBookmark: () =>
+                                  vm.toggleBookmark(item.place.id),
+                              onDetails: () => context.push(
+                                PlacesRoutes.place(item.place.id),
                               ),
                             ),
-                          );
-                      if (context.mounted &&
-                          selected != null &&
-                          selected.name != interest) {
-                        context.pushReplacement(
-                          ChatbotRoutes.suggestions(selected.name),
-                        );
-                      }
-                    },
-                    icon: const Icon(LucideIcons.slidersHorizontal),
-                    label: Text(l10n.suggestionsCustomizeSearch),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  if (value.page.items.isEmpty)
-                    EmptyState(message: l10n.suggestionsEmpty)
-                  else
-                    for (final item in value.page.items) ...[
-                      SuggestionCard(
-                        item: item,
-                        onBookmark: () => vm.toggleBookmark(item.place.id),
-                        onDetails: () =>
-                            context.push(PlacesRoutes.place(item.place.id)),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                  if (value.page.hasMore)
-                    OutlinedButton(
-                      onPressed: vm.loadMore,
-                      child: value.isLoadingMore
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.suggestionsViewMore),
+                            const SizedBox(height: AppSpacing.lg),
+                          ],
+                        if (value.page.hasMore)
+                          OutlinedButton(
+                            onPressed: vm.loadMore,
+                            child: value.isLoadingMore
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(l10n.suggestionsViewMore),
+                          ),
+                      ],
                     ),
-                ],
+                  ),
+                  AsyncError(:final error) => ErrorState(
+                    message: l10n.errorFor(
+                      error is Failure ? error.code : ErrorCodes.unknown,
+                    ),
+                    onRetry: vm.retry,
+                  ),
+                  _ => ListView(
+                    padding: AppSpacing.screenPadding,
+                    children: const [
+                      SkeletonBox(height: 24),
+                      SizedBox(height: AppSpacing.lg),
+                      SkeletonBox(height: 52),
+                      SizedBox(height: AppSpacing.lg),
+                      SkeletonBox(height: 360),
+                      SizedBox(height: AppSpacing.lg),
+                      SkeletonBox(height: 360),
+                    ],
+                  ),
+                },
               ),
-            ),
-            AsyncError(:final error) => ErrorState(
-              message: l10n.errorFor(
-                error is Failure ? error.code : ErrorCodes.unknown,
-              ),
-              onRetry: vm.retry,
-            ),
-            _ => ListView(
-              padding: AppSpacing.screenPadding,
-              children: const [
-                SkeletonBox(height: 24),
-                SizedBox(height: AppSpacing.lg),
-                SkeletonBox(height: 52),
-                SizedBox(height: AppSpacing.lg),
-                SkeletonBox(height: 360),
-                SizedBox(height: AppSpacing.lg),
-                SkeletonBox(height: 360),
-              ],
-            ),
-          },
+            ],
+          ),
         ),
       ),
     );
@@ -144,6 +206,6 @@ class SuggestionsScreen extends ConsumerWidget {
     RecommendationInterest.nubian => context.l10n.interestNubian,
     RecommendationInterest.nature => context.l10n.interestNature,
     RecommendationInterest.food => context.l10n.interestFood,
-    RecommendationInterest.activities => context.l10n.interestLocal,
+    RecommendationInterest.activities => context.l10n.smartSyenuActivities,
   };
 }

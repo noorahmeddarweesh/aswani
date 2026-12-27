@@ -23,13 +23,13 @@ class RecommendationsRepositoryImpl implements RecommendationsRepository {
 
   @override
   Future<Result<RecommendationPage>> getRecommendations({
-    required RecommendationInterest interest,
+    RecommendationInterest? interest,
     String? query,
     int page = 1,
     int limit = 10,
   }) => _guard(() async {
     final dto = await _dataSource.getRecommendations(
-      interest: interest.wire,
+      interest: interest?.wire ?? '',
       query: query,
       page: page,
       limit: limit,

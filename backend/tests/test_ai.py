@@ -1,4 +1,5 @@
 """AI regression tests. No Gemini credentials or shared database required."""
+from datetime import date
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -7,7 +8,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.db.models import Place, PlaceRecommendationData, User
+from app.db.models import (
+    Bookmark, DiaryMemory, Place, PlaceRecommendationData, Stamp, User, UserPreferences, UserStamp,
+)
+from app.schemas.preferences import PreferencesIn
+from app.services import recommendation_ranking as ranking
 from app.db.session import Base
 from app.services import ai_service as ai, recommendation_service as service
 
@@ -30,17 +35,104 @@ def db():
     engine.dispose()
 
 
-def test_page_before_ranking(db, monkeypatch):
-    def rank(records, prefs, language, count):
-        assert count == len(records) == 2
-        assert [r.id for r in records] == ["2", "3"]
-        return [{"rec_id": "3", "reason": "History"}] * 2
+@pytest.fixture(autouse=True)
+def isolate_ranking(monkeypatch):
+    ranking._cache.clear()
+    monkeypatch.setattr(ai.settings, "GEMINI_API_KEY", "")
 
-    monkeypatch.setattr(ai, "rank_recommendations", rank)
-    items, total = service.get_recommendations(db, "u", "history", page=2, limit=2)
-    assert total == 5
-    assert [item["place"]["id"] for item in items] == ["p3", "p2"]
-    assert service.get_recommendations(db, "u", page=4, limit=2) == ([], 5)
+
+def test_global_shortlist_before_pagination(db, monkeypatch):
+    for i in range(5, 25):
+        db.add(PlaceRecommendationData(
+            id=str(i), place_name=f"Site {i}", category="Landmark", historical=True,
+            budget_level="Low", local_recommendation=True, nature=i == 24,
+            place=Place(id=f"p{i}", name_en=f"Site {i}", name_ar="موقع", category="history"),
+        ))
+    db.add(UserPreferences(user_id="u", interests=["nature"]))
+    db.commit()
+    def rank(records, prefs, language, interest):
+        assert interest == "history"
+        assert len(records) == 20
+        assert records[0].id == "24"
+        return [{"rec_id": "unknown", "reason": "Invented"}, {"rec_id": "24", "reason": " "},
+                {"rec_id": "0", "reason": "History"}] * 2
+
+    mock = Mock(side_effect=rank)
+    monkeypatch.setattr(ai, "rank_recommendations", mock)
+    pages = [service.get_recommendations(db, "u", "history", page=i, limit=7)
+             for i in range(1, 6)]
+    items = [item for page, _ in pages for item in page]
+    assert [item["place"]["id"] for item in items[:2]] == ["p0", "p24"]
+    assert [item["reason_source"] for item in items[:2]] == ["gemini", "local"]
+    assert len(items) == len({item["place"]["id"] for item in items}) == 25
+    assert pages[-1] == ([], 25)
+    mock.assert_called_once()
+
+
+def test_interest_filters_and_literal_search(db):
+    db.get(PlaceRecommendationData, "1").tags = ["nubian"]
+    db.get(PlaceRecommendationData, "2").tags = ["hiking"]
+    db.get(PlaceRecommendationData, "3").place.name_ar = "فيلة"
+    db.commit()
+    for interest, query, expected in [("nubian", None, "p1"), ("activities", None, "p2"),
+                                      ("history", " فيلة ", "p3")]:
+        items, total = service.get_recommendations(db, "u", interest, q=query)
+        assert total == 1 and items[0]["place"]["id"] == expected
+    assert service.get_recommendations(db, "u", q="%") == ([], 0)
+
+
+def test_onboarding_filters(db):
+    prefs = PreferencesIn(purpose="studying", companions="kids", needs=["wheelchair"])
+    db.add(UserPreferences(user_id="u", **prefs.model_dump()))
+    for i in range(4):
+        rec = db.get(PlaceRecommendationData, str(i))
+        rec.suitable_for_kids = i != 1
+        rec.suitable_for_students = i != 2
+        rec.wheelchair_accessible = "Partial" if i == 3 else "Yes"
+    db.commit()
+    items, total = service.get_recommendations(db, "u", language="ar")
+    assert total == 1 and items[0]["place"]["id"] == "p0"
+    assert "المتحركة" in items[0]["reason"]
+
+
+def test_behavior_is_user_specific(db):
+    db.get(PlaceRecommendationData, "3").tags = ["garden"]
+    db.get(PlaceRecommendationData, "4").tags = ["garden"]
+    db.add(Bookmark(user_id="u", place_id="p4"))
+    db.add(DiaryMemory(user_id="u", place_name="Place 0", title="Visit",
+                       story="private", visited_on=date(2026, 1, 1)))
+    db.add(Stamp(id="s", name_en="Place 4", name_ar="مكان", category="history",
+                 latitude=24, longitude=32))
+    db.add(UserStamp(user_id="u", stamp_id="s"))
+    db.commit()
+    items, _ = service.get_recommendations(db, "u")
+    assert items[0]["place"]["id"] == "p3"
+    # Both visits move down. Bookmark affinity still favors p4 over p0.
+    assert [item["place"]["id"] for item in items[-2:]] == ["p4", "p0"]
+    assert items[-2]["place"]["is_bookmarked"]
+    assert service.get_recommendations(db, "other")[0][0]["place"]["id"] == "p0"
+
+
+def test_local_fallback_and_cache_isolation(db, monkeypatch):
+    monkeypatch.setattr(ai.settings, "GEMINI_API_KEY", "test")
+    generate = Mock(side_effect=[AppError(503, "AI_UNAVAILABLE", "offline"),
+                                 "invalid", '[{"rec_id":"3","reason":"Ancient site"}]',
+                                 "[]", "[]", "[]"])
+    monkeypatch.setattr(ai, "_generate", generate)
+    for _ in range(2):
+        items, _ = service.get_recommendations(db, "u", "history")
+        assert items[0]["reason_source"] == "local"
+        assert items[0]["reason"] != "Place 0"
+    for _ in range(2):
+        items, _ = service.get_recommendations(db, "u", "history")
+        assert items[0]["reason_source"] == "gemini"
+    assert "Selected interest: history" in generate.call_args.args[0][0]
+    service.get_recommendations(db, "other", "history")
+    service.get_recommendations(db, "u", "history", language="ar")
+    db.add(UserPreferences(user_id="u", interests=["photography"]))
+    db.commit()
+    service.get_recommendations(db, "u", "history")
+    assert generate.call_count == 6
 
 
 @pytest.mark.parametrize("flat", [False, True])
@@ -56,6 +148,19 @@ def test_chat_plan_and_failed_regeneration(db, monkeypatch, flat):
     with pytest.raises(AppError):
         service.regenerate_itinerary(db, "u", trip_id)
     assert service.get_itinerary(db, "u", trip_id) == before
+
+
+def test_recommendations_prefer_configured_lite_model(monkeypatch):
+    generate = Mock(return_value=SimpleNamespace(text="[]"))
+    monkeypatch.setattr(ai, "_get_client", lambda: SimpleNamespace(
+        models=SimpleNamespace(generate_content=generate)))
+    monkeypatch.setattr(ai.settings, "GEMINI_MODEL", "primary")
+    monkeypatch.setattr(ai.settings, "GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite")
+    ai._generate(["rank"], prefer_lite=True)
+    ai._generate(["chat"])
+    assert [call.kwargs["model"] for call in generate.call_args_list] == [
+        "gemini-3.1-flash-lite", "primary"
+    ]
 
 
 def test_fallback_shares_timeout(monkeypatch):

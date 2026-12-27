@@ -17,6 +17,12 @@ Run commands from `backend`. Verify the target database before running migration
 
 After migrating, run `python -m scripts.seed_recommendation_data --file "path/to/final_datasets.xlsx"` from `backend` with the original workbook. It reads the Aswan Recommendation Knowledge sheet. Configure `GEMINI_API_KEY` in the backend environment for generated chat replies. The Smart SYENU entry on Home opens suggestions, chat and trip planning.
 
+`GET /api/ai/recommendations` accepts optional `interest` (history, nature, nubian, food, activities), `q` for literal place-name search, and `page` and `limit`. Omit interest for Picked for you. The endpoint uses the signed-in account and the request language. Onboarding supports `purpose=studying`, `companions=family` or `kids`, and `wheelchair` in needs. Wheelchair filtering requires an explicit Yes in the dataset.
+
+The backend scores all eligible places before pagination. It uses interest tags, onboarding answers, editorial flags, tags from bookmarked places, and exact place-name matches from stamps and diary visits. Visit records and bookmark IDs stay local. Only the top 20 candidates go to Gemini for reranking and explanations. Ranking tries Flash-Lite first when configured, while chat and itinerary generation retain the configured model order. Each result includes `reason_source` (`gemini` or `local`). Missing or invalid explanations and results beyond the shortlist use localized local reasons.
+
+Each worker caches up to 256 successful shortlist rankings for five minutes, keyed by account, language, filters, preferences and ordered candidate context. Changes to those inputs or cache expiry can change page order. Local scoring and bookmark state are recomputed per request. Run `python -m pytest tests/test_ai.py` in `backend` to exercise the ranking without live credentials.
+
 ## Rules
 
 - Language defaults to English. Saving a language in settings does not complete onboarding.
