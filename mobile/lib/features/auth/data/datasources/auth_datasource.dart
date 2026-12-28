@@ -4,6 +4,8 @@ import '../models/user_dto.dart';
 /// Contract of the auth endpoints. Implemented by the mock now and by the
 /// remote (dio) data source when the backend is ready. Throws AppException.
 abstract interface class AuthDataSource {
+  Future<AuthResponseDto> googleLogin(String idToken);
+
   /// POST /api/auth/login
   Future<AuthResponseDto> login({
     required String identifier,

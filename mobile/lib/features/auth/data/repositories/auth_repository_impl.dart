@@ -32,6 +32,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Result<User>> googleLogin(String idToken) => _guard(() async {
+    final response = await _dataSource.googleLogin(idToken);
+    await _saveTokens(response);
+    return response.user.toEntity();
+  });
+
+  @override
   Future<Result<User>> signIn({
     required String identifier,
     required String password,

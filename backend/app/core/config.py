@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     # ── AI / Gemini ─────────────────────────────────────────────────────────
     GOOGLE_PLACES_API_KEY: str = ""
     GEMINI_API_KEY: str = ""
+    FIREBASE_PROJECT_ID: str = "aswani-6c695"
     GEMINI_MODEL: str = "gemini-3.8-flash"
     GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
     AI_REQUEST_TIMEOUT: int = 25           # seconds; 504 if exceeded

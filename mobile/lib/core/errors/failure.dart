@@ -3,6 +3,8 @@ import 'app_exception.dart';
 /// Error codes shared by the whole app. Feature-specific codes come from the
 /// API contract; network-level ones are produced by the app itself.
 abstract final class ErrorCodes {
+  static const googleExisting = 'GOOGLE_EXISTING';
+  static const googleUnavailable = 'GOOGLE_UNAVAILABLE';
   static const String validation = 'VALIDATION_ERROR';
   static const String invalidCredentials = 'INVALID_CREDENTIALS';
   static const String emailAlreadyExists = 'EMAIL_ALREADY_EXISTS';

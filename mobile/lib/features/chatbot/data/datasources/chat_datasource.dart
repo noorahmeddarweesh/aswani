@@ -6,6 +6,7 @@ abstract interface class ChatDataSource {
   Future<ConversationDto> getLatestConversation();
 
   Future<ChatSendResultDto> sendMessage({
+    String? requestId,
     String? conversationId,
     required String message,
     String? intent,

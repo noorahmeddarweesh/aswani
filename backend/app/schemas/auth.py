@@ -14,6 +14,10 @@ from app.core.validators import (
 )
 
 
+class GoogleLoginIn(BaseModel):
+    id_token: str = Field(min_length=20, max_length=8192)
+
+
 class RegisterIn(BaseModel):
     full_name: str
     identifier: str

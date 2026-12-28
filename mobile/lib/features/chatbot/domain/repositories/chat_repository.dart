@@ -7,6 +7,7 @@ abstract interface class ChatRepository {
   Future<Result<Conversation>> getLatestConversation();
 
   Future<Result<ChatSendResult>> sendMessage({
+    String? requestId,
     String? conversationId,
     required String message,
     String? intent,

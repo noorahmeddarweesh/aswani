@@ -13,6 +13,7 @@ from app.schemas.auth import (
     ChangePasswordIn,
     ForgotPasswordIn,
     LoginIn,
+    GoogleLoginIn,
     RefreshIn,
     RegisterIn,
     ResetPasswordIn,
@@ -33,6 +34,12 @@ def register(request: Request, response: Response, body: RegisterIn, db: Session
         password=body.password,
     )
     return ok(result)
+
+
+@router.post("/google")
+@limiter.limit("10/minute")
+def google_login(request: Request, response: Response, body: GoogleLoginIn, db: Session = Depends(get_db)):
+    return ok(auth_service.google_login(db, body.id_token))
 
 
 @router.post("/login")

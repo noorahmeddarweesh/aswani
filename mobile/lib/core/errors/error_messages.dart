@@ -6,6 +6,8 @@ import 'failure.dart';
 /// user never sees a raw server message.
 extension ErrorMessages on AppLocalizations {
   String errorFor(String code) => switch (code) {
+    ErrorCodes.googleExisting => errorGoogleExisting,
+    ErrorCodes.googleUnavailable => errorGoogleUnavailable,
     ErrorCodes.invalidCredentials => errorInvalidCredentials,
     ErrorCodes.emailAlreadyExists => errorEmailExists,
     ErrorCodes.userNotFound => errorUserNotFound,

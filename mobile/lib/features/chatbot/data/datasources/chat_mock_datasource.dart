@@ -57,6 +57,7 @@ class ChatMockDataSource implements ChatDataSource {
 
   @override
   Future<ChatSendResultDto> sendMessage({
+    String? requestId,
     String? conversationId,
     required String message,
     String? intent,

@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show Bidi;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,6 +37,9 @@ class ChatMessageBubble extends StatelessWidget {
           ],
           Text(
             message.text,
+            textDirection: Bidi.detectRtlDirectionality(message.text)
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             style: context.text.bodyMedium?.copyWith(
               color: isUser ? context.colors.onPrimary : context.palette.ink,
             ),

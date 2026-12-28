@@ -6,6 +6,7 @@ Handles chat, recommendations ranking, and itinerary generation.
 """
 from __future__ import annotations
 
+import httpx
 import json
 import logging
 import time
@@ -79,7 +80,7 @@ def _generate(
                 break
         except Exception as exc:
             logger.warning("Gemini %s request failed (%s)", model, type(exc).__name__)
-            if not isinstance(exc, TimeoutError) and "Timeout" not in type(exc).__name__:
+            if not isinstance(exc, (TimeoutError, httpx.TransportError)) and "Timeout" not in type(exc).__name__:
                 break
     if time.monotonic() >= deadline:
         raise AppError(504, "AI_UNAVAILABLE", "AI request timed out. Please retry.")
@@ -239,7 +240,9 @@ CHAT_SYSTEM_PROMPT = """You are SYENU, the friendly and knowledgeable AI guide t
 You help users discover places, plan trips, and learn about Aswan's culture.
 
 Rules:
-- Respond in {language}.
+- Reply in the language the user explicitly requests, otherwise detect and use the language of the latest user message, including Arabic, Egyptian Arabic and any other language. Switch when the user switches.
+- For short ambiguous replies, continue the user's previous language. Only if there is no language signal use the UI locale ({language}).
+- Apply this to text, suggested reply labels, trip titles and stop descriptions. Keep JSON keys, IDs, type and period values unchanged. Database and history language do not override this rule.
 - You may ONLY recommend places from the provided database. Never invent places.
 - When the user asks to plan a day or trip, generate an itinerary using the provided places.
 - Keep answers concise and helpful.
@@ -251,10 +254,10 @@ ITINERARY_SYSTEM_PROMPT = """You are SYENU, planning a {days}-day trip in Aswan 
 
 Rules:
 - Use ONLY places from the provided candidates list.
-- Output JSON: {{"title": "...", "days": [{{"day": 1, "stops": [{{"rec_id": "...", "name": "...", "period": "morning|afternoon|evening", "suggested_time": "HH:mm", "description": "one line in {language}"}}]}}]}}
+- Output JSON: {{"title": "...", "days": [{{"day": 1, "stops": [{{"rec_id": "...", "name": "...", "period": "morning|afternoon|evening", "suggested_time": "HH:mm", "description": "one localized line"}}]}}]}}
 - Each day should have 3-5 stops spread across morning, afternoon, and evening.
 - suggested_time is Aswan local time (HH:mm, 24h).
-- description is a short AI line about why to visit, in {language}.
+- description is a short AI line about why to visit. Write the title and descriptions in the language explicitly requested or used by the user in their latest instruction or request. Fall back to {language} if ambiguous.
 - Never repeat a place across days.
 - Order stops logically by time and geography.
 """

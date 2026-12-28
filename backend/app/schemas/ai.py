@@ -18,6 +18,7 @@ class ChatContext(BaseModel):
 
 
 class ChatIn(BaseModel):
+    request_id: Optional[str] = Field(None, pattern=r"^[a-f0-9-]{36}$")
     conversation_id: Optional[str] = None
     message: str = Field(min_length=1, max_length=500)
     intent: Optional[str] = Field(None, pattern=r"^(plan_day)?$")

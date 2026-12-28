@@ -219,3 +219,25 @@ def test_seed_preserves_ids_and_matches_coordinates_by_google_id(db, monkeypatch
         assert (rec.latitude, rec.longitude) == (24.1, 32.2)
         assert db.query(Place).count() == 6
         assert db.query(PlaceRecommendationData).count() == 5
+
+
+def test_lost_reply_is_replayed_without_duplicate_turn(db, monkeypatch):
+    generate = Mock(return_value={"type": "chat", "text": "أهلاً"})
+    monkeypatch.setattr(ai, "chat_with_ai", generate)
+    def send(text):
+        return service.chat(db, "u", None, text, request_id="test-request")
+
+    result = send("مرحبا")
+    assert send("مرحبا") == result
+    assert generate.call_count == 1
+    with pytest.raises(AppError):
+        send("different message")
+
+
+def test_message_language_overrides_interface(monkeypatch):
+    monkeypatch.setattr(ai.settings, "GEMINI_API_KEY", "fake")
+    generate = Mock(return_value='{"type":"chat","text":"تمام"}')
+    monkeypatch.setattr(ai, "_generate", generate)
+    ai.chat_with_ai([{"role": "user", "text": "عايز أزور فيلة"}], "", "", "en")
+    prompt = generate.call_args.args[0][0]
+    assert "latest user message" in prompt and "Respond in en" not in prompt

@@ -16,6 +16,15 @@ class AuthRemoteDataSource implements AuthDataSource {
   final KeyValueStore _tokens;
 
   @override
+  Future<AuthResponseDto> googleLogin(String idToken) => apiCall(() async {
+    final response = await _client.post<Map<String, dynamic>>(
+      '/auth/google',
+      data: {'id_token': idToken},
+    );
+    return AuthResponseDto.fromJson(response.data!);
+  });
+
+  @override
   Future<AuthResponseDto> login({
     required String identifier,
     required String password,

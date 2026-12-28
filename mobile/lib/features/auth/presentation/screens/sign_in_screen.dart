@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../data/google_login.dart';
 import '../error_text.dart';
 import '../validators/auth_validators.dart';
 import '../viewmodels/sign_in_view_model.dart';
@@ -94,6 +95,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 onPressed: _submit,
               ),
               const SizedBox(height: AppSpacing.xs),
+              if (!Env.useMocks && supportsGoogleLogin) ...[
+                OutlinedButton(
+                  key: const Key('signIn.google'),
+                  onPressed: state.submitting
+                      ? null
+                      : () {
+                          FocusScope.of(context).unfocus();
+                          ref
+                              .read(signInViewModelProvider.notifier)
+                              .withGoogle();
+                        },
+                  child: Text(l10n.signInGoogle),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               AuthSwitchLink(
                 question: l10n.noAccount,
                 action: l10n.createAccountLink,

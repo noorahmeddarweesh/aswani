@@ -35,6 +35,7 @@ class AuthInterceptor extends QueuedInterceptor {
   static const publicPaths = {
     '/auth/register',
     '/auth/login',
+    '/auth/google',
     '/auth/refresh',
     '/auth/forgot-password',
     '/auth/reset-password',

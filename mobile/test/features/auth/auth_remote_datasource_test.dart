@@ -23,6 +23,17 @@ void main() {
     remote = AuthRemoteDataSource(api.client(), tokens);
   });
 
+  test('Google exchanges only the Firebase token for an app session', () async {
+    api.handler = (_) => reply(200, {
+      'data': {'user': _user, 'access_token': 'a', 'refresh_token': 'r'},
+    });
+    final result = await remote.googleLogin('firebase-token');
+    expect(api.requests.single.path, '/auth/google');
+    expect(api.requests.single.data, {'id_token': 'firebase-token'});
+    expect(result.accessToken, 'a');
+    expect(result.refreshToken, 'r');
+  });
+
   test('login posts the contract body and reads the auth response', () async {
     api.handler = (_) => reply(200, {
       'data': {'user': _user, 'access_token': 'a', 'refresh_token': 'r'},

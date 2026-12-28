@@ -45,6 +45,7 @@ def chat(
         user_id=user_id,
         conversation_id=body.conversation_id,
         message_text=body.message,
+        request_id=body.request_id,
         intent=body.intent,
         itinerary_id=body.context.itinerary_id if body.context else None,
         language=_language(request),

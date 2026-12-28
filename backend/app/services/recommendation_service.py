@@ -8,12 +8,15 @@ from __future__ import annotations
 
 import logging
 import re
+from uuid import NAMESPACE_URL, uuid5
+from sqlalchemy.exc import IntegrityError
 from typing import Optional
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.security import as_utc
 from app.db.models import (
     Conversation,
     Itinerary,
@@ -80,7 +83,28 @@ def chat(
     intent: Optional[str] = None,
     itinerary_id: Optional[str] = None,
     language: str = "en",
+    request_id: Optional[str] = None,
 ) -> dict:
+    # The two primary keys make a retried send atomic even across workers.
+    def message_id(role):
+        return str(uuid5(NAMESPACE_URL, f"aswani/chat/{user_id}/{request_id}/{role}"))
+
+    def replay():
+        previous = db.get(Message, message_id("user"))
+        if previous is None:
+            return None
+        answer = db.get(Message, message_id("assistant"))
+        if (previous.text != message_text or not answer
+                or previous.conversation.user_id != user_id
+                or (conversation_id and previous.conversation_id != conversation_id)
+                or answer.conversation_id != previous.conversation_id):
+            raise AppError(409, "REQUEST_CONFLICT", "Conflicting chat request.")
+        return {"conversation_id": previous.conversation_id,
+                "user_message": _message_to_dict(previous),
+                "assistant_message": _message_to_dict(answer)}
+
+    if request_id and (saved := replay()):
+        return saved
     # Get or create conversation
     if conversation_id:
         convo = db.get(Conversation, conversation_id)
@@ -141,10 +165,19 @@ def chat(
         attachments=attachments,
         suggested_replies=suggested_replies,
     )
+    if request_id:
+        user_msg.id = message_id("user")
+        assistant_msg.id = message_id("assistant")
     db.add_all([user_msg, assistant_msg])
 
     convo.updated_at = utcnow()
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if request_id and (saved := replay()):
+            return saved
+        raise
 
     return {
         "conversation_id": convo.id,
@@ -191,7 +224,7 @@ def _message_to_dict(msg: Message) -> dict:
         "id": msg.id,
         "role": msg.role,
         "text": msg.text,
-        "created_at": msg.created_at.isoformat() if msg.created_at else utcnow().isoformat(),
+        "created_at": as_utc(msg.created_at).isoformat() if msg.created_at else utcnow().isoformat(),
         "attachments": msg.attachments or [],
         "suggested_replies": msg.suggested_replies or [],
     }

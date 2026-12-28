@@ -32,12 +32,14 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Future<Result<ChatSendResult>> sendMessage({
+    String? requestId,
     String? conversationId,
     required String message,
     String? intent,
     String? itineraryId,
   }) => _guard(() async {
     final result = await _dataSource.sendMessage(
+      requestId: requestId,
       conversationId: conversationId,
       message: message,
       intent: intent,

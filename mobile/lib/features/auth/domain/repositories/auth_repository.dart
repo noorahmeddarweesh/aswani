@@ -4,6 +4,8 @@ import '../entities/user.dart';
 /// What the auth screens need. The UI depends on this interface only; the
 /// implementation decides whether data comes from the API or the mock.
 abstract interface class AuthRepository {
+  Future<Result<User>> googleLogin(String idToken);
+
   Future<Result<User>> signIn({
     required String identifier,
     required String password,

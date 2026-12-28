@@ -66,6 +66,10 @@ class AuthMockDataSource implements AuthDataSource {
   }
 
   @override
+  Future<AuthResponseDto> googleLogin(String idToken) async =>
+      throw const AppException(code: ErrorCodes.googleUnavailable);
+
+  @override
   Future<AuthResponseDto> login({
     required String identifier,
     required String password,

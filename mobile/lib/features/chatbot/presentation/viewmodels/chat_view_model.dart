@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:uuid/uuid.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/result/result.dart';
@@ -105,6 +107,7 @@ class ChatViewModel extends AsyncNotifier<ChatState> {
     final result = await ref
         .read(chatRepositoryProvider)
         .sendMessage(
+          requestId: current.outgoing?.id,
           conversationId: current.conversationId,
           message: message,
           intent: intent,
@@ -132,6 +135,7 @@ class ChatViewModel extends AsyncNotifier<ChatState> {
 
   Future<String?> sendMessage(
     String message, {
+    String? requestId,
     String? intent,
     String? itineraryId,
   }) async {
@@ -144,7 +148,7 @@ class ChatViewModel extends AsyncNotifier<ChatState> {
       isLoading: true,
       clearError: true,
       outgoing: ChatMessage(
-        id: 'pending',
+        id: requestId ?? const Uuid().v4(),
         role: ChatMessageRole.user,
         text: message,
         createdAt: DateTime.now().toUtc().toIso8601String(),
@@ -169,6 +173,7 @@ class ChatViewModel extends AsyncNotifier<ChatState> {
     if (message == null) return;
     await sendMessage(
       message,
+      requestId: current.outgoing?.id,
       intent: current.failedIntent,
       itineraryId: current.failedItineraryId,
     );
