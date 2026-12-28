@@ -48,13 +48,14 @@ jobs:
       # Build Physical iPhone Device Release (Unsigned IPA for Sideloadly)
       - name: Build iOS Release (Device)
         run: |
+          RAILWAY_URL="https://aswani-api-production.up.railway.app/api"
           NGROK_URL="https://criteria-kindness-unfasten.ngrok-free.dev/api"
           BASE_URL="${{ inputs.base_url }}"
           if [ -z "$BASE_URL" ]; then
             BASE_URL="${{ vars.API_BASE_URL }}"
           fi
           if [ -z "$BASE_URL" ]; then
-            BASE_URL="$NGROK_URL"
+            BASE_URL="$RAILWAY_URL"
           fi
           FALLBACK_BASE_URL="${{ inputs.fallback_base_url }}"
           if [ -z "$FALLBACK_BASE_URL" ]; then

@@ -20,9 +20,9 @@ param(
 
     [string]$ReleaseNotes = "Aswani build $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
 
-    [string]$BaseUrl = "https://criteria-kindness-unfasten.ngrok-free.dev/api",
+    [string]$BaseUrl = "https://aswani-api-production.up.railway.app/api",
 
-    [string]$FallbackBaseUrl = "",
+    [string]$FallbackBaseUrl = "https://criteria-kindness-unfasten.ngrok-free.dev/api",
 
     [bool]$UseMocks = $false
 )
