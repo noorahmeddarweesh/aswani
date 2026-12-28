@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: "API Base URL"
+        description: "Primary API Base URL (e.g. Railway URL)"
         required: false
-        default: "https://criteria-kindness-unfasten.ngrok-free.dev/api"
+        default: ""
+      fallback_base_url:
+        description: "Fallback API Base URL (e.g. Ngrok tunnel URL)"
+        required: false
+        default: ""
       use_mocks:
         description: "Use Mocks (true/false)"
         required: false
@@ -44,18 +48,30 @@ jobs:
       # Build Physical iPhone Device Release (Unsigned IPA for Sideloadly)
       - name: Build iOS Release (Device)
         run: |
+          NGROK_URL="https://criteria-kindness-unfasten.ngrok-free.dev/api"
           BASE_URL="${{ inputs.base_url }}"
           if [ -z "$BASE_URL" ]; then
-            BASE_URL="https://criteria-kindness-unfasten.ngrok-free.dev/api"
+            BASE_URL="${{ vars.API_BASE_URL }}"
+          fi
+          if [ -z "$BASE_URL" ]; then
+            BASE_URL="$NGROK_URL"
+          fi
+          FALLBACK_BASE_URL="${{ inputs.fallback_base_url }}"
+          if [ -z "$FALLBACK_BASE_URL" ]; then
+            FALLBACK_BASE_URL="${{ vars.FALLBACK_API_BASE_URL }}"
+          fi
+          if [ -z "$FALLBACK_BASE_URL" ] && [ "$BASE_URL" != "$NGROK_URL" ]; then
+            FALLBACK_BASE_URL="$NGROK_URL"
           fi
           USE_MOCKS="${{ inputs.use_mocks }}"
           if [ -z "$USE_MOCKS" ]; then
             USE_MOCKS="false"
           fi
-          echo "Building iOS for physical iPhone with Base URL: $BASE_URL, USE_MOCKS: $USE_MOCKS"
+          echo "Building iOS for physical iPhone with BASE_URL: $BASE_URL, FALLBACK_BASE_URL: $FALLBACK_BASE_URL, USE_MOCKS: $USE_MOCKS"
           flutter build ios --release --no-codesign \
             --dart-define=USE_MOCKS="$USE_MOCKS" \
-            --dart-define=BASE_URL="$BASE_URL"
+            --dart-define=BASE_URL="$BASE_URL" \
+            --dart-define=FALLBACK_BASE_URL="$FALLBACK_BASE_URL"
 
       - name: Package Unsigned IPA
         run: |

@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 ///
 /// ```sh
 /// flutter run --dart-define=USE_MOCKS=true
-/// flutter run --dart-define=USE_MOCKS=false --dart-define=BASE_URL=https://api.example.com/api
+/// flutter run --dart-define=USE_MOCKS=false \
+///   --dart-define=BASE_URL=https://your-app.up.railway.app/api \
+///   --dart-define=FALLBACK_BASE_URL=https://criteria-kindness-unfasten.ngrok-free.dev/api
 /// ```
 ///
 /// Only the dependency-injection providers read [useMocks]; nothing else in
@@ -13,6 +15,13 @@ abstract final class Env {
   static const bool useMocks = bool.fromEnvironment('USE_MOCKS');
 
   static const String _definedBaseUrl = String.fromEnvironment('BASE_URL');
+
+  /// Optional secondary API base URL (e.g. local ngrok tunnel when Railway
+  /// is primary, or vice-versa) used automatically when [baseUrl] is
+  /// unreachable.
+  static const String fallbackBaseUrl = String.fromEnvironment(
+    'FALLBACK_BASE_URL',
+  );
 
   /// When running on Web (Chrome), localhost:8000 is directly reachable.
   /// On Android emulator, 10.0.2.2 maps to the host machine's localhost.

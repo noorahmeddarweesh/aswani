@@ -95,6 +95,8 @@ class Settings(BaseSettings):
     def _reject_empty_db(cls, v: str) -> str:
         if not v:
             raise ValueError("DATABASE_URL must be set")
+        if isinstance(v, str) and v.startswith("postgres://"):
+            return "postgresql://" + v[len("postgres://"):]
         return v
 
 

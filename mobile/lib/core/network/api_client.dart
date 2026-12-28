@@ -7,6 +7,7 @@ import '../session/session_controller.dart';
 import '../storage/app_bootstrap.dart';
 import 'api_error_mapper.dart';
 import 'auth_interceptor.dart';
+import 'failover_interceptor.dart';
 
 // Allow time for database work around the 25-second Gemini request.
 const aiReceiveTimeout = Duration(seconds: 45);
@@ -26,17 +27,34 @@ final apiClientProvider = Provider<Dio>((ref) {
     responseType: ResponseType.json,
   );
 
-  final client = Dio(options());
-  client.interceptors.add(
-    AuthInterceptor(
-      tokens: ref.watch(secureStoreProvider),
-      refreshClient: Dio(options()),
-      retryClient: Dio(options()),
-      language: () => ref.read(localeProvider).languageCode,
-      onSessionExpired: () => ref.read(sessionProvider.notifier).signOut(),
-    ),
+  final failoverRetryClient = Dio(options());
+  final failover = FailoverInterceptor(
+    primaryBaseUrl: Env.baseUrl,
+    fallbackBaseUrl: Env.fallbackBaseUrl,
+    retryClient: failoverRetryClient,
   );
-  ref.onDispose(client.close);
+
+  final refreshClient = Dio(options())..interceptors.add(failover);
+  final retryClient = Dio(options())..interceptors.add(failover);
+
+  final client = Dio(options())
+    ..interceptors.addAll([
+      failover,
+      AuthInterceptor(
+        tokens: ref.watch(secureStoreProvider),
+        refreshClient: refreshClient,
+        retryClient: retryClient,
+        language: () => ref.read(localeProvider).languageCode,
+        onSessionExpired: () => ref.read(sessionProvider.notifier).signOut(),
+      ),
+    ]);
+
+  ref.onDispose(() {
+    client.close();
+    refreshClient.close();
+    retryClient.close();
+    failoverRetryClient.close();
+  });
   return client;
 });
 

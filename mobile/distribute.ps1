@@ -22,6 +22,8 @@ param(
 
     [string]$BaseUrl = "https://criteria-kindness-unfasten.ngrok-free.dev/api",
 
+    [string]$FallbackBaseUrl = "",
+
     [bool]$UseMocks = $false
 )
 
@@ -40,6 +42,7 @@ Write-Host "Mode:          $Mode"
 Write-Host "Firebase App:  $AppId"
 Write-Host "Tester Groups: $Groups"
 Write-Host "API Base URL:  $BaseUrl"
+if ($FallbackBaseUrl) { Write-Host "Fallback URL:  $FallbackBaseUrl" }
 Write-Host "Use Mocks:     $UseMocks"
 Write-Host "Release Notes: $ReleaseNotes"
 Write-Host "==========================================================" -ForegroundColor Cyan
@@ -53,6 +56,9 @@ $BuildArgs = @(
     "--dart-define=USE_MOCKS=$($UseMocks.ToString().ToLower())",
     "--dart-define=BASE_URL=$BaseUrl"
 )
+if ($FallbackBaseUrl) {
+    $BuildArgs += "--dart-define=FALLBACK_BASE_URL=$FallbackBaseUrl"
+}
 
 & flutter @BuildArgs
 
