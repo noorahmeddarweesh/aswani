@@ -168,8 +168,11 @@ def get_candidates(
     q: Optional[str] = None,
     user_prefs: Optional[UserPreferences] = None,
     limit: int = 50,
+    categories: Optional[list[str]] = None,
 ) -> list[PlaceRecommendationData]:
     stmt = build_candidate_query(interest, q, user_prefs)
+    if categories:
+        stmt = stmt.where(PlaceRecommendationData.category.in_(categories))
     stmt = stmt.where(
         PlaceRecommendationData.latitude.isnot(None),
         PlaceRecommendationData.longitude.isnot(None),
@@ -180,6 +183,40 @@ def get_candidates(
     )
     stmt = stmt.order_by(rank, PlaceRecommendationData.id).limit(limit)
     return list(db.scalars(stmt).all())
+
+
+CHAT_CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "Restaurant": ("restaurant", "restaurants", "food", "eat", "dinner", "lunch", "breakfast", "مطعم", "مطاعم", "أكل", "اكل", "غداء", "عشاء", "فطار"),
+    "Cafe": ("cafe", "cafes", "café", "coffee", "tea", "كافيه", "كافيهات", "مقهى", "قهوة"),
+    "Hotel": ("hotel", "hotels", "stay", "resort", "hostel", "guesthouse", "فندق", "فنادق", "إقامة", "اقامة", "منتجع"),
+    "Island": ("island", "islands", "جزيرة", "جزر"),
+    "Landmark": ("landmark", "landmarks", "temple", "museum", "monument", "obelisk", "attraction", "معلم", "معالم", "معبد", "متحف", "آثار", "اثار"),
+}
+
+
+def infer_chat_filters(message_text: str) -> Optional[list[str]]:
+    """Return matching place categories mentioned in a chat message, or None."""
+    lowered = (message_text or "").lower()
+    matched = [
+        cat
+        for cat, keywords in CHAT_CATEGORY_KEYWORDS.items()
+        if any(kw in lowered for kw in keywords)
+    ]
+    return matched or None
+
+
+def get_catalog_counts(db: Session) -> dict:
+    """Return real per-category and total place counts in the Aswani catalog."""
+    rows = db.execute(
+        select(PlaceRecommendationData.category, func.count(PlaceRecommendationData.id))
+        .where(
+            PlaceRecommendationData.local_recommendation.is_(True),
+            PlaceRecommendationData.place_id.isnot(None),
+        )
+        .group_by(PlaceRecommendationData.category)
+    ).all()
+    by_category = {cat: int(cnt) for cat, cnt in rows if cat}
+    return {"total": sum(by_category.values()), "by_category": by_category}
 
 
 def candidates_to_context(candidates: list[PlaceRecommendationData]) -> str:
@@ -243,7 +280,8 @@ Rules:
 - Reply in the language the user explicitly requests, otherwise detect and use the language of the latest user message, including Arabic, Egyptian Arabic and any other language. Switch when the user switches.
 - For short ambiguous replies, continue the user's previous language. Only if there is no language signal use the UI locale ({language}).
 - Apply this to text, suggested reply labels, trip titles and stop descriptions. Keep JSON keys, IDs, type and period values unchanged. Database and history language do not override this rule.
-- You may ONLY recommend places from the provided database. Never invent places.
+- You may ONLY recommend specific named places from the provided shortlist. Never invent place names.
+- The provided shortlist is a curated sample for this message from the full Aswani database. When asked how many places, restaurants, cafes, hotels, landmarks, or islands you know or exist in Aswan, report the exact counts from `Catalog totals in full Aswani database` (never count only the shortlist!).
 - When the user asks to plan a day or trip, generate an itinerary using the provided places.
 - Keep answers concise and helpful.
 - If you generate an itinerary, output JSON: {{"type":"itinerary","title":"...","days":[{{"day":1,"stops":[{{"rec_id":"candidate id","name":"...","period":"morning|afternoon|evening","suggested_time":"HH:mm","description":"..."}}]}}]}}
@@ -296,6 +334,7 @@ def chat_with_ai(
     user_prefs_context: str,
     language: str = "en",
     intent: Optional[str] = None,
+    catalog_summary: Optional[dict] = None,
 ) -> dict:
     if not settings.GEMINI_API_KEY:
         raise AppError(503, "AI_UNAVAILABLE", "Gemini API key is not configured.")
@@ -307,9 +346,15 @@ def chat_with_ai(
             "Generate an itinerary with 4-5 stops."
         )
 
+    catalog_block = (
+        f"Catalog totals in full Aswani database:\n{json.dumps(catalog_summary, ensure_ascii=False)}\n\n"
+        if catalog_summary
+        else ""
+    )
     context_block = (
         f"User preferences:\n{user_prefs_context}\n\n"
-        f"Available places database:\n{candidates_context}\n\n"
+        f"{catalog_block}"
+        f"Curated places shortlist for this message:\n{candidates_context}\n\n"
     )
 
     history_text = "\n".join(

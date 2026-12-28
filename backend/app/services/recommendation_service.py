@@ -116,7 +116,15 @@ def chat(
 
     # Build context
     prefs = db.get(UserPreferences, user_id)
-    candidates = ai_service.get_candidates(db, user_prefs=prefs, limit=16)
+    categories = ai_service.infer_chat_filters(message_text)
+    catalog_summary = ai_service.get_catalog_counts(db)
+    candidates = ai_service.get_candidates(
+        db, user_prefs=prefs, categories=categories, limit=28
+    )
+    if categories and len(candidates) < 5:
+        candidates = ai_service.get_candidates(
+            db, user_prefs=None, categories=categories, limit=28
+        ) or ai_service.get_candidates(db, user_prefs=prefs, limit=28)
     candidates_ctx = ai_service.candidates_to_context(candidates)
     prefs_ctx = ai_service.prefs_to_context(prefs)
 
@@ -132,7 +140,7 @@ def chat(
 
     # Call Gemini
     ai_result = ai_service.chat_with_ai(
-        history_dicts, candidates_ctx, prefs_ctx, language, intent
+        history_dicts, candidates_ctx, prefs_ctx, language, intent, catalog_summary
     )
 
     # Avoid holding a database write lock while waiting for Gemini.

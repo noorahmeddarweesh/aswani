@@ -241,3 +241,43 @@ def test_message_language_overrides_interface(monkeypatch):
     ai.chat_with_ai([{"role": "user", "text": "عايز أزور فيلة"}], "", "", "en")
     prompt = generate.call_args.args[0][0]
     assert "latest user message" in prompt and "Respond in en" not in prompt
+
+
+def test_infer_chat_filters_en_and_ar():
+    assert ai.infer_chat_filters("How many restaurants do you know?") == ["Restaurant"]
+    assert ai.infer_chat_filters("عايز مطاعم وكافيهات حلوة") == ["Restaurant", "Cafe"]
+    assert ai.infer_chat_filters("أفضل فندق في أسوان") == ["Hotel"]
+    assert ai.infer_chat_filters("Hello there!") is None
+
+
+def test_chat_passes_catalog_counts_and_filtered_restaurants(db, monkeypatch):
+    for i in range(10, 22):
+        db.add(PlaceRecommendationData(
+            id=str(i), place_name=f"Nile Grill {i}", category="Restaurant",
+            budget_level="Low", local_recommendation=True, latitude=24.1, longitude=32.9,
+            place=Place(id=f"p{i}", name_en=f"Nile Grill {i}", name_ar=f"مطعم {i}", category="food"),
+        ))
+    db.commit()
+
+    captured = {}
+
+    def fake_chat(history, candidates_ctx, prefs_ctx, language="en", intent=None, catalog_summary=None):
+        captured["candidates_ctx"] = candidates_ctx
+        captured["catalog_summary"] = catalog_summary
+        return {"type": "chat", "text": "I know 12 restaurants."}
+
+    with monkeypatch.context() as m:
+        m.setattr(ai, "chat_with_ai", fake_chat)
+        service.chat(db, "u", None, "How many restaurants do you know?")
+    assert captured["catalog_summary"]["by_category"]["Restaurant"] == 12
+    assert captured["catalog_summary"]["total"] == 17
+    assert "Nile Grill 10" in captured["candidates_ctx"]
+    assert "Place 0" not in captured["candidates_ctx"]
+
+    monkeypatch.setattr(ai.settings, "GEMINI_API_KEY", "fake")
+    generate = Mock(return_value='{"type":"chat","text":"12"}')
+    monkeypatch.setattr(ai, "_generate", generate)
+    ai.chat_with_ai([{"role": "user", "text": "How many?"}], "[]", "{}", catalog_summary=captured["catalog_summary"])
+    context_sent = generate.call_args.args[0][1]
+    assert "Catalog totals in full Aswani database" in context_sent
+    assert '"Restaurant": 12' in context_sent
