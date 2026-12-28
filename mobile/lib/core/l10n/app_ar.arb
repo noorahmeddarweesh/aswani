@@ -20,6 +20,7 @@
   "categoryPlaces": "أماكن",
   "categoryServices": "خدمات",
   "chatHint": "ماذا تريد أن تعرف؟",
+  "chatInterrupted": "انقطع الاتصال. حاول مرة أخرى لاستعادة الرد.",
   "chatSend": "إرسال",
   "chatThinking": "جارٍ التفكير...",
   "chatTitle": "محادثتك",

@@ -8,7 +8,9 @@ import '../models/chat_dto.dart';
 import 'chat_datasource.dart';
 
 class ChatRemoteDataSource implements ChatDataSource {
-  ChatRemoteDataSource(this._client);
+  ChatRemoteDataSource(this._client, {this.transport});
+
+  final HttpClientAdapter Function()? transport;
 
   final Dio _client;
 
@@ -43,38 +45,57 @@ class ChatRemoteDataSource implements ChatDataSource {
     String? itineraryId,
   }) => apiCall(() async {
     final id = requestId ?? const Uuid().v4();
-    Future<Response<Map<String, dynamic>>> post() =>
-        _client.post<Map<String, dynamic>>(
+    final data = {
+      'request_id': id,
+      'conversation_id': conversationId,
+      'message': message,
+      'intent': ?intent,
+      if (itineraryId != null) 'context': {'itinerary_id': itineraryId},
+    };
+    final elapsed = Stopwatch()..start();
+    const delays = [Duration(milliseconds: 500), Duration(milliseconds: 1500)];
+    for (var attempt = 0; ; attempt++) {
+      // A chat can sit idle longer than the tunnel's pooled connection.
+      // Keep auth and locale interceptors but open a clean transport per send.
+      final adapter = transport?.call();
+      final client = adapter == null
+          ? _client
+          : _client.clone(httpClientAdapter: adapter);
+      try {
+        final response = await client.post<Map<String, dynamic>>(
           '/ai/chat',
-          data: {
-            'request_id': id,
-            'conversation_id': conversationId,
-            'message': message,
-            'intent': ?intent,
-            if (itineraryId != null) 'context': {'itinerary_id': itineraryId},
-          },
+          data: data,
           options: Options(receiveTimeout: aiReceiveTimeout),
         );
-    Response<Map<String, dynamic>> response;
-    try {
-      response = await post();
-    } on DioException catch (e) {
-      final temporary =
-          (e.type == DioExceptionType.unknown &&
-              (e.error is HttpException || e.error is SocketException)) ||
-          const {
-            DioExceptionType.connectionError,
-            DioExceptionType.connectionTimeout,
-            DioExceptionType.sendTimeout,
-            DioExceptionType.receiveTimeout,
-          }.contains(e.type) ||
-          const {502, 503, 504}.contains(e.response?.statusCode);
-      if (!temporary) rethrow;
-      await Future<void>.delayed(const Duration(milliseconds: 450));
-      response = await post();
+        return ChatSendResultDto.fromJson(
+          response.data!['data'] as Map<String, dynamic>,
+        );
+      } on DioException catch (e) {
+        final interrupted =
+            e.type == DioExceptionType.connectionError ||
+            (e.type == DioExceptionType.unknown &&
+                (e.error is HttpException ||
+                    e.error is SocketException ||
+                    e.error is FormatException));
+        final transient =
+            interrupted ||
+            const {
+              DioExceptionType.connectionTimeout,
+              DioExceptionType.sendTimeout,
+              DioExceptionType.receiveTimeout,
+            }.contains(e.type) ||
+            const {502, 503, 504}.contains(e.response?.statusCode);
+        // Give brief transport failures a second chance after the radio reconnects.
+        // Never stack repeated long waits or retry rejected messages.
+        if (!transient ||
+            attempt >= delays.length ||
+            (attempt > 0 && (!interrupted || elapsed.elapsed.inSeconds >= 8))) {
+          rethrow;
+        }
+      } finally {
+        if (adapter != null) client.close();
+      }
+      await Future<void>.delayed(delays[attempt]);
     }
-    return ChatSendResultDto.fromJson(
-      response.data!['data'] as Map<String, dynamic>,
-    );
   });
 }

@@ -51,6 +51,7 @@
   "categoryPlaces": "Places",
   "categoryServices": "Services",
   "chatHint": "What can I help you with?",
+  "chatInterrupted": "The connection was interrupted. Try again to recover your reply.",
   "chatSend": "Send",
   "chatThinking": "Thinking...",
   "chatTitle": "Your chat",

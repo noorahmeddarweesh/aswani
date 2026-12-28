@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show HttpClientAdapter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/env.dart';
@@ -66,7 +67,10 @@ final itineraryProvider =
 final chatDataSourceProvider = Provider<ChatDataSource>(
   (ref) => Env.useMocks
       ? ChatMockDataSource()
-      : ChatRemoteDataSource(ref.watch(apiClientProvider)),
+      : ChatRemoteDataSource(
+          ref.watch(apiClientProvider),
+          transport: () => HttpClientAdapter(),
+        ),
 );
 
 final chatRepositoryProvider = Provider<ChatRepository>(

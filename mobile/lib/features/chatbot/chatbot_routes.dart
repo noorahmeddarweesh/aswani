@@ -48,6 +48,10 @@ final List<RouteBase> chatbotNavRoutes = [
     pageBuilder: (_, state) =>
         appPage(state, ItineraryScreen(id: state.pathParameters['id']!)),
   ),
+];
+
+// Give the conversation its own keyboard inset, outside the tab scaffold.
+final List<RouteBase> chatbotRootRoutes = [
   GoRoute(
     path: '/ai/chat',
     pageBuilder: (_, state) => appPage(

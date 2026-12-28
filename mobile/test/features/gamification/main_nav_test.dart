@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aswani/core/config/app_settings.dart';
 import 'package:aswani/core/router/app_router.dart';
 import 'package:aswani/core/session/session_controller.dart';
@@ -38,6 +40,32 @@ Future<(ProviderContainer, GoRouter)> _home(
 Finder _tab(String label) => find.bySemanticsLabel(label);
 
 void main() {
+  testWidgets('chat sits above the keyboard and a tap outside dismisses it', (
+    tester,
+  ) async {
+    final (_, router) = await _home(tester);
+    router.go('/ai');
+    await tester.pumpAndSettle();
+    unawaited(router.push<void>('/ai/chat'));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'ازاي اروح');
+    final ratio = tester.view.devicePixelRatio;
+    tester.view.viewInsets = FakeViewPadding(bottom: 330 * ratio);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).textDirection, TextDirection.rtl);
+    final keyboardTop = tester.view.physicalSize.height / ratio - 330;
+    expect(
+      keyboardTop - tester.getBottomLeft(field).dy,
+      inInclusiveRange(0, 12),
+    );
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tapAt(const Offset(100, 200));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(tester.widget<TextField>(field).controller!.text, 'ازاي اروح');
+  });
+
   testWidgets('chat shows pending messages and preserves a new draft', (
     tester,
   ) async {

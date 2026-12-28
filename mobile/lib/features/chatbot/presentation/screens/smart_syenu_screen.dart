@@ -54,6 +54,7 @@ class _SmartSyenuScreenState extends ConsumerState<SmartSyenuScreen> {
         top: false,
         child: MaxWidthBox(
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screen,
               AppSpacing.lg,
@@ -212,6 +213,7 @@ class _HeroPrompt extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 TextField(
                   controller: controller,
+                  onTapOutside: (_) => FocusScope.of(context).unfocus(),
                   maxLength: 500,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => onSend(),

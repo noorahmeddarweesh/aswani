@@ -37,6 +37,37 @@ void main() {
     expect((api.requests.first.data as Map)['request_id'], isNotEmpty);
   });
 
+  test(
+    'short outages use fresh transports and preserve one message ID',
+    () async {
+      final attempts = <FakeApi>[];
+      final remote = ChatRemoteDataSource(
+        FakeApi((_) => reply(400)).client(),
+        transport: () {
+          final api = FakeApi(
+            (request) => throw DioException.connectionError(
+              requestOptions: request,
+              reason: 'lost',
+            ),
+          );
+          attempts.add(api);
+          return api;
+        },
+      );
+      await expectLater(
+        remote.sendMessage(message: 'hello'),
+        throwsA(isA<AppException>()),
+      );
+      expect(attempts, hasLength(3));
+      expect(
+        attempts
+            .map((a) => (a.requests.single.data as Map)['request_id'])
+            .toSet(),
+        hasLength(1),
+      );
+    },
+  );
+
   test('a rejected request is not retried', () async {
     final api = FakeApi((_) => reply(429, apiError('TOO_MANY_REQUESTS')));
     await expectLater(

@@ -41,7 +41,9 @@ class ChatMessageBubble extends StatelessWidget {
                 ? TextDirection.rtl
                 : TextDirection.ltr,
             style: context.text.bodyMedium?.copyWith(
-              color: isUser ? context.colors.onPrimary : context.palette.ink,
+              color: isUser
+                  ? context.palette.onBrandSurface
+                  : context.palette.ink,
             ),
           ),
           for (final attachment in message.attachments)

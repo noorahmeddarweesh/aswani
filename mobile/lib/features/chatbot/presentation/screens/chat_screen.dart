@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show Bidi;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,7 +32,6 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
-  bool _hasText = false;
 
   @override
   void dispose() {
@@ -52,11 +52,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final vm = ref.read(provider.notifier);
 
     ref.listen(provider, (_, next) {
-      if (!next.hasValue) return;
+      if (next.value?.isLoading != true) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_scrollController.hasClients) return;
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          0,
           duration: const Duration(milliseconds: 240),
           curve: Curves.easeOut,
         );
@@ -74,13 +74,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 Expanded(
                   child: ListView(
                     controller: _scrollController,
+                    reverse: true,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.screen,
                       AppSpacing.lg,
                       AppSpacing.screen,
                       AppSpacing.lg,
                     ),
-                    children: [
+                    children: <Widget>[
                       for (final message in value.messages) ...[
                         ChatMessageBubble(message: message),
                         if (!value.isLoading &&
@@ -92,12 +95,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             replies: message.suggestedReplies,
                             onReply: (reply) async {
                               FocusScope.of(context).unfocus();
-                              final error = await vm.sendMessage(
+                              await vm.sendMessage(
                                 reply.label,
                                 itineraryId: value.lastItineraryId,
                               );
-                              if (!context.mounted) return;
-                              if (error != null) _showError(context, error);
                             },
                           ),
                         ],
@@ -113,20 +114,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ],
                       if (value.errorCode case final code?) ...[
                         _ChatError(
-                          message: context.l10n.errorFor(code),
+                          message: code == ErrorCodes.noConnection
+                              ? context.l10n.chatInterrupted
+                              : context.l10n.errorFor(code),
                           onRetry: vm.retry,
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],
-                    ],
+                    ].reversed.toList(),
                   ),
                 ),
                 _Composer(
                   controller: _controller,
-                  hasText: _hasText,
                   isLoading: value.isLoading,
-                  onChanged: (text) =>
-                      setState(() => _hasText = text.trim().isNotEmpty),
                   onSend: () => _send(context, vm),
                 ),
               ],
@@ -163,32 +163,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final message = _controller.text.trim();
     if (message.isEmpty || !vm.canSend) return;
     _controller.clear();
-    setState(() => _hasText = false);
     FocusScope.of(context).unfocus();
-    final error = await vm.sendMessage(message);
-    if (context.mounted && error != null) _showError(context, error);
-  }
-
-  void _showError(BuildContext context, String code) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.l10n.errorFor(code))));
+    await vm.sendMessage(message);
   }
 }
 
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
-    required this.hasText,
     required this.isLoading,
-    required this.onChanged,
     required this.onSend,
   });
 
   final TextEditingController controller;
-  final bool hasText;
   final bool isLoading;
-  final ValueChanged<String> onChanged;
   final VoidCallback onSend;
 
   @override
@@ -197,34 +185,48 @@ class _Composer extends StatelessWidget {
       AppSpacing.md,
       AppSpacing.sm,
       AppSpacing.md,
-      AppSpacing.md,
+      AppSpacing.xs,
     ),
     decoration: BoxDecoration(
       color: context.colors.surface,
       border: Border(top: BorderSide(color: context.palette.border)),
     ),
-    child: Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: controller,
-            onChanged: onChanged,
-            textInputAction: TextInputAction.send,
-            onSubmitted: isLoading ? null : (_) => onSend(),
-            decoration: InputDecoration(
-              hintText: context.l10n.chatHint,
-              prefixIcon: IconButton(
-                tooltip: context.l10n.chatSend,
-                onPressed: hasText && !isLoading ? onSend : null,
-                icon: Icon(
-                  LucideIcons.send,
-                  color: context.palette.textSecondary,
+    child: ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final enabled = !isLoading && value.text.trim().isNotEmpty;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                textDirection: value.text.isEmpty
+                    ? null
+                    : Bidi.detectRtlDirectionality(value.text)
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                minLines: 1,
+                maxLines: 4,
+                maxLength: 500,
+                textInputAction: TextInputAction.send,
+                onSubmitted: enabled ? (_) => onSend() : null,
+                decoration: InputDecoration(
+                  hintText: context.l10n.chatHint,
+                  counterText: '',
                 ),
               ),
             ),
-          ),
-        ),
-      ],
+            const SizedBox(width: AppSpacing.sm),
+            IconButton.filled(
+              tooltip: context.l10n.chatSend,
+              onPressed: enabled ? onSend : null,
+              icon: const Icon(LucideIcons.send),
+            ),
+          ],
+        );
+      },
     ),
   );
 }
@@ -252,7 +254,13 @@ class _ChatError extends StatelessWidget {
             ),
           ),
         ),
-        TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: context.colors.onErrorContainer,
+          ),
+          onPressed: onRetry,
+          child: Text(context.l10n.retry),
+        ),
       ],
     ),
   );
