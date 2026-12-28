@@ -18,7 +18,7 @@ for section in re.split(r'^# %%', Path('train.py').read_text(encoding='utf8'), f
         cell = nb.v4.new_code_cell(section.strip())
     notebook.cells.append(cell)
 nb.write(notebook, 'Aswan.ipynb')
-NotebookClient(notebook, timeout=300, kernel_name="python3").execute()
+NotebookClient(notebook, timeout=1200, kernel_name="python3").execute()
 nb.write(notebook,'Aswan.ipynb')
 html, _ = HTMLExporter().from_notebook_node(notebook)
 Path('Aswan.html').write_text(html, encoding='utf8')

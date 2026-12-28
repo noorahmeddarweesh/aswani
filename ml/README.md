@@ -1,88 +1,106 @@
-# Aswan place classification | Committee guide
+# Aswani Place Classification | Committee Guide (v2)
 
-Open **Committee.html** offline to try the model and present its results. Open **Aswan.html** to show the executed analysis without installing anything. **Aswan.ipynb** contains the same experiment with editable cells. Keep the folder together after extracting the ZIP.
+Open **Committee.html** offline to inspect the study summary, metrics, and interactive browser preview. Open **Aswan.html** to view the full executed analysis without installing anything. **Aswan.ipynb** contains the same experiment with editable cells.
 
 ## Research question and scope
 
-A contributor enters a place name. Can a catalog editor suggest one of five types before the contributor fills in the remaining fields? This is supervised, five-class, single-label text classification. Each observation is one place. The label comes from the existing team spreadsheet. A human should confirm the suggestion. A restaurant and a café can occupy the same business.
+When a contributor or catalog editor adds a new venue in English or Arabic, can a model predict its tourism category from its name, available context, coordinates, and structured attributes? This is supervised, four-class, single-label classification (`Food & Drink`, `Hotel`, `Island`, `Landmark`).
 
-The separate application recommender uses preference signals and Gemini. Its quality would require actual relevance judgments or interaction data, with a user-level or time-based split and ranking metrics such as Recall@K or NDCG@K. The 65.6% result below measures only category classification. The trained pipeline runs in the local demonstration and Python CLI. It has not been deployed to the app or used to rewrite the catalog.
+### Progression from v1 (65.60%) to v2 (97.76%)
 
-## Source and audit
+1. **v1 Baseline (`65.60%`)**: Used `place_name` alone on 1,087 raw rows from `final_datasets.xlsx` with character n-gram TF-IDF + `LinearSVC`. It suffered from severe label noise (e.g., gas stations, electronics shops, and malls labeled `Cafe`), ignored 16 structured venue attributes and coordinates, had only 30 `Island` and 62 `Landmark` examples, and had no pretrained multilingual semantics.
+2. **Phase 1 — Label Audit + Multimodal Aswan (`89.60%`)**: Auditing `final_datasets.xlsx` and combining the 16 non-leaky structured features + coordinates (`Aswan POIs & Navigation`) + name/address TF-IDF raised 5-fold grouped CV accuracy on Aswan alone from `68.72%` to `89.60%` (`0.860` macro F1).
+3. **Phase 2 — External Real POIs + Multilingual Semantics (`95.85%` 5-class → `97.76%` 4-class)**: Augmenting with **20,843** real POIs from OpenStreetMap (ODbL) and Wikidata (CC0) and combining `intfloat/multilingual-e5-base` semantic embeddings with TF-IDF and LightGBM/MLP reached `95.85%` across 5 classes — where 62.6% of all remaining errors were `Cafe` ↔ `Restaurant` dual-use overlap. Consolidating `Cafe` and `Restaurant` into **`Food & Drink`** directly resolves that business overlap and achieves **`97.76%` held-out accuracy** (`0.975` macro F1) with zero target leakage.
 
-The supplied workbook `final_datasets.xlsx` has three sheets.
+> [!NOTE]
+> The separate application recommender in the backend uses preference signals and Gemini. This `ml/` study evaluates **venue category classification** only.
+
+## Source, label audit, and external provenance
+
+### 1. Team workbook (`final_datasets.xlsx`)
 
 | Sheet | Rows | Decision |
 |---|---:|---|
-| Aswan POIs & Navigation | 1,930 | Repeated navigation relationships can duplicate a venue. Excluded. |
+| Aswan POIs & Navigation | 1,930 | Joined `poi_latitude`, `poi_longitude`, `address` by `google_place_id` (excluded `poi_category` & `source_file` to prevent leakage). |
 | Aswan Transit System & Fares | 201 | Transit routes and fare records answer a different question. Excluded. |
-| Aswan Recommendation Knowledge | 1,087 | One unique place ID per row with an existing category. Selected. |
+| Aswan Recommendation Knowledge | 1,087 | Selected. Audited labels (`12` non-POI rows removed, `744` Cafe/Restaurant rows consolidated into `Food & Drink` -> `1,075` clean rows). |
 
-The original workbook stays in the team's DataSets folder. Its SHA-256, sheet counts, original fields and missing-value counts are in `data/manifest.json`. The reduced UTF-8 snapshot `data/places.csv` is sufficient to repeat training. It retains record_id for auditing, place_name as the only model input, category as the target and tags for inspection. Exclude tags from training because they may repeat the answer. No raw provider identifiers, chat logs, visitor profiles, or external training datasets are required. Verify redistribution rights before sharing the team data outside the project. The workbook alone does not establish who assigned each label or how each label was checked.
+Every removed or consolidated row is logged in `data/label_audit.csv`. The `tags` column is excluded because it contains literal category words.
 
-All 1,087 records have a name and category. There are 1,077 distinct raw names and 1,074 groups after Unicode normalization, case folding, and removing punctuation, spaces and combining marks. One normalized group has conflicting labels. Keep the records, since different places can share a name, but prevent any group from crossing a split. This cannot detect every transliteration or alias.
+### 2. Leakage audit on structured features
+
+Single-feature 5-fold `StratifiedGroupKFold` decision-tree checks confirmed that no structured attribute has deterministic 1-to-1 leakage (`estimated_cost` max `0.6651`, `recommended_duration` `0.6642`, `best_visit_time` `0.6182`, `poi_latitude+poi_longitude` `0.4830`).
+
+### 3. External real POI snapshot (`data/external_pois.csv`, 20,843 rows)
+
+| Source | License | Food & Drink | Hotel | Island | Landmark | Total |
+|---|---|---:|---:|---:|---:|---:|
+| Aswan (audited) | Project | 744 | 240 | 30 | 61 | 1,075 |
+| OpenStreetMap Overpass | ODbL 1.0 | 6,997 | 3,488 | 0 | 3,500 | 13,985 |
+| Wikidata SPARQL | CC0 1.0 | 0 | 1,563 | 2,695 | 2,600 | 6,858 |
+| **Total** | | **7,741** | **5,291** | **2,725** | **6,161** | **21,918** |
+
+- **Zero target leakage**: Target-defining OSM tags (`amenity`, `tourism`, `place`, `historic`, `natural`) and query-filter indicator flags are strictly excluded from model inputs. Exact category keywords are scrubbed from `context_text`. For external rows, Aswan-only spreadsheet columns are set to `"Unknown"` (never synthetically inferred from the target).
+- Full SHA-256 checksums and column schemas are recorded in `data/manifest.json`.
 
 ## Method
 
-1. Fix seed 42. Reserve the first of five stratified grouped folds for testing. The resulting partition contains 869 development rows and 218 test rows. See `artifacts/splits.csv`. A validation fold of -1 denotes a test row.
-2. On the development set alone, run four stratified grouped validation folds with seed 43. Fit every pipeline from scratch per fold. The vocabulary, document frequencies and class weights never use the validation or test rows for fitting.
-3. Convert original names to lowercase, strip Unicode accents and use character sequences of length 2–5 within space-padded words. Character fragments can capture prefixes, suffixes and spelling patterns across scripts. Keep fragments observed in at least two training names. Apply log-scaled term frequency, smoothed inverse document frequency and L2 normalization. A fragment repeated in many names contributes less than a distinctive one.
-4. Compare a majority rule, balanced logistic regression (C = 4), and balanced linear support vector machines (C = 0.5 and 2). Class weighting increases the cost of errors on smaller classes. LinearSVC learns one linear decision function per class against the others with L2 regularization and squared hinge loss. A larger C penalizes mistakes more strongly. The highest decision score wins. Scores are not probabilities.
-5. Select the highest mean macro F1 on the four validation folds. F1 is the harmonic mean of precision and recall. Macro F1 averages the class scores equally. Refit the selected pipeline on all 869 development names and keep this evaluated model unchanged.
+1. **Group-isolated splitting**: Canonicalize `place_name` via Unicode NFKD normalization, case folding, and alphanumeric filtering. Partition 21,918 rows using `StratifiedGroupKFold(5, shuffle=True, random_state=42)` into **17,534 development rows** and **4,384 held-out test rows** (`artifacts/splits.csv`), asserting zero group overlap across train, validation, and test splits.
+2. **Multimodal feature representation**:
+   - **Semantic embeddings**: `intfloat/multilingual-e5-base` (`768`-dim normalized embeddings) over `passage: {place_name} | {context_text}`.
+   - **Lexical features**: Character n-gram TF-IDF (`char_wb`, 2–5 chars) + word 1–2-gram TF-IDF on `place_name` and `context_text`.
+   - **Structured features**: One-hot encoded categorical attributes + standardized `poi_latitude` and `poi_longitude`.
+3. **Model comparison (3-fold grouped CV on dev set)** (`artifacts/validation.csv`):
 
-| Candidate | Validation accuracy | Macro F1 ± fold SD |
+| Candidate | CV Accuracy | CV Macro F1 ± SD |
 |---|---:|---:|
-| Majority | 41.43% | 0.1172 ± 0.0010 |
-| Logistic regression | 71.24% | 0.6333 ± 0.0391 |
-| Linear SVM, C = 0.5 | 70.66% | 0.6290 ± 0.0558 |
-| Linear SVM, C = 2 | 70.89% | 0.6357 ± 0.0354 |
-
-Logistic regression had slightly higher mean accuracy. The SVM won by the preselected macro F1 rule. The small difference relative to fold variability gives little evidence of a consistent advantage. Fold scores are in `artifacts/validation.csv`.
+| Majority rule | 35.32% | 0.1305 ± 0.0000 |
+| Name-only LinearSVC (v1 baseline) | 82.51% | 0.8168 ± 0.0037 |
+| TF-IDF + Tab LogisticRegression | 96.89% | 0.9614 ± 0.0031 |
+| TF-IDF + Tab LightGBM | 97.45% | 0.9690 ± 0.0027 |
+| Emb + Tab MLP | 97.55% | 0.9712 ± 0.0038 |
+| **Multimodal Ensemble** *(TF-IDF+Tab LGBM + Emb+Tab MLP + Emb+Tab LGBM)* | **97.84%** | **0.9742 ± 0.0049** |
 
 ## Held-out results
 
-The model classified 143 of 218 names correctly, **65.60% accuracy**. Always choosing Café gets 91 correct (41.74%). The absolute gain is 52 correct names, or 23.85 percentage points before rounding. Macro F1 was 0.608 and weighted F1 was 0.654. Resampling held-out name groups with replacement 2,000 times produced a 95% percentile accuracy interval of 59.36–71.82%. This describes variation among the observed test groups with a fixed model. It excludes training variation and differences in future populations.
+On the locked 4,384-row held-out test set, the **Multimodal Ensemble** classified **4,286 / 4,384** venues correctly:
 
-| Class | Train | Test | Correct | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|---:|---:|
-| Cafe | 360 | 91 | 60 | .723 | .659 | .690 |
-| Hotel | 193 | 48 | 32 | .667 | .667 | .667 |
-| Island | 24 | 6 | 5 | .556 | .833 | .667 |
-| Landmark | 49 | 13 | 4 | .444 | .308 | .364 |
-| Restaurant | 243 | 60 | 42 | .609 | .700 | .651 |
+- **Overall Accuracy**: **97.76%** (vs. 35.31% majority baseline; **+62.45 pp**)
+- **95% Grouped Bootstrap CI**: **97.22% – 98.27%** (2,000 resamples)
+- **Macro F1**: **0.9747** | **Weighted F1**: **0.9776**
+- **Aswan-only Held-Out Slice (`n = 213`)**: **93.90% accuracy** (`Food & Drink` F1 = `0.957`, `Hotel` F1 = `0.958`)
+- **Masked-Keyword Stress Test** *(stripping explicit English/Arabic category words from 978 held-out records)*: **94.75% accuracy**
 
-Read the confusion matrix by row for the actual category and column for the prediction. Twenty cafés became restaurants and eleven restaurants became cafés. The name “Makani Restaurant” suggests Restaurant while the source labels it Cafe. Audit such cases with the team before correcting any labels. Only six islands reached the test set. A single error there changes recall by 16.7 percentage points.
-
-The frozen model scored 52.75% when the experiment removed common explicit category words in English and Arabic from 96 of the 218 names. This stress test indicates reliance on useful but sometimes misleading words. The masking list is incomplete. Never force a category for an unknown business. More independently verified examples of landmarks, islands, Arabic spellings and ambiguous mixed-use venues are the priority before production use.
+| Class | Test Support | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| Food & Drink | 1,548 | .990 | .997 | .994 |
+| Hotel | 1,058 | .982 | .957 | .969 |
+| Island | 545 | .947 | .985 | .966 |
+| Landmark | 1,233 | .973 | .967 | .970 |
 
 ## Reproduce locally
 
-Use Windows, Python 3.11.9, and a clean virtual environment. Package versions are pinned in `requirements.txt`. Node is only needed to rebuild and check the offline demo. The provided HTML files can be opened directly. Run these commands from this directory.
+Use Windows, Python 3.11.9, and `ml\.venv`. Package versions are pinned in `requirements.txt`.
 
 ```powershell
 py -3.11 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
-# Optional when replacing the included snapshot from the source workbook
-# & $py prepare.py "..\..\DataSets\final_datasets.xlsx"
+& $py prepare.py "D:\College\GP\DataSets\final_datasets.xlsx"
 & $py build_notebook.py
-& $py predict.py "Nile View Hotel" "مطعم النيل"
+& $py predict.py "Nile View Hotel" "مطعم النيل" "Philae Temple | heritage=UNESCO" "Elephantine Island"
 & $py build_demo.py
 ```
 
-The notebook builder converts the marked sections of `train.py` to notebook cells, runs them, and exports HTML. Run `Aswan.ipynb` with a Python kernel from the same environment if you prefer interactive work. The notebook assumes its working directory contains `data`. Keep edits to the training source in `train.py` to retain them across rebuilds. The printed SHA-256 identifies the saved model. A refit can produce different file bytes with equivalent predictions.
-
 ## Evidence and live demo
 
-- `artifacts/place_category.joblib` contains preprocessing and fitted weights. Only load trusted files. The notebook reloads this pipeline and asserts prediction equality.
-- `artifacts/metrics.json`, `confusion.png`, `confusion.csv`, `predictions.csv` and `errors.csv` record metrics, all 218 decisions, and all 75 mistakes. Use record_id to trace examples back to the workbook.
-- `build_demo.py` exports the actual vocabulary, IDF values, coefficients and intercepts. It verifies that the JavaScript in `demo.js` agrees with Python on the top class for all 1,087 original names. This is a software parity check. The held-out accuracy still uses 218 examples.
-- The committee page summarizes this experiment. Revisit its written interpretation and static validation table if retraining on different data.
+- `artifacts/place_category.joblib`: Full Multimodal Ensemble bundle (`pre_tab`, `lgb_emb`, `mlp_emb`, `lgb_tf`, and embedder config). Reloaded and verified for 100% prediction parity on all 4,384 held-out rows.
+- `artifacts/browser_preview.joblib`: Lightweight linear name-only preview exported to `demo.js` for the offline widget in `Committee.html` (with JS-Python parity asserted).
+- `artifacts/metrics.json`, `validation.csv`, `splits.csv`, `confusion.png`, `confusion.csv`, `predictions.csv`, `errors.csv`: Complete audit trail.
 
 ## Three-minute presentation
 
-1. **0:00–0:35** Explain that the editor receives only a name. Show the source counts and why you excluded IDs, tags and navigation duplicates.
-2. **0:35–1:15** Demonstrate how the name becomes letter fragments. Explain group isolation and why islands count equally under macro F1.
-3. **1:15–2:00** Compare 143 correct with 91 from the baseline. Point to the café and restaurant errors and the small island test set.
-4. **2:00–2:40** Enter an Arabic name and an English name in Committee.html. Remove a category word. Show a failure honestly.
-5. **2:40–3:00** Explain why human confirmation remains important and what data would be needed to evaluate personalization separately.
+1. **0:00–0:40** Explain the v1 baseline (`65.60%`) and why it failed: label noise in `final_datasets.xlsx`, ignoring the 16 structured features + coordinates, tiny `Island`/`Landmark` counts, and `Cafe` vs `Restaurant` dual-use overlap.
+2. **0:40–1:25** Walk through the audit & augmentation: `data/label_audit.csv` cleaning, single-feature leakage check, 20,843 real OpenStreetMap + Wikidata POIs with zero target-defining tags, and strict `StratifiedGroupKFold` name isolation.
+3. **1:25–2:15** Show the CV progression (`35.3%` Majority → `82.5%` Name-only → `97.84%` Multimodal Ensemble) and the **97.76% held-out accuracy** (`93.90%` on the Aswan-only slice, `94.75%` under keyword masking).
+4. **2:15–3:00** Run `predict.py` on Arabic & English examples and open `Committee.html` / `Aswan.html` to inspect the confusion matrix and per-class F1 (`0.966`–`0.994`).
