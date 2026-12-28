@@ -28,6 +28,12 @@ Future<(ProviderContainer, GoRouter)> _home(
   WidgetTester tester, {
   NotificationsDataSource? source,
 }) async {
+  // Keep relative events in the same calendar groups even just after midnight.
+  final today = DateTime.now();
+  source ??= NotificationsMockDataSource(
+    delay: Duration.zero,
+    now: () => DateTime(today.year, today.month, today.day, 12),
+  );
   final container = await pumpApp(
     tester,
     mocks: fastMocks(notifications: source),
@@ -222,16 +228,7 @@ void main() {
   testWidgets('Home bell shows 6; the list has Today, Yesterday, Earlier', (
     tester,
   ) async {
-    // Anchor the relative mock events at noon so early-morning runs keep
-    // the weekly item in Yesterday and the next section below it.
-    final today = DateTime.now();
-    final (_, router) = await _home(
-      tester,
-      source: NotificationsMockDataSource(
-        delay: Duration.zero,
-        now: () => DateTime(today.year, today.month, today.day, 12),
-      ),
-    );
+    final (_, router) = await _home(tester);
     expect(find.byTooltip('Notifications, 6 unread'), findsOneWidget);
     expect(find.text('6'), findsOneWidget);
 
