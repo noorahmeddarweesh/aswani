@@ -116,7 +116,7 @@ void main() {
     expect(find.bySemanticsLabel('Helpful photo sets: 1'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Reputation milestones'),
+      find.text('Reputation progress'),
       200,
       scrollable: find
           .descendant(
@@ -125,14 +125,39 @@ void main() {
           )
           .first,
     );
-    await tester.tap(find.text('Reputation milestones'));
+    await tester.tap(find.text('Reputation progress'));
     await tester.pumpAndSettle();
     expect(router.state.matchedLocation, '/local-hero/milestones');
-    expect(find.text('250 points'), findsOneWidget);
+    expect(find.text('Trust, one contribution at a time.'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Reputation progress: 85 of 250 points'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Newcomer, 0 Reputation Points'), findsOne);
+    expect(
+      find.bySemanticsLabel('Local Expert, 250 Reputation Points, Locked'),
+      findsOneWidget,
+    );
+    final milestones = find
+        .descendant(
+          of: find.byType(HeroMilestonesScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('View contribution history'),
+      200,
+      scrollable: milestones,
+    );
+    await tester.tap(find.text('View contribution history'));
+    await tester.pumpAndSettle();
+    expect(router.state.matchedLocation, '/contribute/mine');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Local Expert achievement'),
+      find.text('Local Expert milestone'),
       200,
       scrollable: find
           .descendant(
@@ -141,8 +166,19 @@ void main() {
           )
           .first,
     );
-    await tester.tap(find.text('Local Expert achievement'));
+    await tester.tap(find.text('Local Expert milestone'));
     await tester.pumpAndSettle();
-    expect(find.text('85 of 250 points'), findsOneWidget);
+    expect(router.state.matchedLocation, '/local-hero/expert');
+    expect(
+      find.textContaining('Locked milestone: 85 of 250 Reputation Points.'),
+      findsOneWidget,
+    );
+    // Sharing has no platform service in tests; the tap must not fail.
+    await tester.tap(find.text('Share my progress'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Keep contributing'));
+    await tester.pumpAndSettle();
+    expect(router.state.matchedLocation, '/contribute');
   });
 }

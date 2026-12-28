@@ -10,6 +10,7 @@ import '../../../../core/responsive/window_size.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
+import '../../../../shared/utils/share.dart';
 import '../../../../shared/widgets/app_image.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/eyebrow.dart';
@@ -392,7 +393,8 @@ class _LinkRow extends StatelessWidget {
   );
 }
 
-/// The reputation levels, reached ones ticked.
+/// Reputation progress: the points toward the next level, every level
+/// (reached ones ticked) and the way to the contribution history.
 class HeroMilestonesScreen extends StatelessWidget {
   const HeroMilestonesScreen({super.key});
 
@@ -401,55 +403,125 @@ class HeroMilestonesScreen extends StatelessWidget {
     final l10n = context.l10n;
     final palette = context.palette;
     final lang = Localizations.localeOf(context).languageCode;
+    final onBrand = context.colors.onPrimary;
     return _Journey(
-      title: l10n.heroMilestones,
-      ready: (context, h) => [
-        Text(l10n.heroMilestonesBody, style: context.text.bodyMedium),
-        const SizedBox(height: AppSpacing.lg),
-        for (final m in h.milestones)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      title: l10n.heroTitle,
+      ready: (context, h) {
+        // The card counts toward the next level ("85 / 250"); at the top
+        // level it shows the points against that level.
+        final target = h.next?.points ?? h.current?.points ?? h.points;
+        return [
+          Text(l10n.heroMilestonesHeadline, style: context.text.headlineLarge),
+          const SizedBox(height: AppSpacing.lg),
+          Semantics(
+            label:
+                '${l10n.heroMilestones}: '
+                '${l10n.heroExpertProgress(h.points.clamp(0, target), target)}',
+            excludeSemantics: true,
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: m.id == h.current?.id
-                    ? palette.selectedTint
-                    : context.colors.surface,
+                color: context.colors.primary,
                 borderRadius: AppRadii.xlAll,
-                border: Border.all(
-                  color: m.id == h.current?.id
-                      ? palette.selectedBorder
-                      : palette.border,
-                ),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    h.reached(m) ? LucideIcons.circleCheck : LucideIcons.lock,
-                    color: h.reached(m)
-                        ? palette.success
-                        : palette.textTertiary,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(m.title(lang), style: context.text.titleSmall),
+                  Text(
+                    '${h.points} / $target',
+                    style: context.text.displaySmall?.copyWith(
+                      color: onBrand,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text(
-                    l10n.heroPoints(m.points),
-                    style: context.text.labelLarge?.copyWith(
-                      color: palette.link,
+                    l10n.leaderReputation,
+                    style: context.text.titleSmall?.copyWith(color: onBrand),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  ClipRRect(
+                    borderRadius: AppRadii.pillAll,
+                    child: LinearProgressIndicator(
+                      value: target == 0 ? 1 : (h.points / target).clamp(0, 1),
+                      minHeight: 6,
+                      backgroundColor: onBrand.withValues(alpha: 0.85),
+                      color: palette.accentGold,
                     ),
                   ),
                 ],
               ),
             ),
           ),
-      ],
+          const SizedBox(height: AppSpacing.md),
+          for (final m in h.milestones)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Semantics(
+                label:
+                    '${m.title(lang)}, ${l10n.heroRepPoints(m.points)}'
+                    '${h.reached(m) ? '' : ', ${l10n.heroLevelLocked}'}',
+                excludeSemantics: true,
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: m.id == h.current?.id
+                        ? palette.selectedTint
+                        : context.colors.surface,
+                    borderRadius: AppRadii.xlAll,
+                    border: Border.all(
+                      color: m.id == h.current?.id
+                          ? palette.selectedBorder
+                          : palette.border,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: palette.surfaceMuted,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          h.reached(m) ? LucideIcons.check : LucideIcons.lock,
+                          size: 20,
+                          color: h.reached(m)
+                              ? palette.link
+                              : palette.textTertiary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(m.title(lang), style: context.text.titleSmall),
+                            Text(
+                              l10n.heroRepPoints(m.points),
+                              style: context.text.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          PrimaryButton(
+            label: l10n.heroHistory,
+            onPressed: () => context.push(ContributeRoutes.mine),
+          ),
+        ];
+      },
     );
   }
 }
 
-/// The Local Expert badge: what it takes and how far along the user is.
+/// The Local Expert milestone: how far along the user is, a way to keep
+/// contributing and a way to share the progress.
 class LocalExpertScreen extends StatelessWidget {
   const LocalExpertScreen({super.key});
 
@@ -459,7 +531,7 @@ class LocalExpertScreen extends StatelessWidget {
     final palette = context.palette;
     final lang = Localizations.localeOf(context).languageCode;
     return _Journey(
-      title: l10n.heroExpert,
+      title: l10n.heroTitle,
       ready: (context, h) {
         final expert = h.milestones
             .where((m) => m.id == 'local_expert')
@@ -467,64 +539,66 @@ class LocalExpertScreen extends StatelessWidget {
         final target = expert?.points ?? 250;
         final done = h.points >= target;
         return [
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
           Center(
             child: Container(
-              width: 120,
+              width: 136,
               height: 136,
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: done ? context.colors.primary : palette.surfaceMuted,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(60),
-                  topRight: Radius.circular(60),
-                  bottomLeft: Radius.circular(AppRadii.xl),
-                  bottomRight: Radius.circular(AppRadii.xl),
-                ),
+                color: palette.accentGold.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
               ),
-              child: Icon(
-                done ? LucideIcons.award : LucideIcons.lock,
-                size: 48,
-                color: done ? palette.accentGold : palette.textTertiary,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: palette.accentGold.withValues(
+                    alpha: done ? 0.35 : 0.16,
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: palette.accentGold.withValues(alpha: 0.45),
+                  ),
+                ),
+                // The medal shows before it is earned too, as a preview.
+                child: Icon(
+                  LucideIcons.medal,
+                  size: 44,
+                  color: palette.accentGold,
+                ),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          Center(child: Eyebrow('SYENU', color: palette.accentGold)),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             expert?.title(lang) ?? l10n.heroExpert,
             textAlign: TextAlign.center,
             style: context.text.headlineLarge,
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            l10n.heroExpertRule(target),
+            done
+                ? l10n.heroExpertUnlocked(target)
+                : l10n.heroExpertLocked(h.points.clamp(0, target), target),
             textAlign: TextAlign.center,
             style: context.text.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.lg),
-          Semantics(
-            label: l10n.heroExpertProgress(h.points.clamp(0, target), target),
-            excludeSemantics: true,
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: AppRadii.pillAll,
-                  child: LinearProgressIndicator(
-                    value: (h.points / target).clamp(0, 1),
-                    minHeight: 8,
-                    backgroundColor: palette.surfaceMuted,
-                    color: palette.accentGold,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.heroExpertProgress(h.points.clamp(0, target), target),
-                  style: context.text.labelLarge,
-                ),
-              ],
-            ),
+          PrimaryButton(
+            label: l10n.heroKeepContributing,
+            onPressed: () => context.push(ContributeRoutes.start),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          _GoldNote(l10n.heroNote),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: palette.border),
+              backgroundColor: palette.surfaceMuted,
+              foregroundColor: palette.ink,
+            ),
+            onPressed: () => shareText(l10n.heroShareText(h.points)),
+            child: Text(l10n.heroShareProgress),
+          ),
         ];
       },
     );
