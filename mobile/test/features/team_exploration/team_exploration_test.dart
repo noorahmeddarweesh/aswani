@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aswani/core/errors/app_exception.dart';
 import 'package:aswani/core/router/app_router.dart';
 import 'package:aswani/core/session/session_controller.dart';
@@ -434,4 +436,115 @@ void main() {
     expect(find.text('Only the team leader can do that.'), findsOneWidget);
     expect(find.text('Choose a team quest'), findsOneWidget);
   });
+
+  testWidgets('team search waits for typing to stop and shows the empty '
+      'state', (tester) async {
+    final source = _CountingTeams();
+    final container = await pumpApp(
+      tester,
+      overrides: [teamDataSourceProvider.overrideWithValue(source)],
+    );
+    container
+        .read(sessionProvider.notifier)
+        .signedIn(
+          const Session(
+            userId: 'u_test',
+            displayName: 'Test Explorer',
+            hasPreferences: true,
+          ),
+        );
+    await tester.pumpAndSettle();
+    final router = container.read(appRouterProvider)..go('/home');
+    await tester.pumpAndSettle();
+    unawaited(router.push(TeamRoutes.find));
+    await tester.pumpAndSettle();
+    final before = source.searches;
+
+    final field = find.byType(TextField);
+    for (final text in ['z', 'zz', 'zzz', 'zzzz']) {
+      await tester.enterText(field, text);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(source.searches, before);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(source.searches, before + 1);
+    expect(find.text('No public teams found.'), findsOneWidget);
+  });
+
+  for (final simulated in [true, false]) {
+    testWidgets('the simulation notice follows simulation_only ($simulated)', (
+      tester,
+    ) async {
+      final source = _QuestFlag(simulated);
+      final teamId = await tester.runAsync(() async {
+        final res = await source.createTeam(
+          name: 'River Circle',
+          icon: TeamIcon.compass.wire,
+          visibility: TeamVisibility.public.wire,
+        );
+        final id = (res['data'] as Map<String, dynamic>)['id'] as String;
+        await source.startQuest(id, 'q_footsteps');
+        return id;
+      });
+      final container = await pumpApp(
+        tester,
+        overrides: [teamDataSourceProvider.overrideWithValue(source)],
+      );
+      container
+          .read(sessionProvider.notifier)
+          .signedIn(
+            const Session(
+              userId: 'u_laila',
+              displayName: 'Laila Hassan',
+              hasPreferences: true,
+            ),
+          );
+      await tester.pumpAndSettle();
+      final router = container.read(appRouterProvider)..go('/home');
+      await tester.pumpAndSettle();
+      unawaited(router.push(TeamRoutes.quest(teamId!)));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Simulate completion'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.textContaining('Simulation only'),
+        simulated ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+}
+
+class _CountingTeams extends TeamMockDataSource {
+  _CountingTeams() : super(delay: Duration.zero);
+
+  var searches = 0;
+
+  @override
+  Future<Map<String, dynamic>> getTeams({
+    String? query,
+    required int page,
+    required int limit,
+  }) {
+    searches++;
+    return super.getTeams(query: query, page: page, limit: limit);
+  }
+}
+
+class _QuestFlag extends TeamMockDataSource {
+  _QuestFlag(this.simulated) : super(delay: Duration.zero);
+
+  final bool simulated;
+
+  @override
+  Future<Map<String, dynamic>> getActiveQuest(String teamId) async {
+    final res = await super.getActiveQuest(teamId);
+    final quest = res['data'] as Map<String, dynamic>;
+    return {
+      'data': {...quest, 'simulation_only': simulated},
+    };
+  }
 }

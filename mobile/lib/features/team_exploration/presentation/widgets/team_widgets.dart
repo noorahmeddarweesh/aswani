@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../domain/entities/team.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamTopBar extends StatelessWidget implements PreferredSizeWidget {
   const TeamTopBar({super.key});
@@ -76,79 +77,81 @@ class TeamCard extends StatelessWidget {
     final progress = activeQuest == null || activeQuest.totalSteps == 0
         ? 0.0
         : (activeQuest.completedSteps / activeQuest.totalSteps).clamp(0.0, 1.0);
-    return Material(
-      color: context.colors.surface,
-      borderRadius: AppRadii.xlAll,
-      child: InkWell(
+    return PressableScale(
+      child: Material(
+        color: context.colors.surface,
         borderRadius: AppRadii.xlAll,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: AppRadii.xlAll,
-            border: Border.all(color: context.palette.border),
-          ),
-          child: Row(
-            children: [
-              TeamIconTile(icon: team.icon, size: 58),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      team.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.titleMedium?.copyWith(
-                        color: context.palette.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      team.visibility == TeamVisibility.public
-                          ? context.l10n.teamPublicMembers(team.memberCount)
-                          : context.l10n.teamPrivateMembers(team.memberCount),
-                      style: context.text.bodyMedium?.copyWith(
-                        color: context.palette.textSecondary,
-                      ),
-                    ),
-                    if (activeQuest != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
+        child: InkWell(
+          borderRadius: AppRadii.xlAll,
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              borderRadius: AppRadii.xlAll,
+              border: Border.all(color: context.palette.border),
+            ),
+            child: Row(
+              children: [
+                TeamIconTile(icon: team.icon, size: 58),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        activeQuest.title(
-                          Localizations.localeOf(context).languageCode,
-                        ),
+                        team.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: context.text.bodySmall?.copyWith(
+                        style: context.text.titleMedium?.copyWith(
+                          color: context.palette.ink,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        team.visibility == TeamVisibility.public
+                            ? context.l10n.teamPublicMembers(team.memberCount)
+                            : context.l10n.teamPrivateMembers(team.memberCount),
+                        style: context.text.bodyMedium?.copyWith(
                           color: context.palette.textSecondary,
                         ),
                       ),
-                    ],
-                    if (showProgress && activeQuest != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      ClipRRect(
-                        borderRadius: AppRadii.pillAll,
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 6,
-                          backgroundColor: context.palette.surfaceMuted,
-                          color: context.palette.link,
+                      if (activeQuest != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          activeQuest.title(
+                            Localizations.localeOf(context).languageCode,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.bodySmall?.copyWith(
+                            color: context.palette.textSecondary,
+                          ),
                         ),
-                      ),
+                      ],
+                      if (showProgress && activeQuest != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        ClipRRect(
+                          borderRadius: AppRadii.pillAll,
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 6,
+                            backgroundColor: context.palette.surfaceMuted,
+                            color: context.palette.link,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(
-                LucideIcons.chevronRight,
-                color: context.palette.ink,
-                size: 22,
-              ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                Icon(
+                  LucideIcons.chevronRight,
+                  color: context.palette.ink,
+                  size: 22,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -165,53 +168,55 @@ class TeamQuestRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final languageCode = Localizations.localeOf(context).languageCode;
-    return Material(
-      color: context.colors.surface,
-      borderRadius: AppRadii.xlAll,
-      child: InkWell(
+    return PressableScale(
+      child: Material(
+        color: context.colors.surface,
         borderRadius: AppRadii.xlAll,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 78),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: AppRadii.xlAll,
-            border: Border.all(color: context.palette.border),
-          ),
-          child: Row(
-            children: [
-              Icon(LucideIcons.target, size: 24, color: context.palette.ink),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      quest.title(languageCode),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.titleSmall?.copyWith(
-                        color: context.palette.ink,
-                        fontWeight: FontWeight.w600,
+        child: InkWell(
+          borderRadius: AppRadii.xlAll,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 78),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: AppRadii.xlAll,
+              border: Border.all(color: context.palette.border),
+            ),
+            child: Row(
+              children: [
+                Icon(LucideIcons.target, size: 24, color: context.palette.ink),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        quest.title(languageCode),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.titleSmall?.copyWith(
+                          color: context.palette.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      context.l10n.teamQuestSampleMeta(quest.rewardXp),
-                      style: context.text.bodySmall?.copyWith(
-                        color: context.palette.textSecondary,
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        context.l10n.teamQuestSampleMeta(quest.rewardXp),
+                        style: context.text.bodySmall?.copyWith(
+                          color: context.palette.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Icon(LucideIcons.chevronRight, color: context.palette.ink),
-            ],
+                const SizedBox(width: AppSpacing.xs),
+                Icon(LucideIcons.chevronRight, color: context.palette.ink),
+              ],
+            ),
           ),
         ),
       ),

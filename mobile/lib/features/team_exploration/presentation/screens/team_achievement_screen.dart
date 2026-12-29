@@ -14,6 +14,7 @@ import '../../domain/entities/team.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamAchievementScreen extends ConsumerWidget {
   const TeamAchievementScreen({super.key, required this.teamId, this.extra});
@@ -95,7 +96,7 @@ class _AchievementBody extends StatelessWidget {
         AppSpacing.screen,
         AppSpacing.xxl,
       ),
-      children: [
+      children: staggered([
         Center(
           child: Container(
             width: 150,
@@ -105,10 +106,10 @@ class _AchievementBody extends StatelessWidget {
               color: context.palette.surfaceMuted,
               border: Border.all(color: context.palette.border, width: 2),
             ),
-            child: const Icon(
+            child: Icon(
               LucideIcons.trophy,
               size: 64,
-              color: Color(0xFFB58A35),
+              color: context.palette.accentGold,
             ),
           ),
         ),
@@ -117,7 +118,7 @@ class _AchievementBody extends StatelessWidget {
           context.l10n.teamAchievementEyebrow,
           textAlign: TextAlign.center,
           style: context.text.labelLarge?.copyWith(
-            color: const Color(0xFFB58A35),
+            color: context.palette.accentGold,
             letterSpacing: 4,
             fontWeight: FontWeight.w700,
           ),
@@ -148,7 +149,7 @@ class _AchievementBody extends StatelessWidget {
           label: context.l10n.teamViewTeam,
           onPressed: () => context.go(TeamRoutes.detail(teamId)),
         ),
-      ],
+      ]),
     );
   }
 }

@@ -18,6 +18,7 @@ import '../../domain/entities/team.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamInviteScreen extends ConsumerStatefulWidget {
   const TeamInviteScreen({super.key, required this.teamId});
@@ -134,7 +135,7 @@ class _TeamInviteScreenState extends ConsumerState<TeamInviteScreen> {
           AppSpacing.screen,
           AppSpacing.xxl,
         ),
-        children: [
+        children: staggered([
           Text(
             l10n.teamInviteHeadline,
             style: context.text.headlineMedium?.copyWith(
@@ -220,7 +221,7 @@ class _TeamInviteScreenState extends ConsumerState<TeamInviteScreen> {
             onPressed: () => context.push(TeamRoutes.quests(widget.teamId)),
             child: Text(l10n.teamChooseQuest),
           ),
-        ],
+        ]),
       ),
     );
   }

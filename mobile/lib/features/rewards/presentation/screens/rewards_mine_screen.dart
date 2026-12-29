@@ -12,6 +12,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/rewards.dart';
 import '../viewmodels/rewards_view_models.dart';
 import '../widgets/rewards_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class RewardsMineScreen extends ConsumerStatefulWidget {
   const RewardsMineScreen({super.key});
@@ -67,7 +68,7 @@ class _RewardsMineScreenState extends ConsumerState<RewardsMineScreen> {
                 AppSpacing.screen,
                 AppSpacing.xxl,
               ),
-              children: [
+              children: staggered([
                 Text(
                   l10n.rewardsMineHeadline,
                   style: context.text.headlineMedium?.copyWith(
@@ -176,7 +177,7 @@ class _RewardsMineScreenState extends ConsumerState<RewardsMineScreen> {
                     SkeletonBox(height: 180),
                   ],
                 },
-              ],
+              ]),
             ),
           ),
         ),
@@ -234,7 +235,7 @@ class _RedemptionCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: AppRadii.lgAll,
-              border: Border.all(color: const Color(0xFFC9A96E)),
+              border: Border.all(color: context.palette.accentGold),
             ),
             child: Text(
               redemption.code,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -11,6 +13,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamFindScreen extends ConsumerStatefulWidget {
   const TeamFindScreen({super.key});
@@ -21,12 +24,22 @@ class TeamFindScreen extends ConsumerStatefulWidget {
 
 class _TeamFindScreenState extends ConsumerState<TeamFindScreen> {
   final _search = TextEditingController();
+  Timer? _searchDebounce;
   String _query = '';
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _search.dispose();
     super.dispose();
+  }
+
+  // One request when the typing stops, not one per letter.
+  void _searchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(() => _query = value.trim());
+    });
   }
 
   @override
@@ -44,7 +57,7 @@ class _TeamFindScreenState extends ConsumerState<TeamFindScreen> {
             AppSpacing.screen,
             AppSpacing.xxl,
           ),
-          children: [
+          children: staggered([
             Text(
               l10n.teamFindHeadline,
               style: context.text.headlineMedium?.copyWith(
@@ -62,7 +75,7 @@ class _TeamFindScreenState extends ConsumerState<TeamFindScreen> {
             const SizedBox(height: AppSpacing.lg),
             TextField(
               controller: _search,
-              onChanged: (value) => setState(() => _query = value.trim()),
+              onChanged: _searchChanged,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: l10n.teamSearchHint,
@@ -103,7 +116,7 @@ class _TeamFindScreenState extends ConsumerState<TeamFindScreen> {
                 SkeletonBox(height: 130),
               ],
             },
-          ],
+          ]),
         ),
       ),
     );

@@ -17,6 +17,7 @@ import '../../domain/entities/rewards.dart';
 import '../../rewards_routes.dart';
 import '../viewmodels/rewards_view_models.dart';
 import '../widgets/rewards_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class RewardReviewScreen extends ConsumerStatefulWidget {
   const RewardReviewScreen({super.key, required this.rewardId});
@@ -77,7 +78,7 @@ class _RewardReviewScreenState extends ConsumerState<RewardReviewScreen> {
           AppSpacing.screen,
           AppSpacing.xxl,
         ),
-        children: [
+        children: staggered([
           Text(
             context.l10n.rewardsReviewHeadline,
             style: context.text.headlineMedium?.copyWith(
@@ -156,7 +157,7 @@ class _RewardReviewScreenState extends ConsumerState<RewardReviewScreen> {
                       : context.go(RewardsRoutes.detail(widget.rewardId)),
             child: Text(context.l10n.rewardsCancel),
           ),
-        ],
+        ]),
       );
     } else if (detail is AsyncError<RewardDetail>) {
       final error = detail.error;

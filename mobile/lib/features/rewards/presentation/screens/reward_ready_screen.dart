@@ -9,6 +9,7 @@ import '../../../../shared/widgets/primary_button.dart';
 import '../../domain/entities/rewards.dart';
 import '../../rewards_routes.dart';
 import '../widgets/rewards_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class RewardReadyScreen extends StatelessWidget {
   const RewardReadyScreen({super.key, this.extra});
@@ -34,7 +35,7 @@ class RewardReadyScreen extends StatelessWidget {
               AppSpacing.screen,
               AppSpacing.xxl,
             ),
-            children: [
+            children: staggered([
               Center(
                 child: Container(
                   width: 150,
@@ -44,10 +45,10 @@ class RewardReadyScreen extends StatelessWidget {
                     color: context.palette.surfaceMuted,
                     border: Border.all(color: context.palette.border, width: 2),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     LucideIcons.gift,
                     size: 64,
-                    color: Color(0xFFB58A35),
+                    color: context.palette.accentGold,
                   ),
                 ),
               ),
@@ -56,7 +57,7 @@ class RewardReadyScreen extends StatelessWidget {
                 context.l10n.rewardsReadyEyebrow,
                 textAlign: TextAlign.center,
                 style: context.text.labelLarge?.copyWith(
-                  color: const Color(0xFFB58A35),
+                  color: context.palette.accentGold,
                   letterSpacing: 4,
                   fontWeight: FontWeight.w700,
                 ),
@@ -95,7 +96,7 @@ class RewardReadyScreen extends StatelessWidget {
                   color: context.palette.surfaceMuted,
                   borderRadius: AppRadii.lgAll,
                   border: Border.all(
-                    color: const Color(0xFFC9A96E),
+                    color: context.palette.accentGold,
                     width: 1.5,
                     style: BorderStyle.solid,
                   ),
@@ -117,7 +118,7 @@ class RewardReadyScreen extends StatelessWidget {
                   color: context.palette.textSecondary,
                 ),
               ),
-            ],
+            ]),
           ),
         ),
       ),

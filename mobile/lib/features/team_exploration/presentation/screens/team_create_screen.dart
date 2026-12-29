@@ -15,6 +15,8 @@ import '../../domain/entities/team.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
+import '../../../../core/theme/app_motion.dart';
 
 class TeamCreateScreen extends ConsumerStatefulWidget {
   const TeamCreateScreen({super.key});
@@ -94,7 +96,7 @@ class _TeamCreateScreenState extends ConsumerState<TeamCreateScreen> {
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+                  children: staggered([
                     Eyebrow(l10n.teamEyebrow, color: context.palette.link),
                     const SizedBox(height: AppSpacing.md),
                     Text(
@@ -210,7 +212,7 @@ class _TeamCreateScreenState extends ConsumerState<TeamCreateScreen> {
                           ? _submit
                           : null,
                     ),
-                  ],
+                  ]),
                 ),
               ),
             ),
@@ -241,7 +243,7 @@ class _IconChoice extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadii.xlAll,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
+        duration: AppMotion.short,
         width: 64,
         height: 64,
         decoration: BoxDecoration(
@@ -286,7 +288,7 @@ class _VisibilityPicker extends StatelessWidget {
                   borderRadius: AppRadii.mdAll,
                   onTap: () => onChanged(visibility),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
+                    duration: AppMotion.short,
                     constraints: const BoxConstraints(minHeight: 48),
                     decoration: BoxDecoration(
                       color: visibility == value
