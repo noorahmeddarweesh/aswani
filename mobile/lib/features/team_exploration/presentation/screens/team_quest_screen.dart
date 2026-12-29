@@ -15,6 +15,7 @@ import '../../domain/entities/team.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamQuestScreen extends ConsumerStatefulWidget {
   const TeamQuestScreen({super.key, required this.teamId});
@@ -158,7 +159,7 @@ class _QuestBody extends StatelessWidget {
         AppSpacing.screen,
         AppSpacing.xxl,
       ),
-      children: [
+      children: staggered([
         Text(
           quest.title(languageCode),
           style: context.text.headlineMedium?.copyWith(
@@ -269,23 +270,27 @@ class _QuestBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: context.palette.surfaceMuted,
-            borderRadius: AppRadii.lgAll,
-            border: const Border(
-              left: BorderSide(color: Color(0xFFC9A96E), width: 4),
+        // The notice follows the API flag, so it disappears once visits
+        // are verified (contract v0.6, section 8).
+        if (quest.simulationOnly) ...[
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: context.palette.surfaceMuted,
+              borderRadius: AppRadii.lgAll,
+              border: BorderDirectional(
+                start: BorderSide(color: context.palette.accentGold, width: 4),
+              ),
+            ),
+            child: Text(
+              context.l10n.teamSimulationNotice(quest.rewardXp),
+              style: context.text.bodyMedium?.copyWith(
+                color: context.palette.textSecondary,
+              ),
             ),
           ),
-          child: Text(
-            context.l10n.teamSimulationNotice(quest.rewardXp),
-            style: context.text.bodyMedium?.copyWith(
-              color: context.palette.textSecondary,
-            ),
-          ),
-        ),
+        ],
         if (errorCode != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -304,7 +309,7 @@ class _QuestBody extends StatelessWidget {
             onPressed: simulating ? null : onSimulate,
           ),
         ],
-      ],
+      ]),
     );
   }
 }

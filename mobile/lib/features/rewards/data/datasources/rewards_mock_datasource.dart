@@ -8,7 +8,7 @@ import 'rewards_datasource.dart';
 
 class RewardsMockDataSource implements RewardsDataSource {
   RewardsMockDataSource({
-    this.delay = const Duration(milliseconds: 250),
+    this.delay = const Duration(milliseconds: 400),
     this.initialCoins = 600,
     this.simulationEnabled = true,
   }) : _coins = initialCoins;

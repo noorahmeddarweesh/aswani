@@ -56,6 +56,7 @@ extension ErrorMessages on AppLocalizations {
     ErrorCodes.memoryNotFound => errorMemoryNotFound,
     ErrorCodes.leaderNotFound => errorLeaderNotFound,
     ErrorCodes.teamNotFound => errorTeamNotFound,
+    ErrorCodes.teamLimitReached => errorTeamLimitReached,
     ErrorCodes.alreadyMember => errorAlreadyMember,
     ErrorCodes.teamPrivate => errorTeamPrivate,
     ErrorCodes.notTeamLeader => errorNotTeamLeader,
@@ -68,6 +69,7 @@ extension ErrorMessages on AppLocalizations {
     ErrorCodes.rewardUnavailable => errorRewardUnavailable,
     ErrorCodes.rewardNotFound => errorRewardNotFound,
     ErrorCodes.redemptionNotActive => errorRedemptionNotActive,
+    ErrorCodes.redemptionNotFound => errorRedemptionNotFound,
     _ => errorUnknown,
   };
 }

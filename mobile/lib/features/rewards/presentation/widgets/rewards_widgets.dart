@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/extensions/context_x.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 
@@ -14,7 +15,7 @@ class RewardsTopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppTopBar(
     title: context.l10n.rewardsStoreTitle,
     trailing: Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
       child: Icon(LucideIcons.compass, color: context.palette.ink, size: 22),
     ),
   );

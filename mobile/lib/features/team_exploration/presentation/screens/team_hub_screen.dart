@@ -16,6 +16,7 @@ import '../../domain/entities/team.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamHubScreen extends ConsumerWidget {
   const TeamHubScreen({super.key});
@@ -44,7 +45,7 @@ class TeamHubScreen extends ConsumerWidget {
                 AppSpacing.screen,
                 AppSpacing.xxl,
               ),
-              children: [
+              children: staggered([
                 const _TeamHero(),
                 const SizedBox(height: AppSpacing.md),
                 Row(
@@ -86,7 +87,7 @@ class TeamHubScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ..._questList(context, ref, quests),
-              ],
+              ]),
             ),
           ),
         ),

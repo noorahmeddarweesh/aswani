@@ -14,6 +14,7 @@ import '../../domain/entities/team.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamQuestPickerScreen extends ConsumerStatefulWidget {
   const TeamQuestPickerScreen({super.key, required this.teamId});
@@ -67,7 +68,7 @@ class _TeamQuestPickerScreenState extends ConsumerState<TeamQuestPickerScreen> {
                   AppSpacing.screen,
                   AppSpacing.xxl,
                 ),
-                children: [
+                children: staggered([
                   Text(
                     context.l10n.teamEyebrow,
                     style: context.text.labelMedium?.copyWith(
@@ -103,7 +104,7 @@ class _TeamQuestPickerScreenState extends ConsumerState<TeamQuestPickerScreen> {
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],
-                ],
+                ]),
               ),
             ),
             AsyncError(:final error) => ErrorState(
@@ -173,12 +174,12 @@ class _QuestPickerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          const ClipRRect(
+          ClipRRect(
             borderRadius: AppRadii.pillAll,
             child: LinearProgressIndicator(
               value: 0,
               minHeight: 4,
-              backgroundColor: Color(0xFFE7EBF0),
+              backgroundColor: context.palette.surfaceMuted,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

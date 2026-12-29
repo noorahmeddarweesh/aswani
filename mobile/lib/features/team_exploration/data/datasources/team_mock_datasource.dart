@@ -5,7 +5,7 @@ import 'team_datasource.dart';
 
 class TeamMockDataSource implements TeamDataSource {
   TeamMockDataSource({
-    this.delay = const Duration(milliseconds: 250),
+    this.delay = const Duration(milliseconds: 400),
     this.userId = 'u_laila',
     this.userName = 'Laila Hassan',
     this.simulationEnabled = true,

@@ -14,6 +14,7 @@ import '../../domain/entities/rewards.dart';
 import '../../rewards_routes.dart';
 import '../viewmodels/rewards_view_models.dart';
 import '../widgets/rewards_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class RewardsStoreScreen extends ConsumerStatefulWidget {
   const RewardsStoreScreen({super.key});
@@ -52,7 +53,7 @@ class _RewardsStoreScreenState extends ConsumerState<RewardsStoreScreen> {
                 AppSpacing.screen,
                 AppSpacing.xxl,
               ),
-              children: [
+              children: staggered([
                 Text(
                   l10n.rewardsEyebrow,
                   style: context.text.labelLarge?.copyWith(
@@ -80,9 +81,9 @@ class _RewardsStoreScreenState extends ConsumerState<RewardsStoreScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.coins,
-                          color: Color(0xFFD8B46A),
+                          color: context.palette.accentGoldOnDark,
                           size: 34,
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -253,7 +254,7 @@ class _RewardsStoreScreenState extends ConsumerState<RewardsStoreScreen> {
                     ],
                   ),
                 },
-              ],
+              ]),
             ),
           ),
         ),
@@ -308,82 +309,84 @@ class _RewardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final languageCode = Localizations.localeOf(context).languageCode;
-    return Material(
-      color: context.colors.surface,
-      borderRadius: AppRadii.xlAll,
-      child: InkWell(
+    return PressableScale(
+      child: Material(
+        color: context.colors.surface,
         borderRadius: AppRadii.xlAll,
-        onTap: () => context.push(RewardsRoutes.detail(reward.id)),
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: AppRadii.xlAll,
-            border: Border.all(color: context.palette.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AspectRatio(
-                aspectRatio: 1.25,
-                child: AppImage(
-                  reward.image,
-                  fit: BoxFit.cover,
-                  borderRadius: BorderRadius.zero,
-                  semanticLabel: reward.title(languageCode),
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (reward.isDemo)
-                        Text(
-                          context.l10n.rewardsDemoOffer,
-                          style: context.text.labelSmall?.copyWith(
-                            color: const Color(0xFFB58A35),
-                            letterSpacing: 1,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          reward.title(languageCode),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.titleSmall?.copyWith(
-                            color: context.palette.ink,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          const Icon(
-                            LucideIcons.coins,
-                            size: 18,
-                            color: Color(0xFFB58A35),
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              context.l10n.rewardsCoinCost(reward.costCoins),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.text.bodySmall?.copyWith(
-                                color: context.palette.ink,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+        child: InkWell(
+          borderRadius: AppRadii.xlAll,
+          onTap: () => context.push(RewardsRoutes.detail(reward.id)),
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: AppRadii.xlAll,
+              border: Border.all(color: context.palette.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AspectRatio(
+                  aspectRatio: 1.25,
+                  child: AppImage(
+                    reward.image,
+                    fit: BoxFit.cover,
+                    borderRadius: BorderRadius.zero,
+                    semanticLabel: reward.title(languageCode),
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (reward.isDemo)
+                          Text(
+                            context.l10n.rewardsDemoOffer,
+                            style: context.text.labelSmall?.copyWith(
+                              color: context.palette.accentGold,
+                              letterSpacing: 1,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            reward.title(languageCode),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.titleSmall?.copyWith(
+                              color: context.palette.ink,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            Icon(
+                              LucideIcons.coins,
+                              size: 18,
+                              color: context.palette.accentGold,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                context.l10n.rewardsCoinCost(reward.costCoins),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.text.bodySmall?.copyWith(
+                                  color: context.palette.ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

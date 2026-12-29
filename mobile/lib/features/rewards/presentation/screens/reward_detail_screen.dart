@@ -14,6 +14,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../rewards_routes.dart';
 import '../viewmodels/rewards_view_models.dart';
 import '../widgets/rewards_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class RewardDetailScreen extends ConsumerWidget {
   const RewardDetailScreen({super.key, required this.rewardId});
@@ -40,7 +41,7 @@ class RewardDetailScreen extends ConsumerWidget {
                   AppSpacing.screen,
                   AppSpacing.xxl,
                 ),
-                children: [
+                children: staggered([
                   SizedBox(
                     height: 260,
                     child: AppImage(
@@ -94,9 +95,9 @@ class RewardDetailScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.coins,
-                          color: Color(0xFFD8B46A),
+                          color: context.palette.accentGoldOnDark,
                           size: 34,
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -139,7 +140,7 @@ class RewardDetailScreen extends ConsumerWidget {
                         ? () => context.push(RewardsRoutes.review(rewardId))
                         : null,
                   ),
-                ],
+                ]),
               ),
             ),
             AsyncError(:final error) => ErrorState(

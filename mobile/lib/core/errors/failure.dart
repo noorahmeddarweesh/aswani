@@ -54,6 +54,7 @@ abstract final class ErrorCodes {
   static const String memoryNotFound = 'MEMORY_NOT_FOUND';
   static const String leaderNotFound = 'LEADER_NOT_FOUND';
   static const String teamNotFound = 'TEAM_NOT_FOUND';
+  static const String teamLimitReached = 'TEAM_LIMIT_REACHED';
   static const String alreadyMember = 'ALREADY_MEMBER';
   static const String teamPrivate = 'TEAM_PRIVATE';
   static const String notTeamLeader = 'NOT_TEAM_LEADER';
@@ -66,6 +67,7 @@ abstract final class ErrorCodes {
   static const String rewardUnavailable = 'REWARD_UNAVAILABLE';
   static const String rewardNotFound = 'REWARD_NOT_FOUND';
   static const String redemptionNotActive = 'REDEMPTION_NOT_ACTIVE';
+  static const String redemptionNotFound = 'REDEMPTION_NOT_FOUND';
   static const String noConnection = 'NO_CONNECTION';
   static const String timeout = 'TIMEOUT';
   static const String serverError = 'SERVER_ERROR';

@@ -15,6 +15,7 @@ import '../../domain/entities/team.dart';
 import '../../team_routes.dart';
 import '../viewmodels/team_view_models.dart';
 import '../widgets/team_widgets.dart';
+import '../../../../shared/widgets/motion.dart';
 
 class TeamDetailScreen extends ConsumerStatefulWidget {
   const TeamDetailScreen({super.key, required this.teamId});
@@ -139,7 +140,7 @@ class _TeamDetailBody extends StatelessWidget {
         AppSpacing.screen,
         AppSpacing.xxl,
       ),
-      children: [
+      children: staggered([
         Column(
           children: [
             TeamIconTile(icon: team.icon, size: 96),
@@ -256,7 +257,7 @@ class _TeamDetailBody extends StatelessWidget {
               ),
             ),
           ),
-      ],
+      ]),
     );
   }
 }
