@@ -703,7 +703,18 @@
   "heroCriteriaInfo": "Helpful local information",
   "heroCriteriaPhotos": "Photos that help visitors",
   "heroCriteriaRule": "Quality and acceptance, not the number of posts",
-  "heroExpert": "Local Expert achievement",
+  "heroExpert": "Local Expert milestone",
+  "heroExpertLocked": "Locked milestone: {a} of {b} Reputation Points. Unlock it with quality contributions accepted by reviewers. The badge is not an official certification.",
+  "@heroExpertLocked": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
   "heroExpertProgress": "{a} of {b} points",
   "@heroExpertProgress": {
     "placeholders": {
@@ -715,27 +726,39 @@
       }
     }
   },
-  "heroExpertRule": "Reach {n} Reputation Points from accepted contributions.",
-  "@heroExpertRule": {
+  "heroExpertUnlocked": "You reached {b} Reputation Points with contributions accepted by reviewers. The badge is not an official certification.",
+  "@heroExpertUnlocked": {
     "placeholders": {
-      "n": {
+      "b": {
         "type": "int"
       }
     }
   },
   "heroEyebrow": "LOCAL HERO",
   "heroHeadline": "Become a local hero.",
+  "heroHistory": "View contribution history",
   "heroIntro": "Share what you know, help the community, and make exploring Aswan better for everyone.",
   "heroJourney": "My community journey",
-  "heroMilestones": "Reputation milestones",
-  "heroMilestonesBody": "Each level comes from accepted contributions. Points never come from the number of posts alone.",
+  "heroKeepContributing": "Keep contributing",
+  "heroLevelLocked": "Locked",
+  "heroMilestones": "Reputation progress",
+  "heroMilestonesHeadline": "Trust, one contribution at a time.",
   "heroMyContributions": "My contributions",
   "heroNote": "Reputation Points are given after review and acceptance. The badge is not an official verification.",
   "heroPhotoSets": "Helpful photo sets",
-  "heroPoints": "{n} points",
-  "@heroPoints": {
+  "heroRepPoints": "{n} Reputation Points",
+  "@heroRepPoints": {
     "placeholders": {
       "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heroShareProgress": "Share my progress",
+  "heroShareText": "I have {points} Reputation Points on SYENU from contributions accepted by reviewers.",
+  "@heroShareText": {
+    "placeholders": {
+      "points": {
         "type": "int"
       }
     }
