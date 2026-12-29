@@ -184,24 +184,6 @@ void main() {
     expect(container.read(discoveryMenuOpenProvider), isFalse);
   });
 
-  testWidgets('a discovery without its screen yet says "Coming soon", '
-      'keeps the bar, and Home brings you back', (tester) async {
-    final (_, router) = await _home(tester);
-    await tester.tap(find.bySemanticsLabel('Open discoveries'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Rewards Store'));
-    await tester.pumpAndSettle();
-
-    expect(router.state.matchedLocation, '/discover/soon/rewards');
-    expect(find.text('Rewards Store'), findsOneWidget);
-    expect(find.text('Coming soon'), findsOneWidget);
-    expect(find.bySemanticsLabel('Open discoveries'), findsOneWidget);
-
-    await tester.tap(_tab('Home').first);
-    await tester.pumpAndSettle();
-    expect(router.state.matchedLocation, '/home');
-  });
-
   testWidgets('Home: SYENU logo, Culture and Local guides open with the bar '
       'and go back', (tester) async {
     final (_, router) = await _home(tester);

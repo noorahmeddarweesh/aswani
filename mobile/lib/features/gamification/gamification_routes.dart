@@ -12,6 +12,8 @@ import '../leaderboard/leaderboard_routes.dart';
 import '../local_hero/local_hero_routes.dart';
 import '../passport/passport_routes.dart';
 import '../quiz/quiz_routes.dart';
+import '../rewards/rewards_routes.dart';
+import '../team_exploration/team_routes.dart';
 import '../travel_diary/travel_diary_routes.dart';
 
 // Owner: Noor (Gamification). Only this file registers gamification routes.
@@ -55,8 +57,9 @@ enum DiscoveryItem {
     hiddenGems => HiddenGemsRoutes.hub,
     travelDiary => TravelDiaryRoutes.diary,
     leaderboard => LeaderboardRoutes.board,
+    team => TeamRoutes.hub,
     localHero => LocalHeroRoutes.hub,
-    _ => GamificationRoutes.soon(this),
+    rewards => RewardsRoutes.store,
   };
 }
 
