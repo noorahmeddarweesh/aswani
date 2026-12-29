@@ -1,5 +1,242 @@
 {
   "@@locale": "en",
+  "teamTitle": "Team Exploration",
+  "teamEyebrow": "CO-OP EXPLORATION",
+  "teamHeroHeadline": "Better stories. Together.",
+  "teamHeroBody": "One team, shared curiosity, and quests to discover together.",
+  "teamCreate": "Create a Team",
+  "teamJoin": "Join a Team",
+  "teamMyTeams": "My Teams",
+  "teamEmpty": "Your shared journey starts with a team. Create one or join a public team.",
+  "teamFeaturedQuests": "Featured team quests",
+  "teamQuestSampleMeta": "{xp} Team XP · Sample",
+  "@teamQuestSampleMeta": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "teamCreateHeadline": "A team that feels like you.",
+  "teamName": "Team name *",
+  "teamNameHint": "e.g. Nile Friends",
+  "teamDescription": "Short description",
+  "teamDescriptionHint": "What brings you together?",
+  "teamVisibility": "Team visibility",
+  "teamPrivate": "Private",
+  "teamPublic": "Public",
+  "teamPrivateNotice": "Private teams do not appear in public listings. All data lasts for this session only.",
+  "teamCreateAction": "Create team",
+  "teamNameInvalid": "Enter a team name between 2 and 40 characters.",
+  "teamFindHeadline": "Find your kind of explorers.",
+  "teamFindSubtitle": "Public teams with illustrative sample data only.",
+  "teamSearchHint": "Search by team name",
+  "teamPublicMembers": "{count, plural, =1{1 member · Public} other{{count} members · Public}}",
+  "@teamPublicMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamPrivateMembers": "{count, plural, =1{1 member · Private} other{{count} members · Private}}",
+  "@teamPrivateMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamNoPublicTeams": "No public teams found.",
+  "teamActiveQuest": "Active quest",
+  "teamQuestSteps": "Quest steps",
+  "teamQuestReward": "{xp} Team XP",
+  "@teamQuestReward": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "teamIconCompass": "Compass",
+  "teamIconLandmark": "Landmark",
+  "teamIconUsers": "People",
+  "teamIconGem": "Gem",
+  "teamDefaultDescription": "Your exploration team",
+  "teamSampleAswan": "Sample team · Aswan",
+  "teamDetailPublicMembers": "{count, plural, =1{1 member · Public team} other{{count} members · Public team}}",
+  "@teamDetailPublicMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamDetailPrivateMembers": "{count, plural, =1{1 member · Private team} other{{count} members · Private team}}",
+  "@teamDetailPrivateMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamStatXp": "Team XP",
+  "teamStatQuestsComplete": "Quests complete",
+  "teamInviteMembers": "Invite members",
+  "teamJoinThisTeam": "Join this Team",
+  "teamMembersHeading": "Team members",
+  "teamLeaderBadge": "Team leader",
+  "teamQuestRequirements": "View requirements and reward",
+  "teamChooseQuest": "Choose a team quest",
+  "teamContributions": "Progress & member contributions",
+  "teamActivity": "Team activity",
+  "teamInviteHeadline": "Every journey starts with company.",
+  "teamInviteSubtitle": "{teamName} · Sample suggested friends",
+  "@teamInviteSubtitle": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamSearchFriends": "Search friends",
+  "teamSendInvitations": "Send invitations ({count})",
+  "@teamSendInvitations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamInvitationsSent": "{count, plural, =0{Sent no invitations.} =1{Sent 1 invitation.} other{Sent {count} invitations.}}",
+  "@teamInvitationsSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamNoInviteCandidates": "No suggested friends found.",
+  "teamSelectInvitee": "Add {name}",
+  "@teamSelectInvitee": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamDeselectInvitee": "Remove {name}",
+  "@teamDeselectInvitee": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardsStoreTitle": "Rewards Store",
+  "rewardsEyebrow": "SYENU REWARDS",
+  "rewardsHeadline": "A little more from your journey.",
+  "rewardsSyenuCoins": "SYENU Coins",
+  "rewardsDemoBalance": "Demo balance",
+  "rewardsMyRedeemed": "My Redeemed Rewards",
+  "rewardsCategoryAll": "All",
+  "rewardsCategoryFood": "Food & cafés",
+  "rewardsCategoryExperiences": "Experiences",
+  "rewardsCategoryStays": "Stays",
+  "rewardsCategoryLocal": "Local businesses",
+  "rewardsDemoOffer": "DEMO OFFER",
+  "rewardsCoinCost": "{cost} SYENU Coins",
+  "@rewardsCoinCost": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardsEmpty": "No rewards found.",
+  "rewardsDetailEyebrow": "SYENU REWARDS · {provider}",
+  "@rewardsDetailEyebrow": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardsTermsHeading": "Terms & availability",
+  "rewardsRedeemAction": "Redeem Reward",
+  "rewardsReviewHeadline": "Review your reward.",
+  "rewardsCurrentBalance": "Current balance",
+  "rewardsCost": "Cost",
+  "rewardsRemaining": "Remaining",
+  "rewardsConfirmRedemption": "Confirm demo redemption",
+  "rewardsCancel": "Cancel",
+  "rewardsReadyEyebrow": "SYENU",
+  "rewardsReadyHeadline": "Your reward is ready.",
+  "rewardsViewMyRewards": "View My Rewards",
+  "rewardsPrototypeCodeNote": "Prototype placeholder code only. Do not use at any real business.",
+  "rewardsMineHeadline": "Your rewards, all together.",
+  "rewardsActive": "Active",
+  "rewardsUsed": "Used",
+  "rewardsExpired": "Expired",
+  "rewardsDemoRedemption": "Demo redemption",
+  "rewardsSimulateUse": "Simulate use",
+  "rewardsEmptyActive": "No active rewards yet.",
+  "rewardsEmptyUsed": "No used rewards yet.",
+  "rewardsEmptyExpired": "No expired rewards.",
+  "errorInsufficientCoins": "You do not have enough SYENU Coins.",
+  "errorRewardUnavailable": "This reward is currently unavailable.",
+  "errorRewardNotFound": "This reward could not be found.",
+  "errorRedemptionNotActive": "This reward redemption is not active.",
+  "teamQuestPickerHeadline": "A quest to bring you together.",
+  "teamQuestBadgeChip": "{xp} Team XP · Team badge",
+  "@teamQuestBadgeChip": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "teamStartQuest": "Start Quest",
+  "teamSharedProgress": "Shared progress, not individual XP",
+  "teamStepNotStarted": "Not started",
+  "teamStepCompleted": "Completed",
+  "teamSimulationNotice": "Simulation only: no location tracking or verified check-in. The {xp} XP reward belongs to the team only.",
+  "@teamSimulationNotice": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "teamSimulateCompletion": "Simulate completion",
+  "teamNoActiveQuest": "This team does not have an active quest.",
+  "teamChooseTeamQuest": "Choose a team quest",
+  "teamAchievementEyebrow": "SYENU",
+  "teamAchievementHeadline": "One achievement. A whole team.",
+  "teamAchievementText": "{teamName} · {xp} Team XP + {badge} badge. Not added to individual XP.",
+  "@teamAchievementText": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      },
+      "xp": {
+        "type": "int"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "teamViewTeam": "View team",
+  "errorTeamNotFound": "This team could not be found.",
+  "errorAlreadyMember": "You are already a member of this team.",
+  "errorTeamPrivate": "This is a private team.",
+  "errorNotTeamLeader": "Only the team leader can do that.",
+  "errorQuestNotFound": "This team quest could not be found.",
+  "errorQuestAlreadyActive": "Your team already has an active quest.",
+  "errorQuestAlreadyCompleted": "Your team has already completed this quest.",
+  "errorNoActiveQuest": "This team does not have an active quest.",
+  "errorSimulationDisabled": "Quest simulation is currently disabled.",
   "achievementDone": "Unlocked {date}",
   "@achievementDone": {
     "placeholders": {
