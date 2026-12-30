@@ -90,6 +90,8 @@ def create_app() -> FastAPI:
         places,
         profile,
         reports,
+        rewards,
+        teams,
         users,
     )
 
@@ -112,6 +114,8 @@ def create_app() -> FastAPI:
         contributions.router,
         profile.router,
         ai.router,
+        teams.router,
+        rewards.router,
     ]
     for r in all_routers:
         app.include_router(r, prefix="/api")

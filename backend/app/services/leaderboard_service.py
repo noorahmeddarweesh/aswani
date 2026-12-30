@@ -81,7 +81,10 @@ def _names(db: Session, board: str, ids: list[str]) -> dict[str, tuple]:
 def _my_id(db: Session, board: str, user: User) -> str | None:
     if board == "teams":
         return db.scalar(
-            select(TeamMember.team_id).where(TeamMember.user_id == user.id)
+            select(TeamMember.team_id)
+            .where(TeamMember.user_id == user.id)
+            .order_by(TeamMember.joined_at.asc())
+            .limit(1)
         )
 
     return user.id

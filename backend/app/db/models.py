@@ -906,15 +906,208 @@ class Team(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     name: Mapped[str] = mapped_column(String(100))
     avatar: Mapped[Optional[str]] = mapped_column(String(500))
+    description: Mapped[Optional[str]] = mapped_column(String(140))
+    icon: Mapped[str] = mapped_column(
+        String(20), default="compass", server_default=text("'compass'")
+    )
+    visibility: Mapped[str] = mapped_column(
+        String(16), default="private", server_default=text("'private'")
+    )
+    created_by: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    is_sample: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )
 
 
 class TeamMember(Base):
     __tablename__ = "team_members"
-    user_id: Mapped[str] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    team_id: Mapped[str] = mapped_column(
+        ForeignKey("teams.id", ondelete="CASCADE"), primary_key=True, index=True
     )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    role: Mapped[str] = mapped_column(
+        String(16), default="member", server_default=text("'member'")
+    )
+    joined_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )
+
+
+class TeamInvitation(Base):
+    __tablename__ = "team_invitations"
+    __table_args__ = (
+        UniqueConstraint("team_id", "invited_user_id", name="uq_team_invite_once"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     team_id: Mapped[str] = mapped_column(
         ForeignKey("teams.id", ondelete="CASCADE"), index=True
+    )
+    invited_user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    invited_by: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    status: Mapped[str] = mapped_column(
+        String(16), default="pending", server_default=text("'pending'")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )
+
+
+class TeamQuestCatalog(Base):
+    __tablename__ = "team_quest_catalog"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    icon: Mapped[str] = mapped_column(String(20), default="compass")
+    title_en: Mapped[str] = mapped_column(String(120))
+    title_ar: Mapped[str] = mapped_column(String(120))
+    description_en: Mapped[str] = mapped_column(String(500))
+    description_ar: Mapped[str] = mapped_column(String(500))
+    reward_xp: Mapped[int] = mapped_column(Integer, default=300)
+    badge_en: Mapped[str] = mapped_column(String(120))
+    badge_ar: Mapped[str] = mapped_column(String(120))
+    steps: Mapped[list] = mapped_column(JSON, default=list)
+
+
+class TeamQuest(Base):
+    __tablename__ = "team_quests"
+    __table_args__ = (
+        UniqueConstraint("team_id", "quest_id", name="uq_team_quest_once"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    team_id: Mapped[str] = mapped_column(
+        ForeignKey("teams.id", ondelete="CASCADE"), index=True
+    )
+    quest_id: Mapped[str] = mapped_column(
+        ForeignKey("team_quest_catalog.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )
+    completed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class TeamQuestStep(Base):
+    __tablename__ = "team_quest_steps"
+    __table_args__ = (
+        UniqueConstraint("team_quest_id", "step_id", name="uq_team_quest_step"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    team_quest_id: Mapped[str] = mapped_column(
+        ForeignKey("team_quests.id", ondelete="CASCADE"), index=True
+    )
+    step_id: Mapped[str] = mapped_column(String(36))
+    status: Mapped[str] = mapped_column(String(16), default="not_started")
+
+
+class TeamXpEvent(Base):
+    __tablename__ = "team_xp_events"
+    __table_args__ = (
+        UniqueConstraint("team_id", "source", "ref_id", name="uq_team_xp_once"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    team_id: Mapped[str] = mapped_column(
+        ForeignKey("teams.id", ondelete="CASCADE"), index=True
+    )
+    amount: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(24))
+    ref_id: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+
+
+class TeamActivity(Base):
+    __tablename__ = "team_activity"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    team_id: Mapped[str] = mapped_column(
+        ForeignKey("teams.id", ondelete="CASCADE"), index=True
+    )
+    type: Mapped[str] = mapped_column(String(24))
+    message_en: Mapped[str] = mapped_column(String(200))
+    message_ar: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+
+
+class Reward(Base):
+    __tablename__ = "rewards"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    category: Mapped[str] = mapped_column(String(32), index=True)
+    title_en: Mapped[str] = mapped_column(String(160))
+    title_ar: Mapped[str] = mapped_column(String(160))
+    image: Mapped[str] = mapped_column(String(500))
+    cost_coins: Mapped[int] = mapped_column(Integer)
+    is_demo: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true")
+    )
+    provider_en: Mapped[str] = mapped_column(String(120))
+    provider_ar: Mapped[str] = mapped_column(String(120))
+    description_en: Mapped[str] = mapped_column(String(500))
+    description_ar: Mapped[str] = mapped_column(String(500))
+    terms_en: Mapped[str] = mapped_column(String(500))
+    terms_ar: Mapped[str] = mapped_column(String(500))
+    is_available: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true")
+    )
+
+
+class Redemption(Base):
+    __tablename__ = "redemptions"
+    __table_args__ = (
+        UniqueConstraint("user_id", "idempotency_key", name="uq_redemption_idem"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    reward_id: Mapped[str] = mapped_column(
+        ForeignKey("rewards.id", ondelete="CASCADE"), index=True
+    )
+    title_en: Mapped[str] = mapped_column(String(160))
+    title_ar: Mapped[str] = mapped_column(String(160))
+    image: Mapped[str] = mapped_column(String(500))
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    status: Mapped[str] = mapped_column(String(16), default="active", index=True)
+    coins_spent: Mapped[int] = mapped_column(Integer)
+    idempotency_key: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    redeemed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )
+    used_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    expires_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class CoinEvent(Base):
+    __tablename__ = "coin_events"
+    __table_args__ = (
+        UniqueConstraint("user_id", "source", "ref_id", name="uq_coin_once"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    amount: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(24))
+    ref_id: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
     )
 
 

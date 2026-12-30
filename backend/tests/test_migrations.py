@@ -37,5 +37,5 @@ def test_fresh_upgrade_preserves_sprint1_data(tmp_path):
                 col["name"] for col in schema.get_columns(table.name)
             }
         assert db.scalar(text("SELECT id FROM users")) == "legacy"
-        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "2f2e5a441583"
+        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "d4e5f6a7b8c9"
     engine.dispose()

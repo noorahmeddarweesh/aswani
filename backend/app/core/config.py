@@ -68,6 +68,10 @@ class Settings(BaseSettings):
     # ── CORS ──────────────────────────────────────────────────────────────────
     CORS_ORIGINS: str = "*"           # comma-separated in .env
 
+    # ── Demo / Simulation ─────────────────────────────────────────────────────
+    SIMULATION_ENABLED: bool = True
+    MAX_TEAMS_PER_USER: int = 5
+
     # ── Seed account (matches mobile mock data) ───────────────────────────────
     SEED_DEMO_EMAIL: str = "laila@example.com"
     SEED_DEMO_PASSWORD: str = "Aswan2026"
